@@ -12,7 +12,9 @@
 - [x] Integrar el modelo y comprobar la paleta compartida en la granja, los jardines y el bosque. Validar en simulación de Galaxy A06.
 - [ ] Medir la versión de Blender en un teléfono físico. Investigar por separado el aviso de tipo de contenido de `203785492`, ajeno a los IDs del lote.
 - [x] Rescatar e integrar el lote `Aldea.glb` de Codex (100 mallas) y colocar el agua del valle y el pueblo.
-- [ ] Reducir triángulos en las vistas amplias: lago 464 mil y playa 584 mil en PC. El agua aporta como máximo 22 mil. Pesan sobre todo vegetación y bosque.
+- [x] Cordillera norte más alta, caminos y decoración del pueblo, y arboleda de la granja.
+- [x] Subir `Arboles.glb`, colocar cerezos, abedules y sauces, y cambiar las mallas pesadas por versiones ligeras.
+- [ ] Seguir reduciendo triángulos: lago 301 mil, playa 338 mil y avenida del pueblo entre 415 y 463 mil en PC. Candidatos: comerciantes (unos 20 mil cada uno), fachadas (2894) y arbustos (628). Falta medir en un móvil real.
 - [ ] Animar la corriente del agua y añadir espuma de orilla. Decidir qué ocurre si el jugador cae al río (los cauces tienen 12 studs de fondo y el agua no tiene colisión).
 - [ ] Mantener el árbol mágico y su claro fuera de los cambios de arte hasta recibir la dirección del usuario.
 

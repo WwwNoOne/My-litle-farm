@@ -429,3 +429,26 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Pruebas en Play:** 100 plantillas de piezas y etapas con arte, 12 puentes y rampas rotos con su barricada, canasta de carga y casa de prueba de dos plantas. 106 pruebas de Lune y las 4 puertas en verde. No se probó reparar un puente ni construir desde la interfaz.
 - El aviso de tipo de contenido `203785492` sigue apareciendo y es anterior a este lote.
 - Archivos: `assets/environment/{aldea,village,water}.luau`, `docs/ASSETS_CATALOG.md`, `docs/ROADMAP_V1.md`, `pending_task.md`.
+
+## 2026-12-24 — Cordillera, pueblo decorado y arboleda
+
+- Commit `5a8ec86` en la rama `arte-valle-aldea` con todo el trabajo anterior. Sin push.
+- **Montañas:** cordillera de 13 cumbres (120 pinos y arbustos en las repisas). Los 26 pinares del borde norte quedaron archivados en `ServerStorage.MontanasOriginales`.
+- **Galería `NPC_Modelos` y `NPC_place`:** desplazadas 140 studs al norte porque la montaña las tapaba. `npc_builder.luau` usa las coordenadas nuevas.
+- **Pueblo:** caminos hasta las puertas, cuatro puestos, banderines, faroles, setos, huertos, molino, estanque, invernadero y arboledas.
+- **Granja:** 91 árboles y 165 plantas nuevas, todas retirables salvo 2 en zonas protegidas.
+- **Lote Árboles** modelado en Blender, sin subir. Los árboles nuevos se ven de momento como frondosos.
+- **Pruebas:** Play sin errores nuevos. `townlife.luau`, `grove.luau` y `arboles.luau` cambiaron después de la última ejecución (orillas con sauces y versiones ligeras) y no se han ejecutado en su forma final.
+- Archivos: `assets/environment/{mountains,townlife,grove,arboles}.luau`, `assets/blender/arboles.py`, `assets/exports/Arboles.*`, `assets/npcs/npc_builder.luau`, `docs/`, `pending_task.md`.
+
+## 2026-12-24 — Árboles nuevos y optimización
+
+- Subido `Arboles.glb` con permiso del autor: `rbxassetid://103119866454383`, 19 mallas.
+- Cerezos, abedules y sauces colocados: 99 árboles y 183 plantas en la granja, y 95 árboles más los de los caminos en el pueblo.
+- Versiones ligeras de frondoso, manzano, pinar, pino de montaña, flores, macizo, jardinera y cultivos, también en las plantillas que clona el juego.
+- 736 piezas bajas sin sombra. `StreamingTargetRadius` pasa de 1024 a 704.
+- **Medidas en PC, mismas condiciones, solo mallas y sombras:** avenida 862 → 547 mil, playa 726 → 546, lago 560 → 420, pueblo 305 → 222, granja 232 → 170.
+- **Con el personaje en cada sitio, radio 1024 → 704:** avenida 513 → 463 mil, playa 533 → 338, lago 394 → 301. La granja y la plaza apenas cambian.
+- `RenderFidelity` se probó y no cambia el recuento.
+- **Pruebas:** Play sin errores nuevos y las 7 plantillas de cultivo maduro revisadas de cerca. No se probó en móvil ni talar un árbol nuevo.
+- Archivos: `assets/environment/{arboles,optimize,townlife,grove}.luau`, `assets/blender/arboles.py`, `assets/exports/Arboles.*`, `assets/uploads.json`, `docs/`, `pending_task.md`.

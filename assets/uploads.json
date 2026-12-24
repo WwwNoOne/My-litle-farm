@@ -14,5 +14,13 @@
     "operationId": "18d83d3a-aa9b-42ae-821e-eeaf6855fc77",
     "assetId": "99495854469815",
     "moderation": "Approved"
+  },
+  "138f9442cabeaaeec0bc2e2a8ced8399cb2845709d948c06dcfcbda7f21b1ff9": {
+    "file": "Arboles.glb",
+    "name": "Arboles",
+    "type": "Model",
+    "operationId": "957ad3db-69c5-4d68-97c1-5d40d00c2b45",
+    "assetId": "103119866454383",
+    "moderation": "Approved"
   }
 }

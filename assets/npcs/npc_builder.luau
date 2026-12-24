@@ -813,7 +813,8 @@ end
 
 -- Muestra: seis modelos por tarima, sobre Workspace.NPC_place. El tope de las tarimas está en Y = 82.2 y cada
 -- fila usa el Z de su TarimaMuestra_N.
-local ROWS = { -76, -60, -92, -108, -124, -140, -156, -172 }
+-- La muestra se movió 140 studs al norte para dejar sitio a la cordillera.
+local ROWS = { -216, -200, -232, -248, -264, -280, -296, -312 }
 local report = {}
 for index, recipe in RECIPES do
 	if #ONLY > 0 and not table.find(ONLY, recipe.Name) then

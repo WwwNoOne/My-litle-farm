@@ -34,6 +34,17 @@ Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la prog
 - En el mapa, cada estructura guarda su arte en una carpeta `ArteAldea`. Las piezas originales siguen debajo, invisibles, como colisión. Las copias de respaldo están en `ServerStorage.AldeaOriginales`.
 - **Agua:** `Workspace.AguaValle`, con planos sin colisión en Y = 38, 18 y 0, tres cascadas de 20 studs y una caída a la playa. La malla `Cascada` del lote no se usa porque su patrón parecía una tela a cuadros.
 
+## Cordillera, vida del pueblo y arboleda
+
+[Cordillera](references/CordilleraMina.jpg) · [Garganta de la cascada](references/CordilleraCascada.jpg) · [Pueblo](references/PuebloVista.jpg) · [Lote Árboles](../assets/blender/Arboles.png)
+
+- **Cordillera:** [mountains](../assets/environment/mountains.luau) eleva el norte de la granja (Z < 146) hasta unos 238 studs, con escalones biselados, repisas verdes y nieve. No cambia la mina, la vía ni las cascadas. El terreno original está en `ServerStorage.MontanasOriginales`.
+- **Pueblo:** [townlife](../assets/environment/townlife.luau) crea `Pueblo_Central.VidaPueblo` y pinta los caminos. El suelo original está en `ServerStorage.PuebloSueloOriginal`.
+- **Granja:** [grove](../assets/environment/grove.luau) crea `Parcela_Capa3_Vegetacion.ArboledaNueva` con modelos retirables numerados desde 101. Respeta cultivos previstos, casa, carga, cantera y claro mágico. La partida guarda los retirados por nombre, así que no se debe cambiar la semilla después de publicar.
+- **Lote Árboles:** [Arboles.glb](../assets/exports/Arboles.glb), generado por [arboles.py](../assets/blender/arboles.py). Son 19 mallas: cerezo, abedul, sauce y 16 versiones ligeras. Modelo `rbxassetid://103119866454383`, textura `rbxassetid://88052966754805`. [arboles](../assets/environment/arboles.luau) cambia las mallas pesadas en el mapa y en `ReplicatedStorage.Assets`.
+- **Rendimiento:** [optimize](../assets/environment/optimize.luau) quita la sombra a las piezas bajas y fija `StreamingTargetRadius` en 704.
+- Orden: `mountains` → insertar el lote como `ServerStorage.Arboles` → `arboles` → `townlife` → `grove` → `optimize`. Si se repite `aldea`, `dress`, `town`, `perimeter`, `village` o `mountains`, hay que repetir también `arboles` y `optimize`.
+
 ## Árboles
 
 *(Capa 3 — `Workspace.Parcela_Capa3_Vegetacion`)*
