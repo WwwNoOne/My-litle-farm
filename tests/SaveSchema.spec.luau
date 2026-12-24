@@ -120,4 +120,16 @@ return {
 		assert(clean.MagicUpgrades.FakeNode == nil)
 		assert(clean.MagicUpgrades.MaterialBonus == nil)
 	end,
+
+	["SanitizeProfile keeps NPC conversations and tolerates old profiles"] = function()
+		local clean = SaveSchema.SanitizeProfile({
+			NPCTalks = { Mia = 4, Lucas = -1, Flora = "x" },
+			NPCSeen = { Mia_Columpio = true, Otra = 1 },
+		}, { Coins = 25 })
+		assert(clean.NPCTalks.Mia == 4)
+		assert(clean.NPCTalks.Lucas == nil and clean.NPCTalks.Flora == nil)
+		assert(clean.NPCSeen.Mia_Columpio == true and clean.NPCSeen.Otra == nil)
+		local old = SaveSchema.SanitizeProfile({ Coins = 10 }, { Coins = 25 })
+		assert(next(old.NPCTalks) == nil and next(old.NPCSeen) == nil)
+	end,
 }

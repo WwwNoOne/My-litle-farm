@@ -66,6 +66,7 @@ My-litle-farm/
 │   │   ├── init.server.luau     # Arranque servidor + build stamp + Knit.Start()
 │   │   ├── Modules/
 │   │   │   ├── HouseShell.luau      # Paredes, barandas, techos y tejado automáticos de la casa
+│   │   │   ├── NPCRig.luau          # Cuerpo de un NPC: animaciones, giro y caminata
 │   │   │   ├── PlacementHandler.luau # Autoridad común de colocar, mover y quitar (granja y casa)
 │   │   │   └── TerrainPaint.luau    # Limpieza/restauración de césped 3D bajo labrado y obras
 │   │   └── Services/
@@ -75,15 +76,17 @@ My-litle-farm/
 │   │       ├── CropService.luau     # Cultivos data-driven (8×8), riego opcional y pinos
 │   │       ├── BuildService.luau    # Granja: usa PlacementHandler + césped y bono de caminos
 │   │       ├── HouseService.luau    # Casa: cuartos (PlacementHandler), estilos (HouseShell) y cabaña inicial
+│   │       ├── NPCService.luau      # Habitantes: rutinas, compañeros, diálogos y encargos
 │   │       └── EconomyService.luau  # Tiendas V1, TP natural y logística Zona de Carga
 │   ├── client/
 │   │   ├── init.client.luau     # Arranque cliente + build stamp + Knit.Start()
-│   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar y HouseHud (construcción)
+│   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar, HouseHud y DialoguePanel
 │   │   └── Controllers/
 │   │       ├── IntroComicController.luau  # Intro cómic 10–15s con botón Saltar
 │   │       ├── FarmController.luau        # Cultivos: vista previa 8×8, labrar, plantar y cosechar
 │   │       ├── PlacementController.luau   # Construir en granja y casa: vista previa, toques y barra
 │   │       ├── HouseCameraController.luau # Cámara del editor de la casa
+│   │       ├── NPCController.luau         # Diálogos, burbujas, miradas y cámara de conversación
 │   │       ├── InteractionController.luau # Raycast táctil PC/móvil, Highlight filtrado y VFX
 │   │       └── UIController.luau          # UI contextual, carruseles, tiendas y carga
 │   └── shared/
@@ -97,7 +100,8 @@ My-litle-farm/
 │                                # InteractionRules, GridMath, UIPagination, RepairMath,
 │                                # BuildMath, LogisticsMath, SaveSchema, HouseMath,
 │                                # PlacementGrid (encaje y ocupación), LayoutMigration,
-│                                # HouseLayout (cuartos → paredes) y RoofMath (tejado)
+│                                # HouseLayout (cuartos → paredes), RoofMath (tejado),
+│                                # WorldClock, NPCRoutine y DialogueMath (habitantes)
 └── tests/
     ├── run.luau                 # Runner headless para Lune
     └── *.spec.luau              # Suite completa de pruebas unitarias de Core/

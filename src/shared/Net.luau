@@ -39,6 +39,9 @@ export type RemoteName =
 	| "PlotUpdated"
 	| "InteractResource"
 	| "ResourceFeedback"
+	| "NPCDialogue"
+	| "NPCChoice"
+	| "NPCSpeak"
 
 local REMOTE_NAMES: { RemoteName } = {
 	"CleanDebris",
@@ -74,6 +77,9 @@ local REMOTE_NAMES: { RemoteName } = {
 	"PlotUpdated",
 	"InteractResource",
 	"ResourceFeedback",
+	"NPCDialogue",
+	"NPCChoice",
+	"NPCSpeak",
 }
 
 local Net = {}

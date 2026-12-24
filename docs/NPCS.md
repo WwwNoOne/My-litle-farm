@@ -146,3 +146,24 @@ Los personajes pueden tener pequeños hábitos visibles, reacciones a los avance
 - Apariencia y ocupación de Madeline. Desarrollo de Luna y de la historia de Sofía.
 - Apariencia, historia, horarios y catálogo de interacciones de Amelia y Luna en la cafetería.
 - Apariencia, historia, primer encuentro e interacciones de Flora junto al árbol mágico.
+
+## 7. Sistema de NPC en el juego
+
+Todo se escribe como datos; no hace falta tocar el código para añadir una anécdota o cambiar una rutina.
+
+| Clase (`Kind`) | Quiénes | Qué hacen |
+|---|---|---|
+| `Fixed` | Flora, Claudia, Alfred, Juan, Chen Bao, Mei Wei, Sara, Víctor, Lucien, Amelia | Atienden en su puesto. |
+| `Routine` | Luna, Sofía, Madeline, Nicolás, Moe, Larry, Curly | Cambian de lugar según la hora. Luna viaja a la granja por la noche. |
+| `Companion` | Mia, Lucas | Rutina propia, acompañan al jugador por todo el mapa y aceptan encargos (por ahora, regar). |
+
+Gabriel, Santiago y Manolín están definidos con `Enabled = false` hasta que exista su acontecimiento de llegada.
+
+- **Rutinas y lugares:** `src/shared/Config/NPCConfig.luau`. `Places` son puntos del mapa y `Routine` indica desde qué hora se usa cada grupo. `Inside = true` lo hace entrar en un edificio.
+- **Diálogos:** `src/shared/Config/NPCDialogueConfig.luau`. Cada personaje recorre todo su repertorio antes de repetir. Una línea puede depender de la parte del día (`Period`), de las conversaciones previas (`MinTalks`) o del estado del juego (`Flag`).
+- **Anécdotas:** una línea con `Once = "Mia_Columpio"` tiene prioridad, se cuenta una sola vez y queda guardada en la partida.
+- **Hora del valle:** 24 minutos reales por día (`WorldClockConfig`), igual en todos los servidores. Todavía no cambia la luz.
+- **Rendimiento:** solo tienen cuerpo los 8 más cercanos a menos de 120 studs. Los demás siguen su rutina sin modelo.
+- `tests/NPCConfig.spec.luau` avisa si una línea es demasiado larga, un lugar no existe o un personaje se queda sin nada que decir.
+
+Los textos actuales son un borrador basado en las personalidades de este documento, pendiente de revisión del autor.

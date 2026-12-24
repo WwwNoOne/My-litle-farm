@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
 local MagicTreeConfig = require(Shared:WaitForChild("Config"):WaitForChild("MagicTreeConfig"))
+local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
 local MagicTreeMath = require(Shared:WaitForChild("Core"):WaitForChild("MagicTreeMath"))
 
 local MagicTreeService = Knit.CreateService({
@@ -74,7 +75,13 @@ local function isPlayerNearTree(player: Player): boolean
 	local cf = tree:GetBoundingBox()
 	local dx = hrp.Position.X - cf.Position.X
 	local dz = hrp.Position.Z - cf.Position.Z
-	return (dx * dx + dz * dz) <= (MagicTreeConfig.MaxInteractionDistance ^ 2)
+	if (dx * dx + dz * dz) <= (MagicTreeConfig.MaxInteractionDistance ^ 2) then
+		return true
+	end
+	-- Flora también da acceso a las mejoras desde su roca
+	local flora = NPCConfig.Places.ArbolMagico
+	local fx, fz = hrp.Position.X - flora.X, hrp.Position.Z - flora.Z
+	return (fx * fx + fz * fz) <= (NPCConfig.LeaveDistance ^ 2)
 end
 
 local function checkCooldown(player: Player): boolean

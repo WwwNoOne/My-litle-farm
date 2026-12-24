@@ -463,3 +463,14 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Pruebas en Play:** recorrido completo del sendero y del estanque, menú de mejoras por aviso y por clic, luz normal al volver a la granja. Entre 73 y 213 mil triángulos y 60 FPS en PC. `110/110` tests.
 - **Sin probar:** compra de una mejora, recoger un hongo luminoso y móvil real.
 - Archivos: `assets/blender/magico.py`, `assets/exports/Magico.*`, `assets/environment/magico.luau`, `src/client/Controllers/MagicForestController.luau`, `src/shared/{Config,Core}/MagicForest*.luau`, `src/server/Services/{MagicTreeService,ResourceService}.luau`, `src/shared/Config/{GridConfig,MagicTreeConfig}.luau`, `tests/`, `docs/`.
+
+## 2026-12-24 — Base de los habitantes (NPC)
+
+- 19 NPC activos con tres comportamientos: fijos en su puesto, con rutina por horas y compañeros (Mia y Lucas) que acompañan por todo el mapa y riegan. Gabriel, Santiago y Manolín quedan definidos y apagados.
+- Diálogos fijos por personaje que no se repiten hasta agotar el repertorio, según hora, conversaciones previas y estado de la granja. Las anécdotas de una sola vez se guardan en la partida (`NPCTalks`, `NPCSeen`).
+- Los comerciantes abren su tienda desde la conversación y Flora, ya sentada, abre las mejoras del árbol. Las figuras inmóviles se retiran al jugar.
+- Cuadro de diálogo con cámara de conversación, saludos en burbuja y miradas. El HUD muestra la parte del día; el reloj del valle dura 24 minutos y no cambia la luz.
+- **Pruebas en Play:** conversación, tienda de Claudia, mejoras desde Flora, Mia y Lucas acompañando (también al pueblo y tras reaparecer), 7 cultivos regados y Luna de noche en la granja. Todos los lugares de las rutinas son alcanzables a pie. Ocho habitantes a la vista suman unos 85 mil triángulos; 60 FPS en PC. `123/123` tests.
+- **Sin probar:** móvil real y las tiendas de Alfred y Juan desde la conversación.
+- Para probar en Studio sin tocar la partida: `workspace:SetAttribute("PruebaSinGuardar", true)` en el servidor durante Play.
+- Archivos: `src/server/Services/{NPCService,CropService,DataService,MagicTreeService}.luau`, `src/server/Modules/NPCRig.luau`, `src/client/Controllers/{NPCController,UIController}.luau`, `src/client/UI/DialoguePanel.luau`, `src/shared/Config/{NPCConfig,NPCDialogueConfig,WorldClockConfig}.luau`, `src/shared/Core/{WorldClock,NPCRoutine,DialogueMath,SaveSchema}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/shared/Net.luau`, `tests/`, `docs/`, `pending_task.md`.

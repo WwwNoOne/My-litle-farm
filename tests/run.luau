@@ -21,6 +21,10 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "LayoutMigration", cases = require("./LayoutMigration.spec") },
 	{ name = "MagicTreeMath", cases = require("./MagicTreeMath.spec") },
 	{ name = "MagicForestMath", cases = require("./MagicForestMath.spec") },
+	{ name = "WorldClock", cases = require("./WorldClock.spec") },
+	{ name = "NPCRoutine", cases = require("./NPCRoutine.spec") },
+	{ name = "DialogueMath", cases = require("./DialogueMath.spec") },
+	{ name = "NPCConfig", cases = require("./NPCConfig.spec") },
 }
 
 local passed = 0

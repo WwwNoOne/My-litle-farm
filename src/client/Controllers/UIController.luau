@@ -18,6 +18,7 @@ local ToolConfig = require(Shared:WaitForChild("Config"):WaitForChild("ToolConfi
 local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local TransportConfig = require(Shared:WaitForChild("Config"):WaitForChild("TransportConfig"))
 local LogisticsMath = require(Shared:WaitForChild("Core"):WaitForChild("LogisticsMath"))
+local WorldClock = require(Shared:WaitForChild("Core"):WaitForChild("WorldClock"))
 local UIPagination = require(Shared:WaitForChild("Core"):WaitForChild("UIPagination"))
 local HouseCatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("HouseCatalogConfig"))
 local HouseMath = require(Shared:WaitForChild("Core"):WaitForChild("HouseMath"))
@@ -479,6 +480,8 @@ local function getProduceSellPrice(itemId: string): number
 	return ShopConfig.ExtraSellPrices[itemId] or 0
 end
 
+local PERIOD_NAMES = { Morning = "Mañana", Afternoon = "Tarde", Night = "Noche" }
+
 local function refreshTopHud()
 	local locLabel = if profileState.CurrentLocation == "Town" then "Pueblo Central" else "Granja"
 	if statusLabel then
@@ -487,8 +490,12 @@ local function refreshTopHud()
 		elseif activeMode == "House" then
 			statusLabel.Text = "EDITOR DE CASA"
 		else
+			local hour = Workspace:GetAttribute("HoraValle")
+			local period = if typeof(hour) == "number"
+				then PERIOD_NAMES[WorldClock.PeriodAt(hour)]
+				else "Mañana"
 			statusLabel.Text =
-				`Nivel {profileState.Level or 1}  •  Día {profileState.Day or 1}  •  {locLabel}`
+				`Nivel {profileState.Level or 1}  •  Día {profileState.Day or 1}  •  {period}  •  {locLabel}`
 		end
 	end
 	if coinsLabel then
@@ -1392,7 +1399,7 @@ local function buildUI()
 	-- === 1. TOP HUD (Izquierda: Estado | Derecha: Monedas + Inventario) ===
 	local topLeft = Instance.new("Frame")
 	topLeft.Position = UDim2.new(0, 14, 0, 10)
-	topLeft.Size = UDim2.new(0, 260, 0, 36)
+	topLeft.Size = UDim2.new(0, 330, 0, 36)
 	topLeft.BackgroundColor3 = C_CREAM
 	topLeft.Parent = gui
 	addCorner(topLeft, 12)
@@ -2837,6 +2844,16 @@ function UIController:KnitStart()
 	Net.Get("ResourceFeedback").OnClientEvent:Connect(function(payload)
 		if typeof(payload) == "table" and typeof(payload.Message) == "string" then
 			showToast(payload.Message)
+		end
+	end)
+
+	local shownPeriod: string? = nil
+	Workspace:GetAttributeChangedSignal("HoraValle"):Connect(function()
+		local hour = Workspace:GetAttribute("HoraValle")
+		local period = if typeof(hour) == "number" then WorldClock.PeriodAt(hour) else nil
+		if period ~= shownPeriod then
+			shownPeriod = period
+			refreshTopHud()
 		end
 	end)
 

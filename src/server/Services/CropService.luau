@@ -176,6 +176,10 @@ local function hasBlockingObstacle(cx: number, cy: number, cz: number, span: num
 			table.insert(exclude, p.Character)
 		end
 	end
+	local npcs = Workspace:FindFirstChild("HabitantesNPC")
+	if npcs then
+		table.insert(exclude, npcs)
+	end
 	overlapParams.FilterDescendantsInstances = exclude
 
 	local parts = Workspace:GetPartBoundsInBox(
@@ -701,6 +705,18 @@ function CropService:_handleWaterCrop(player: Player, gx: unknown, gz: unknown)
 		return
 	end
 
+	self:_waterCell(player, soil, crop, cx, cz, "Regado (+50% velocidad)")
+end
+
+function CropService:_waterCell(
+	player: Player,
+	soil: SoilRecord?,
+	crop: PlantedRecord?,
+	cx: number,
+	cz: number,
+	message: string?
+)
+	local now = os.clock()
 	local untilTime = now + CropConfig.WateredDurationSeconds
 	local untilUnix = os.time() + CropConfig.WateredDurationSeconds
 	local gy = 22
@@ -721,8 +737,44 @@ function CropService:_handleWaterCrop(player: Player, gx: unknown, gz: unknown)
 		Amount = 0,
 		VisualKind = "Water",
 		Origin = Vector3.new(cx, gy + 1.5, cz),
-		Message = "Regado (+50% velocidad)",
+		Message = message,
 	})
+end
+
+-- Cultivos sin regar, para los encargos de los compañeros de la granja.
+function CropService:GetThirstyCells(limit: number): { { Key: string, Position: Vector3 } }
+	local out: { { Key: string, Position: Vector3 } } = {}
+	local now = os.clock()
+	for _, rec in pairs(cropsByModel) do
+		if #out >= limit then
+			break
+		end
+		if not rec.WateredUntil or now >= rec.WateredUntil then
+			local cx, cz = GridMath.CellToWorldCenter(
+				rec.Gx,
+				rec.Gz,
+				GridConfig.CellSize,
+				rec.Footprint,
+				GridConfig.OriginX,
+				GridConfig.OriginZ
+			)
+			table.insert(out, {
+				Key = GridMath.CellKey(rec.Gx, rec.Gz),
+				Position = Vector3.new(cx, rec.GroundY, cz),
+			})
+		end
+	end
+	return out
+end
+
+-- Riego hecho por un compañero. Devuelve false si el cultivo ya no está.
+function CropService:WaterAsCompanion(player: Player, key: string, position: Vector3): boolean
+	local crop = cropsByCellKey[key]
+	if not crop then
+		return false
+	end
+	self:_waterCell(player, soilsByKey[key], crop, position.X, position.Z, nil)
+	return true
 end
 
 function CropService:_handleHarvestCrop(player: Player, rawTarget: unknown)

@@ -325,6 +325,8 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		TilledSoils = sanitizeSoils(src.TilledSoils),
 		PlantedCrops = sanitizeCrops(src.PlantedCrops),
 		MagicUpgrades = MagicTreeMath.SanitizeUpgrades(src.MagicUpgrades, MagicTreeConfig.Nodes),
+		NPCTalks = sanitizeCountMap(src.NPCTalks),
+		NPCSeen = sanitizeBoolMap(src.NPCSeen),
 	}
 end
 

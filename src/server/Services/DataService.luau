@@ -7,6 +7,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -45,6 +46,8 @@ export type PlayerProfile = {
 	TilledSoils: { [string]: SaveSchema.SavedSoil },
 	PlantedCrops: { [string]: SaveSchema.SavedCrop },
 	MagicUpgrades: { [string]: number },
+	NPCTalks: { [string]: number }, -- conversaciones con cada NPC
+	NPCSeen: { [string]: boolean }, -- anécdotas ya contadas
 }
 
 local DataService = Knit.CreateService({
@@ -132,6 +135,8 @@ local function createDefaultProfile(): PlayerProfile
 		TilledSoils = {},
 		PlantedCrops = {},
 		MagicUpgrades = {},
+		NPCTalks = {},
+		NPCSeen = {},
 	}
 end
 
@@ -220,6 +225,10 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 	if not loadedFromStore[player] or not storeAvailable then
 		return false
 	end
+	-- Pruebas en Studio: workspace:SetAttribute("PruebaSinGuardar", true) durante Play protege la partida
+	if RunService:IsStudio() and Workspace:GetAttribute("PruebaSinGuardar") == true then
+		return false
+	end
 	if savingPlayer[player] then
 		return false
 	end
@@ -268,6 +277,8 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 		TilledSoils = profile.TilledSoils,
 		PlantedCrops = profile.PlantedCrops,
 		MagicUpgrades = profile.MagicUpgrades,
+		NPCTalks = profile.NPCTalks,
+		NPCSeen = profile.NPCSeen,
 		SavedAtUnix = os.time(),
 		_SessionLock = if releaseLock then nil else { JobId = JOB_ID, UpdatedAt = os.time() },
 	}

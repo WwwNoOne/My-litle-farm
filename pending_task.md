@@ -18,7 +18,15 @@
 - [ ] Animar la corriente del agua y añadir espuma de orilla. Decidir qué ocurre si el jugador cae al río (los cauces tienen 12 studs de fondo y el agua no tiene colisión).
 - [x] Árbol Mágico y su claro según `docs/references/arbol_magico.jpeg`: lote `Magico.glb`, estanque, sendero, hongos, ambiente y Flora.
 - [ ] Comprar una mejora en Play y ver encenderse los frutos de su rama (no se probó para no gastar la partida del autor).
-- [ ] Sentar a Flora en su roca (`AsientoFlora`) y darle conversación con el sistema de NPC.
+- [x] Sentar a Flora en su roca y darle conversación con el sistema de NPC.
+
+### Habitantes (NPC) · 24 de diciembre de 2026
+- [x] Base del sistema: fijos, con rutina y compañeros; diálogos fijos, hora del valle y guardado ([detalle](docs/NPCS.md#7-sistema-de-npc-en-el-juego)).
+- [ ] Recibir del autor el día a día y las anécdotas de cada personaje, y sustituir los textos y rutinas de borrador.
+- [ ] Primer encuentro de Luna de noche dentro de la casa e interacciones especiales (flores a Sofía, miel a Amelia, actuaciones de Nicolás).
+- [ ] Encargos 5/2/3 completos. Hoy Mia y Lucas solo saben regar y acompañar.
+- [ ] Decidir si la hora del valle cambia también la luz del mapa (día y noche visibles).
+- [ ] Probar diálogos y compañeros en un móvil real.
 
 ### 0. Arranque Inicial en Studio
 - [x] Confirmar que el plugin de **Rojo** está instalado en Roblox Studio y conectar `rojo serve` (`./scripts/start-dev.sh`) para ver el build stamp en Output.

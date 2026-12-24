@@ -409,7 +409,7 @@ local function hasWorldObstacle(
 	groundY: number
 ): boolean
 	local exclude: { Instance } = { Workspace.Terrain }
-	for _, name in ipairs({ "ValleEstrella_Capa1_Referencias", domain.FolderName }) do
+	for _, name in ipairs({ "ValleEstrella_Capa1_Referencias", "HabitantesNPC", domain.FolderName }) do
 		local folder = Workspace:FindFirstChild(name)
 		if folder then
 			table.insert(exclude, folder)
