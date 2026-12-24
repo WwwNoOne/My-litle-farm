@@ -1,0 +1,105 @@
+# Diseño de interfaz contextual — My Little Farm
+
+**Estado:** lógica completa implementada en `UIController.luau` con slots fijos y carruseles paginados. Pendiente reemplazo de iconos/ilustraciones definitivas en fase de Arte.
+
+El objetivo es una interfaz cozy, limpia y cómoda en PC y teléfono. El jugador dispone de seis accesos principales durante la partida. Las herramientas y modos de trabajo abren su interfaz contextual al seleccionarlos. Una vez elegida la acción, el panel se recoge y deja visible el escenario y los controles necesarios para continuar.
+
+## 1. HUD y mano libre
+
+- Indicador compacto de monedas y acceso a la mochila/inventario en la parte superior de la pantalla.
+- Barra inferior con los accesos a mano libre, herramientas, bolsa de semillas, construcción y editor de casa.
+- Resaltar la herramienta o modo activo de manera discreta y mantener los iconos reconocibles.
+- La mano libre permite recoger frutos, plantas silvestres, recursos y escombros pequeños mediante clic o toque directo.
+- **Grupo de selección automática (`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`):** si el jugador tiene cualquiera de estas cuatro herramientas/modos activos, el sistema cambia temporalmente a la herramienta necesaria según el objetivo (Hacha para árboles/troncos, Pico para piedras/escombros/depósitos, Rastrillo para hojas/maleza, Mano para recolección directa), la muestra durante la acción y luego regresa al estado anterior.
+- **Selección manual estricta (`Azada`, `Regadera`, `Pala`):** fuera del grupo automático nunca hay cambio automático (por ejemplo, con Pala equipada no se puede talar un árbol); además, retirar árboles frutales cultivados sigue requiriendo equipar Hacha deliberadamente.
+- Mostrar una confirmación breve de cada recompensa, como el icono del recurso acompañado de la cantidad obtenida.
+
+## 2. Herramientas (6 Slots Fijos)
+
+- Abrir un selector compacto de **6 slots fijos** encima del dock al activar el acceso de herramientas.
+- **Regla fija:** siempre serán exactamente **6 herramientas** (`Azada`, `Regadera`, `Pala`, `Hacha`, `Pico` y `Rastrillo`). Nunca habrá más de 6: el progreso consiste en mejorar su nivel (`Nv.1` → `Nv.5`).
+- Al seleccionar una herramienta, cerrar el panel y conservar un indicador compacto de la herramienta equipada (`Regadera (Nv.1) · Cambiar`).
+- Aplicar la interacción mediante clic o toque directo sobre objetivos válidos. Mostrar un resaltado sutil cuando el objetivo esté en rango y sea compatible con la herramienta.
+- Dentro del grupo automático (**`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`**), la herramienta requerida se resuelve y muestra automáticamente durante la acción y vuelve al estado previo. Fuera de este grupo, **`Azada`, `Regadera` y `Pala`** son de selección manual estricta; retirar árboles frutales cultivados exige equipar **Hacha** deliberadamente.
+
+## 3. Bolsa de semillas (Carrusel de Slots Fijos)
+
+- Abrir un **carrusel de 5 slots fijos con botones `<` / `>` y paginación** al equipar la bolsa de semillas. Conforme se agreguen nuevas semillas en `CropConfig.luau`, se añaden automáticamente nuevas páginas sin modificar la UI.
+- Organizar el contenido en tarjetas con icono/ilustración, nombre y cantidad en el inventario.
+- Al elegir una semilla, ocultar el catálogo y mostrar un indicador compacto de la selección activa, su cantidad y el botón **Cambiar** (ej. `Fresa × 4 · Cambiar`).
+- Conservar la última selección al alternar entre herramientas, siempre que siga disponible. Informar de forma breve cuando se agoten las semillas.
+- Utilizar la previsualización verde/roja de la superficie de plantación para indicar dónde puede plantar el jugador, conforme a la huella y categoría del cultivo.
+
+## 4. Modo construcción
+
+El modo construcción reúne la colocación de prefabricados y la **decoración de toda la granja exterior** sobre la grilla de `8 × 8 studs`.
+
+### Categorías del catálogo
+
+| Categoría | Contenido previsto |
+|---|---|
+| Edificios | Granero, gallinero, molino, silo y otras estructuras prefabricadas. |
+| Cercas y corrales | Vallas, puertas, corrales, comederos compatibles con cada tipo de animal y elementos de delimitación. |
+| Caminos | Baldosas y senderos colocables opcionalmente. |
+| Maquinaria | Equipamiento y mecanismos agrícolas disponibles. |
+| **Decoración exterior** | Bancos, faroles, macetas, carteles, fuentes, adornos y otros objetos decorativos del mundo exterior. |
+
+### Interacción
+
+- Al activar construcción, mostrar el catálogo con miniaturas, nombre de cada objeto, coste de materiales y disponibilidad.
+- Al seleccionar un objeto, recoger el catálogo y mostrar su previsualización translúcida sobre la grilla del terreno. Indicar verde cuando la posición sea válida y rojo cuando no lo sea.
+- Mostrar únicamente los controles necesarios durante la colocación, como girar en pasos de 90 grados, colocar y cancelar.
+- Permitir seleccionar elementos ya colocados para moverlos, girarlos o retirarlos conforme a las reglas de construcción.
+- La decoración exterior se elige dentro de la categoría **Decoración exterior** de este modo y utiliza sus mismos controles de colocación.
+
+## 5. Editor de casa
+
+- Habilitar la edición personalizada de la casa dentro de `ZonaCasa_1` sobre una grilla fina de `4 × 4 studs` y soporte de **hasta 4 plantas** (`12 studs`/planta), con una cabaña inicial 100% modular y editable.
+- Abrir un catálogo específico del interior con 5 pestañas (`Muebles`, `Paredes` incluyendo techos y escalera interior, `Pisos`, `Iluminación` y `Decoración`).
+- Mostrar artículos con miniatura, nombre, coste en monedas y paginación de 6 slots fijos.
+- Al seleccionar un artículo, recoger el catálogo y mostrar la previsualización sobre el plano de la planta activa, con controles visibles en la píldora activa: **`Rotar (R)`**, **`Mover`** (incluso entre plantas), **`Quitar (100%)`**, **`▼ Piso 1/4 ▲`** (corte automático de plantas superiores estilo *Los Sims*), **`Techo: OFF / ON`**, **`Catálogo`** y **`X`**.
+- Al salir del modo Casa, todas las plantas y techos vuelven a mostrarse completos.
+
+## 6. Inventario (mochila)
+
+- Abrir la mochila mediante un acceso visible en el HUD.
+- Organizar los objetos en categorías de materiales, cosechas, semillas, herramientas y objetos especiales.
+- Almacenar los alimentos para animales en el inventario general. Los comederos toman el alimento compatible automáticamente al interactuar con ellos.
+- Mostrar una cuadrícula de iconos ilustrados con cantidades legibles. Al seleccionar un objeto, mostrar su nombre, descripción breve y los datos que permitan utilizarlo.
+- Permitir equipar los objetos que correspondan a una herramienta o acción de gameplay y consultar los recursos disponibles para construir, reparar o plantar.
+- Al equipar un recipiente de cosecha o interactuar con un transporte, mostrar un indicador contextual de carga, por ejemplo `Canasta 8/12`, junto a la acción correspondiente para transferir productos o cajas. La capacidad disponible se actualiza al confirmar cada operación.
+- Cerrar el inventario para volver al modo de interacción activo.
+
+## 7. Interfaces activadas en el mundo
+
+Las tiendas del pueblo, la venta de productos, el árbol mágico, los productos animales y otros puntos de interés abren sus interfaces al interactuar con el establecimiento, objeto o animal correspondiente. La barra de acceso rápido se centra en las actividades de la granja disponibles al jugador durante el recorrido habitual.
+
+**Zona de carga (mesa con canastas):** al tocar la canasta en `MesaCarga_1` se abre un **panel compacto a la derecha** (sin tapar la mesa ni al personaje) con los productos vendibles del inventario, botones de **filtro por tienda** (`Todas`, `Mercado`, `Restaurante`) y **orden por precio** (`Precio ↓ / ↑`). Al hacer clic en un producto, este sale visualmente del jugador hacia la canasta. Al elegir **Llevar en mano**, el dock inferior pasa a **1 único slot** bloqueando herramientas, semillas, construcción y editor de casa hasta vender la carga en el Mercado o soltarla en la mesa.
+
+**Comederos (V2):** se colocan desde construcción y se asignan a los animales compatibles. Un clic o toque directo rellena el comedero con el alimento correspondiente del inventario, con un indicador breve de llenado, alimento faltante o cantidad depositada. La propia interacción determina el alimento automáticamente.
+
+**Casa y compañeros:** la conversación con cada NPC, la cocina y la organización de sus encargos se activan mediante las interacciones del mundo. El panel contextual de encargos muestra cinco labores posibles, permite asignar una a cada uno de los dos compañeros y permite consultar su avance; las tres restantes quedan disponibles para el jugador. La cocina muestra recetas, ingredientes disponibles y la acción de preparar el plato. Estas interfaces se abren desde su objeto o personaje, respetando la distribución principal del HUD.
+
+**Pesca, minería y planeador:** las actividades se activan al interactuar con los puntos de pesca, depósitos minerales y zona de salida de la montaña, respectivamente. La pesca utiliza indicaciones contextuales de picada y recogida, la minería muestra el progreso del objetivo seleccionado y el recorrido aéreo presenta aros superados y recompensa obtenida. Sus controles aparecen únicamente durante la actividad correspondiente.
+
+## 8. Dirección visual y controles
+
+- Estética cozy coordinada con el entorno tipo diorama. La previsualización propone crema, marrón madera, verde salvia y detalles dorados suaves.
+- Paneles compactos, bordes redondeados, transparencias ligeras, iconos ilustrados y tipografía legible. Textos de interfaz en español.
+- Transiciones cortas y suaves. Sonidos de selección y recompensas discretos, acordes con la dirección sonora de [`MECHANICS.md`](MECHANICS.md).
+- Mantener una disposición adaptable a PC y teléfono, con botones táctiles cómodos y posiciones que respeten los controles de movimiento, salto y las áreas seguras de la pantalla.
+- Cuando un panel contextual esté abierto, dirigir el clic o toque a sus botones. Al cerrarlo, devolver el control a la interacción directa con el mundo.
+- Usar una jerarquía visual consistente en todos los catálogos y reutilizar componentes de tarjetas, indicadores de selección y controles de colocación.
+
+## 9. Previsualizaciones pendientes
+
+Solicitar y comparar seis previsualizaciones en Nano Banana con una identidad visual coherente, en español y con el mismo estilo de escenario y personaje:
+
+1. HUD principal con mano libre.
+2. Selector de herramientas.
+3. Selector de semillas y selección activa.
+4. Catálogo de construcción con categoría de decoración exterior y previsualización de colocación.
+5. Editor de casa con previsualización de un mueble en el interior.
+6. Inventario organizado por categorías.
+
+Los diseños visuales definitivos se guardarán en `assets/ui/` para sustituir los iconos placeholder de `UIController.luau` durante la fase de Arte sin modificar la lógica ya implementada.

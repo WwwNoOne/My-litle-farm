@@ -1,0 +1,147 @@
+--!strict
+-- Catálogo oficial de Puentes y Rampas/Escaleras fijas desbloqueables mediante reparación con materiales.
+-- Cada entrada corresponde exactamente al Model en Workspace.Parcela_Capa2_Estructuras.{Puentes,EscalerasYRampas}.
+
+export type RepairStructureDef = {
+	Id: string,
+	DisplayName: string,
+	Kind: "Bridge" | "Ramp",
+	ZoneLabel: string,
+	CostWood: number,
+	CostStone: number,
+	CostCoins: number,
+	StartsBroken: boolean,
+}
+
+local RepairConfig = {
+	MaxInteractionDistance = 28,
+	ClickCooldownSeconds = 0.35,
+
+	Structures = {
+		-- Puentes (6)
+		Puente_1 = {
+			Id = "Puente_1",
+			DisplayName = "Puente Norte",
+			Kind = "Bridge",
+			ZoneLabel = "Valle Central",
+			CostWood = 8,
+			CostStone = 0,
+			CostCoins = 15,
+			StartsBroken = true,
+		},
+		Puente_2 = {
+			Id = "Puente_2",
+			DisplayName = "Puente Central",
+			Kind = "Bridge",
+			ZoneLabel = "Valle Central",
+			CostWood = 8,
+			CostStone = 4,
+			CostCoins = 20,
+			StartsBroken = true,
+		},
+		Puente_3 = {
+			Id = "Puente_3",
+			DisplayName = "Puente de la Isla",
+			Kind = "Bridge",
+			ZoneLabel = "Isla Central",
+			CostWood = 6,
+			CostStone = 0,
+			CostCoins = 10,
+			StartsBroken = true,
+		},
+		Puente_4 = {
+			Id = "Puente_4",
+			DisplayName = "Puente del Sur",
+			Kind = "Bridge",
+			ZoneLabel = "Acceso Playa Sur",
+			CostWood = 10,
+			CostStone = 4,
+			CostCoins = 25,
+			StartsBroken = true,
+		},
+		Puente_5 = {
+			Id = "Puente_5",
+			DisplayName = "Puente Este Norte",
+			Kind = "Bridge",
+			ZoneLabel = "Colinas Verdes",
+			CostWood = 12,
+			CostStone = 8,
+			CostCoins = 40,
+			StartsBroken = true,
+		},
+		Puente_6 = {
+			Id = "Puente_6",
+			DisplayName = "Puente Este Sur",
+			Kind = "Bridge",
+			ZoneLabel = "Colinas Verdes",
+			CostWood = 12,
+			CostStone = 8,
+			CostCoins = 40,
+			StartsBroken = true,
+		},
+
+		-- Escaleras y Rampas (6)
+		Escalera_6 = {
+			Id = "Escalera_6",
+			DisplayName = "Rampa del Lago",
+			Kind = "Ramp",
+			ZoneLabel = "Lago Superior",
+			CostWood = 8,
+			CostStone = 4,
+			CostCoins = 15,
+			StartsBroken = true,
+		},
+		Escalera_1 = {
+			Id = "Escalera_1",
+			DisplayName = "Escalera Norte",
+			Kind = "Ramp",
+			ZoneLabel = "Estanque y Mina",
+			CostWood = 12,
+			CostStone = 8,
+			CostCoins = 35,
+			StartsBroken = true,
+		},
+		Escalera_2 = {
+			Id = "Escalera_2",
+			DisplayName = "Escalera de la Mina",
+			Kind = "Ramp",
+			ZoneLabel = "Cabaña y Ferrocarril",
+			CostWood = 14,
+			CostStone = 10,
+			CostCoins = 50,
+			StartsBroken = true,
+		},
+		Escalera_3 = {
+			Id = "Escalera_3",
+			DisplayName = "Escalera de la Cantera",
+			Kind = "Ramp",
+			ZoneLabel = "Cantera NE",
+			CostWood = 16,
+			CostStone = 12,
+			CostCoins = 60,
+			StartsBroken = true,
+		},
+		Escalera_4 = {
+			Id = "Escalera_4",
+			DisplayName = "Escalera Playa Oeste",
+			Kind = "Ramp",
+			ZoneLabel = "Playa y Muelle",
+			CostWood = 10,
+			CostStone = 6,
+			CostCoins = 25,
+			StartsBroken = true,
+		},
+		Escalera_5 = {
+			Id = "Escalera_5",
+			DisplayName = "Escalera Playa Este",
+			Kind = "Ramp",
+			ZoneLabel = "Costa Este",
+			CostWood = 14,
+			CostStone = 10,
+			CostCoins = 50,
+			StartsBroken = true,
+		},
+	} :: { [string]: RepairStructureDef },
+}
+
+return table.freeze(RepairConfig)

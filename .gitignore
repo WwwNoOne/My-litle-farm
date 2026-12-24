@@ -1,0 +1,23 @@
+# Build & Rojo artifacts
+build/
+*.rbxl
+*.rbxlx
+*.rbxm
+
+# Wally packages (reinstalled via `wally install`)
+Packages/
+ServerPackages/
+DevPackages/
+
+# Local / OS / IDE
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.vscode/
+.env
+LOCAL.md
+
+# Blender backups
+assets/blender/*.blend1
+assets/blender/*.blend2

@@ -1,0 +1,9 @@
+# Toolchain fijado para My Little Farm.
+# Instala todo con: rokit install (o ./scripts/install-tools.sh)
+
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+wally = "UpliftGames/wally@0.3.2"
+lune = "lune-org/lune@0.8.9"
+selene = "Kampfkarren/selene@0.28.0"
+stylua = "JohnnyMorganz/StyLua@2.0.2"

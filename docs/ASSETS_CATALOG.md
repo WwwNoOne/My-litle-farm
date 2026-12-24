@@ -1,0 +1,152 @@
+# Catálogo de Assets 3D (`docs/ASSETS_CATALOG.md`)
+
+Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la programación y el greybox por **Antigravity (`Agy`)**, para que después otro agente de arte/modelado 3D (Blender) reemplace cada pieza por su modelo final sin romper el código ni el layout.
+
+---
+
+## Convención de Nombres y Formato
+
+- **Nombre en Studio / código:** `NombreGeneral_id` (ej. `Arbol_1`, `Arbol_2`, `Escombro_1`, `Puente_1`).
+- **Formato por entrada:**
+  - **`NombreGeneral_id`** — Medidas | Tipo / objeto | Requisitos adicionales (rigs, animaciones, colisión, puntos de interacción) | Descripción visual *(breve durante el MVP; se detallará mejor cuando el juego ya funcione)*.
+
+---
+
+## Árboles
+
+*(Capa 3 — `Workspace.Parcela_Capa3_Vegetacion`)*
+
+- **`ArbolMagico_1`**: Medidas `24 × 34 × 24 studs` | Árbol mágico central de mejoras en `BosqueHongos_1` | Requisitos: protegido (no talable), 4 ramas diferenciables (Cultivos, Restauración, Animales, Exploración) que se iluminan con progreso, raíces visibles, `PointLight` ambiental y `ProximityPrompt` (`Ver Mejoras`, `16 studs`) | Descripción visual: tronco mágico con copa turquesa y 4 nodos de ramas luminosas (detallar en fase de Arte).
+- **`Manzano_1` a `Manzano_9`** (huerta) y **`Manzano_10` a `Manzano_24`** (silvestres dispersos en `ManzanosSilvestres`): Medidas `11.5–12 × 15–16 × 11.5–12 studs` | Árboles frutales de manzanas (`ResourceType = "FruitTree"`) | Requisitos: colisión solo en tronco, `TapHitbox` amplio (clic/toque al árbol completo, sin `ProximityPrompt`), 3 `FrutaManzana_*` recolectables que caen y flotan hacia el jugador y regeneran por ciclo; retiro deliberado solo con Hacha | Descripción visual: manzano redondeado de copa verde cálida con manzanas rojas (detallar en fase de Arte).
+- **`ArbolTalable_1` a `ArbolTalable_25`** (`ManchaBosque_1..5`) y **`ArbolTalable_26` a `ArbolTalable_75`** (`ArbolesDispersos`): Medidas en 3 tamaños (`Pequeño` 0.82× / `10` golpes, `Mediano` 1.0× / `12` golpes, `Grande` 1.24× / `15` golpes, base `11 × 22 × 11 studs`) | Árboles renovables talables (`ResourceType = "ChoppableTree"`) | Requisitos: colisión solo en tronco, `TapHitbox` amplio (tala automática con Hacha dentro del grupo `Mano ↔ Hacha ↔ Pico ↔ Rastrillo`), 4 etapas visuales (`Tocón` → `Brote` → `Joven` → `Adulto`), regeneración controlada por tiempo, entrega Madera + `Semilla de Pino`, retiro permanente del tocón solo con Pala | Descripción visual: conífera/pino por capas que lo distingue visualmente de los árboles decorativos (detallar en fase de Arte).
+- **`ArbolDecorativo_1` a `ArbolDecorativo_32`**: Medidas `13 × 21 × 13 studs` | Árboles ornamentales fijos (perímetro, Lago Superior, `IslaCentral_1`, Colinas Verdes y bosque este) | Requisitos: protegidos (`Protected = true`, no interactuables), colisión solo en tronco | Descripción visual: árbol frondoso redondeado de paisaje (detallar en fase de Arte).
+- **`PalmeraPlaya_1` a `PalmeraPlaya_4`**: Medidas `12 × 16 × 12 studs` | Palmeras costeras en la playa | Requisitos: protegidas, colisión solo en tronco | Descripción visual: palmera inclinada con 5 frondas (detallar en fase de Arte).
+
+## Cultivos y Plantas
+
+*(Capa 3 — vegetación silvestre recolectable, hongos y ornamentos; los cultivos sembrables usan `CropConfig.luau` + hook `ReplicatedStorage.Assets.Crops/<ModelPrefix>_<Stage>`)*
+
+- **`HongoGigante_1` a `HongoGigante_6`**: Medidas `11 × 12 × 11 studs` | Hongos gigantes decorativos en `BosqueHongos_1` | Requisitos: protegidos, colisión solo en tallo | Descripción visual: hongo rojo estilizado de sombrero grande (detallar en fase de Arte).
+- **`HongoLuminoso_1` a `HongoLuminoso_8`**: Medidas `3.4 × 3.5 × 3.4 studs` | Hongos luminosos recolectables (`ItemId = "MagicEssence"`) en `BosqueHongos_1` | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo con `TapHitbox` | Descripción visual: honguito brillante cian (detallar en fase de Arte).
+- **`ArbustoBayas_1` a `ArbustoBayas_15`**: Medidas `5.5 × 4.2 × 5.5 studs` (3 por cada `ManchaBosque_1..5`) | Arbustos silvestres de bayas (`ItemId = "WildBerry"`) | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo al arbusto completo con `TapHitbox` (las bayas flotan una por una al jugador) | Descripción visual: arbusto redondeado con frutos rojos/rosados (detallar en fase de Arte).
+- **`PlantaSilvestre_1` a `PlantaSilvestre_15`**: Medidas `3.2 × 3.0 × 3.2 studs` (3 por cada `ManchaBosque_1..5`) | Hierbas/plantas silvestres recolectables (`ItemId = "WildHerb"`) | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo con `TapHitbox` | Descripción visual: mata verde con flor dorada (detallar en fase de Arte).
+- **`ArbustoDecorativo_1` a `ArbustoDecorativo_16`** y **`FlorDecorativa_1` a `FlorDecorativa_18`**: Medidas `4–5 studs` | Vegetación ambiental fija junto a caminos y claros | Requisitos: `CanCollide = false`, protegidos | Descripción visual: arbustos bajos y grupos de flores de colores cálidos (detallar en fase de Arte).
+
+## Estructuras Fijas de la Parcela (Capa 2)
+
+*(Capa 2 — `Workspace.Parcela_Capa2_Estructuras`. Nota: la casa inicial es ahora 100% modular en `Parcela_Casa_Interior` y `Granero`/`Molino`/`Silo`/`Gallinero`/cercas exteriores se construyen desde el Modo Construcción en `Parcela_Construcciones`.)*
+
+### Edificios Fijos (`Edificios/`)
+- **`CabanaMina_1`**: Medidas `28 × 18 × 20 studs` | Cabaña de la zona minera (Terraza Alta `Y = 42`) | Requisitos: colisión exterior, entrada orientada al sur | Descripción visual: cabaña rústica de madera oscura (detallar en fase de Arte).
+- **`EntradaMina_1`**: Medidas `18 × 16 × 10 studs` | Portal de entrada a la mina empotrado en el muro de `Y = 62` | Requisitos: punto de interacción / futuro TP de mina | Descripción visual: marco de vigas de madera y boca oscura en la roca (detallar en fase de Arte).
+- **`CabanaPlaya_1`**: Medidas `26 × 18 × 20 studs` | Cabaña pesquera de playa (`Y = 2`) | Requisitos: alineada con la entrada del muelle | Descripción visual: caseta costera clara con techo azul (detallar en fase de Arte).
+
+### Puentes (`Puentes/`)
+- **`Puente_1`**: Medidas `96 × 5 × 14 studs` | Puente madera Río Oeste norte | Requisitos: tablero transitable (`Y = 22`), barandales laterales y pilotes hasta cauce | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+- **`Puente_2`**: Medidas `110 × 5 × 14 studs` | Puente Isla Central ↔ Orilla Este | Requisitos: tablero transitable (`Y = 22`), barandales y pilotes | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+- **`Puente_3`**: Medidas `98 × 5 × 14 studs` | Puente Granja Oeste ↔ Isla Central | Requisitos: tablero transitable (`Y = 22`), barandales y pilotes | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+- **`Puente_4`**: Medidas `98 × 5 × 14 studs` | Puente horizontal (`Y = 22`) cruzando el cañón sur del Río Oeste sobre la playa | Requisitos: tablero horizontal transitable, barandales y pilotes anclados hasta el cauce (`-12`) | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+- **`Puente_5`**: Medidas `90 × 5 × 14 studs` | Puente Río Este Norte | Requisitos: tablero transitable (`Y = 22`), barandales y pilotes | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+- **`Puente_6`**: Medidas `90 × 5 × 14 studs` | Puente Río Este Sur | Requisitos: tablero transitable (`Y = 22`), barandales y pilotes | Descripción visual: puente rústico de tablones (detallar en fase de Arte).
+
+### Escaleras y Rampas (`EscalerasYRampas/` — 6 rampas reparables)
+- **`Escalera_1` y `Escalera_2`**: Medidas `28 × 20 × 56 studs` | Rampas de piedra con bordillos (`Y = 22 ↔ 42`) hacia Terraza Alta | Requisitos: colisión continua tipo rampa (sin trabar avatar), reparables en runtime mediante `RepairConfig` | Descripción visual: escalinata/rampa de piedra con bordillo de madera (detallar en fase de Arte).
+- **`Escalera_3`**: Medidas `28 × 20 × 52 studs` | Rampa hacia Colinas Verdes (`Y = 22 ↔ 42`) | Requisitos: colisión continua caminable, reparable en runtime | Descripción visual: igual a `Escalera_1` (detallar en fase de Arte).
+- **`Escalera_4` y `Escalera_5`**: Medidas `28 × 20 × 62 studs` | Rampas Valle (`Y = 22`) ↔ Playa (`Y = 2`) | Requisitos: colisión continua caminable, reparables en runtime | Descripción visual: rampa/escalinata costera de piedra y madera (detallar en fase de Arte).
+- **`Escalera_6`**: Medidas `29.8 × 5.9 × 63.4 studs` en `(100, 32.9, 353.8)` | Rampa de madera/piedra hacia Lago Superior | Requisitos: transitable, reparable en runtime mediante `RepairConfig` | Descripción visual: rampa rústica del mismo estilo que `Escalera_1..5` (detallar en fase de Arte).
+
+### Ferrocarril y Muelles (`Ferrocarril/` y `Muelles/`)
+- **`ViaTren_1`**: Medidas `716 × 1 × 11 studs` (`X = 740..1456`, `Z = 222`, `Y = 42`) | Vía férrea continua Este-Oeste desde `EntradaMina_1` hasta `TunelTren_1` | Requisitos: durmientes y balasto `CanCollide = false` para caminar fluido | Descripción visual: rieles metálicos sobre durmientes y balasto de grava (detallar en fase de Arte).
+- **`TopeTren_1`**: Medidas `5 × 4.5 × 11 studs` | Tope ferroviario al extremo oeste (`X = 739`) | Requisitos: colisión sólida | Descripción visual: viga de madera con soportes metálicos (detallar en fase de Arte).
+- **`VagonMina_1`**: Medidas `10 × 6 × 6.5 studs` | Vagón minero sobre las vías cerca de `CabanaMina_1` | Requisitos: prop/futuro elemento interactivo de minería | Descripción visual: vagón metálico con mineral (detallar en fase de Arte).
+- **`PuenteTren_1`**: Medidas `92 × 32 × 16 studs` | Puente ferroviario sobre cañón del Río Este | Requisitos: arco inferior despejado para paso del río custom | Descripción visual: viaducto de piedra con arco (detallar en fase de Arte).
+- **`PuenteTren_2`**: Medidas `260 × 24 × 15 studs` | Viaducto de piedra este sobre el borde norte de `Cantera_1` conectando con `TunelTren_1` | Requisitos: pilares asentados en el terreno, sin vías flotantes | Descripción visual: viaducto de piedra con pilares (detallar en fase de Arte).
+- **`TunelTren_1`**: Medidas `14 × 18 × 22 studs` | Boca de túnel ferroviario empotrada en roca cúbica al borde este (`X = 1450`) | Requisitos: boca alineada hacia `-X` con `ViaTren_1` | Descripción visual: arco de piedra con interior oscuro incrustado en la montaña (detallar en fase de Arte).
+- **`MuelleLago_1`**: Medidas `14 × 16 × 24 studs` | Muelle pequeño de pesca en Lago Superior (`Y = 42`) | Requisitos: plataforma transitable y pilotes al fondo | Descripción visual: muelle rústico de madera (detallar en fase de Arte).
+- **`MuellePlaya_1`**: Medidas `38 × 18 × 82 studs` (en forma de T) | Muelle principal de playa (`Y = 4.5`) | Requisitos: rampa desde arena (`Y = 2`), plataforma transitable, pilotes hasta `-12` | Descripción visual: muelle costero de tablones (detallar en fase de Arte).
+- **`Bote_1`**: Medidas `16 × 14 × 8 studs` | Bote amarrado junto a `MuellePlaya_1` | Requisitos: decorativo / futuro prop de pesca | Descripción visual: bote de madera con mástil pequeño (detallar en fase de Arte).
+
+## Props y Señalización
+
+- **`CercaGranja_1`**: Altura `3.8 studs`, tramos modulares | Cerca fija del perímetro de `ZonaCasa_1` (las demás cercas se colocan desde el Modo Construcción) | Requisitos: colisión en vallas, pasos abiertos de `≥ 16 studs` | Descripción visual: cerca baja de postes y travesaños de madera (detallar en fase de Arte).
+- **`LetreroTP_1` y `Workspace.Tp`**: Medidas `3 × 8 × 9 studs` (letrero) + trigger táctil de salida al Pueblo | Acceso natural de teletransporte al Pueblo en `Workspace.Salida` | Requisitos: TP automático por contacto en `Workspace.Tp` + `ProximityPrompt` de respaldo en `LetreroTP_1` | Descripción visual: poste y letrero de madera rústico (detallar en fase de Arte).
+
+## Personajes y Criaturas
+
+*(El diseño visual y vestuario de los 22 NPC R15 se documenta en [`docs/NPC_VISUAL_DESIGN.md`](NPC_VISUAL_DESIGN.md) y [`docs/NPCS.md`](NPCS.md); los animales V2 se registrarán al iniciar su implementación.)*
+
+### Modelos de NPC (`Workspace.NPC_Modelos`) — en producción por grupos
+
+- **`NPC_Mia_A`, `NPC_Mia_B`, `NPC_Lucas_A`, `NPC_Lucas_B`, `NPC_Luna_A`, `NPC_Luna_B`**: un modelo R15 por atuendo, creados sobre los cuerpos `chica_v1` (Mia y Luna) y `chico_v1` (Lucas) con piezas del catálogo de Roblox. Aprobados | Solo apariencia: sin IA, interacciones ni misiones | Fichas en [`NPC_VISUAL_DESIGN.md`](NPC_VISUAL_DESIGN.md).
+- **`NPC_Gabriel_A`, `NPC_Gabriel_B`, `NPC_Santiago_A`, `NPC_Santiago_B`** (`chico_v2`) y **`NPC_Manolin_A`, `NPC_Manolin_B`** (`Chico_v3`): grupo 1, aprobado.
+- **`NPC_Claudia_A`, `NPC_Claudia_B`** (`chica_v1`), **`NPC_Moe_A`, `NPC_Moe_B`, `NPC_Larry_A`, `NPC_Larry_B`** (`chico_v2`) y **`NPC_Curly_A`, `NPC_Curly_B`** (`Chico_v3`): grupo 2, aprobado. En `TarimaMuestra_3` y `TarimaMuestra_4`. Toda la muestra está sobre `Workspace.NPC_place`.
+- **`NPC_Alfred_A/B`, `NPC_MeiWei_A/B`, `NPC_Lucien_A/B`** (`chico_v1`), **`NPC_Juan_A/B`, `NPC_ChenBao_A/B`, `NPC_Victor_A/B`** (`chico_v2` robusto) y **`NPC_Sara_A/B`** (`chica_v1`): grupo 3, aprobado. En `TarimaMuestra_4`, `TarimaMuestra_5` y `TarimaMuestra_6`.
+- **`NPC_Amelia_A/B`, `NPC_Sofia_A/B`, `NPC_Madeline_A/B`, `NPC_Flora_A/B`** (`chica_v1`) y **`NPC_Nicolas_A/B`** (`Chico_v3`): grupo 4, aprobado. En `TarimaMuestra_6`, `TarimaMuestra_7` y `TarimaMuestra_8`.
+- **Origen de las piezas:** los ID y tintes están en [`assets/npcs/npc_builder.luau`](../assets/npcs/npc_builder.luau) y en los atributos `Cabeza` y `Piezas` de cada modelo. Las piezas pertenecen a sus creadores del catálogo.
+- **`TarimaMuestra_1` a `TarimaMuestra_8`**: plataformas temporales para revisar los modelos. Retirarlas al colocar a los personajes en sus lugares definitivos.
+
+---
+
+## Guías Invisibles de Terreno — Valle de la Estrella (`Workspace.ValleEstrella_Capa1_Referencias`)
+
+El mapa base aprobado es **`Valle de la Estrella`** (`1472 × 880 studs`, terrazas cúbicas de `20 studs`, grilla `8 × 8` exterior y `4 × 4` en `ZonaCasa_1`). Las placas de referencia de zonas fijas (`ZonaCasa_1`, `ZonaCarga_1`, `BosqueHongos_1`, `IslaCentral_1`, `EntradaMina_1`, `Cantera_1`, `PlayaMuelle_1`) se conservan transparentes (`Transparency = 1`, `CanQuery = false`) como guía de coordenadas y protección `NoBuildZones`. *(El borrador descartado `960 × 768` fue reemplazado completamente por este mapa).*
+
+---
+
+## Agua Custom — Fase de Arte (Pendiente)
+
+Por decisión de diseño, los cauces de ríos, lagos, cascadas y océano del terreno (`Workspace.Terrain`) se dejan **vacíos (sin agua voxel)** para colocar agua custom estilizada en la etapa de Arte:
+
+- **`AguaOceano_1`**: Cuenca sur (`Y = 0` línea de playa, fondo `-12`) | Superficie de mar custom | Requisitos: sin colisión sólida o zona de nado/límite, shader/textura estilizada con espuma en orilla curva | Descripción visual: mar turquesa estilizado (detallar en fase de Arte).
+- **`AguaRioOeste_1` y `AguaRioEste_1`**: Cauces curvos (`44` y `40 studs` ancho, profundidad `12 studs` bajo terraza) | Ríos del valle (`Y ≈ 16–18` en valle, `Y ≈ 36–38` en terraza alta) | Requisitos: adaptarse a curvas y cascadas entre niveles de `20 studs` | Descripción visual: agua estilizada con corriente animada (detallar en fase de Arte).
+- **`AguaLagoSuperior_1`, `AguaEstanqueNorte_1` y `AguaLagoCentral_1`**: Cuencas excavadas (`12 studs` prof.) | Lagos y estanques | Requisitos: borde suave alrededor de `IslaCentral_1` | Descripción visual: agua clara estilo diorama (detallar en fase de Arte).
+- **`AguaCascada_1`, `AguaCascada_2` y `AguaCascada_3`**: Saltos verticales de `20 studs` (NW, Lago Superior → Valle, y Río Este) | Cascadas custom | Requisitos: malla + partículas/espuma en base | Descripción visual: cascadas estilizadas (detallar en fase de Arte).
+
+---
+
+## Capa 4 — Obstáculos Iniciales de Limpieza (`Workspace.Parcela_Capa4_Escombros`) y Barricadas de Reparación
+
+- **`Maleza_1`..`Maleza_14`**: ~`5 × 2.8 × 5 studs` (con `TapHitbox` `6.4 × 5.5 × 6.4`) | Maleza limpiable (`DebrisType = Maleza`) | Requisitos: `CanCollide = false`, limpieza permanente dentro del grupo automático (`1` golpe), suelta monedas + `Fiber` | Descripción visual: matojo irregular de hierba silvestre (detallar en fase de Arte).
+- **`Hojas_1`..`Hojas_12`**: ~`5.4 × 0.8 × 5.0 studs` (con `TapHitbox` `6.6 × 5.0 × 6.6`) | Montón de hojas (`DebrisType = Hojas`) | Requisitos: `CanCollide = false`, limpieza permanente con Rastrillo dentro del grupo automático (`1` golpe), suelta monedas + `Fiber` | Descripción visual: hojas secas ocres/otoñales agrupadas en el suelo (detallar en fase de Arte).
+- **`Ramas_1`..`Ramas_10`**: ~`5.2 × 0.9 × 4.2 studs` (con `TapHitbox` `6.5 × 5.0 × 6.5`) | Ramas caídas (`DebrisType = Ramas`) | Requisitos: `CanCollide = false`, limpieza permanente dentro del grupo automático (`1` golpe), suelta monedas + Madera | Descripción visual: ramas secas cruzadas sobre el pasto (detallar en fase de Arte).
+- **`Tronco_1`..`Tronco_8`**: ~`8.2 × 2.6 × 2.6 studs` (con `TapHitbox` `9.0 × 6.0 × 6.5`) | Tronco caído con musgo (`DebrisType = Tronco`) | Requisitos: `CanCollide = true`, limpieza permanente con Hacha dentro del grupo automático (`10–12` golpes según tamaño), suelta monedas + Madera | Descripción visual: tronco derribado con parches de musgo (detallar en fase de Arte).
+- **`Piedra_1`..`Piedra_10`**: ~`5.5 × 3.2 × 4.5 studs` (con `TapHitbox` `7.2 × 6.0 × 7.2`) | Roca de granja (`DebrisType = Piedra`) | Requisitos: `CanCollide = true`, limpieza permanente con Pico dentro del grupo automático (`10–12` golpes según tamaño), suelta monedas + Piedra | Descripción visual: grupo de rocas redondeadas grises/pizarra (detallar en fase de Arte).
+- **`Escombro_1`..`Escombro_6`**: ~`6.0 × 2.8 × 5.0 studs` (con `TapHitbox` `8.2 × 6.2 × 8.2`) | Montón mixto de escombros (`DebrisType = Escombro`) | Requisitos: `CanCollide = true`, limpieza permanente con Pico dentro del grupo automático (`15` golpes), suelta monedas + Madera + Piedra | Descripción visual: piedras rotas y tablones viejos apilados (detallar en fase de Arte).
+- **Prefabs de Modo Construcción (`Workspace.Parcela_Construcciones` en runtime, hook `ReplicatedStorage.Assets.Buildings/<ModelName>`):** `Granero_1` (`5×4` celdas), `Gallinero_1` (`3×3`), `Molino_1` (`2×2`), `Silo_1` (`2×2`), `CercaGranja_1` (`1×1`), `PuertaCerca_1` (`1×1`), `CaminoTierra_1` (`1×1`), `CaminoPiedra_1` (`1×1`), `Compostador_1` (`1×1`), `BancoExterior_1` (`1×1`), `FarolExterior_1` (`1×1`, incluye `PointLight` cálido), `MacetaExterior_1` (`1×1`). Todos admiten reemplazo automático por modelos Blender en fase de Arte.
+- **Requisitos de Animación y VFX para el Agente de Arte (Construcción y Reparación):**
+  - **Materiales saliendo del jugador:** Al construir un prefabricado (`Granero`, `Gallinero`, `Molino`, `Silo`, cercas, caminos, decoración) o reparar un puente/rampa, los materiales gastados (tablones de madera, piedras, monedas) deben **salir físicamente en arco desde el jugador hacia el sitio de la obra**.
+  - **Animación de armado progresivo:** La estructura no aparece de golpe en la versión final — debe tener una **animación de armado cozy** (piezas ensamblándose / escala elástica con nube suave de polvo y destello final + sonido de madera/piedra encajando). Preparar los modelos Blender en sub-grupos lógicos (base, paredes, techo/detalles) facilita animar el armado por fases.
+
+---
+
+## Pueblo Central — Greybox (`Workspace.Pueblo_Central`, ref. `docs/references/pueblo.jpeg`)
+
+Ubicado en `X = -1120..-480, Z = 80..720` (aislado de `Valle de la Estrella`, conectado por TP natural). Cauce de río y lago norte excavados vacíos para agua custom en fase de Arte.
+
+- **`PlazaCentral_1` y `FuentePlaza_1`**: `124 × 0.6 × 124 studs` + fuente circular `22 studs` con pilar/estatua central, 4 jardineras con árboles y 4 faroles con `PointLight` | Plaza empedrada central | Requisitos: transitable, faroles nocturnos | Descripción visual: plaza acogedora con fuente clásica y bancas (detallar en fase de Arte).
+- **`Mercado_1`** (ACTIVO V1 — Sra. Claudia): `38 × 15 × 24 studs` + `NPC_Claudia_1` | Tienda de venta de cosechas (`ShopId = Market`) | Requisitos: `TapHitbox` + `ProximityPrompt`, mostrador de cajas/frutas | Descripción visual: mercado con toldo rojo y puestos de frutas/verduras (detallar en fase de Arte).
+- **`Vivero_1`** (ACTIVO V1 — Alfred): `30 × 13 × 22 studs` + `NPC_Alfred_1` | Invernadero de semillas (`ShopId = Nursery`) | Requisitos: `TapHitbox` + `ProximityPrompt`, cristal translúcido | Descripción visual: invernadero acristalado lleno de flores y macetas (detallar en fase de Arte).
+- **`Ferreteria_1`** (ACTIVO V1 — Juan): `34 × 15 × 24 studs` + `NPC_Juan_1` | Ferretería y transportes (`ShopId = Hardware`) | Requisitos: `TapHitbox` + `ProximityPrompt` | Descripción visual: tienda con techo azul verdoso, tablones y cajas en la entrada (detallar en fase de Arte).
+- **Comercios "Próximamente" y edificios sociales:** `Panaderia_1` (`24×14×20` + `NPC_ChenBao_1` junto a `Restaurante_1`, Chen Bao), `Cafeteria_1` (`24×14×20`), `Restaurante_1` (`26×16×22`), `Herreria_1` (`30×14×22`), `Carpinteria_1` (`28×13×20`), `Teatro_1` (`34×18×24`), `Alcaldia_1` (`28×17×22`), `Iglesia_1` (`24×22×34`), `TiendaAnimales_1` (`28×14×22`), `Sastreria_1` (`26×14×20`), **`CasaPueblo_1..10`** (`22..24×13..14×18`, 10 casas residenciales decorativas con chimenea) | Requisitos: colisión sólida y espacio de interacción frontal | Descripción visual: arquitectura cozy tipo aldea europea/diorama según `docs/references/pueblo.jpeg` (detallar en fase de Arte).
+- **`PuentePueblo_1..3`**: `56..62 × 1.4 × 12 studs` con barandillas | 3 puentes peatonales sobre el río del pueblo | Requisitos: transitables, agua custom debajo | Descripción visual: puentes arqueados de piedra/madera (detallar en fase de Arte).
+- **Puntos de Exploración (`Workspace.Pueblo_Central.Exploracion`):** `RocaPascua_1` (Moái `12×22×11` en acantilado NE), `CuevaPueblo_1` (entrada de cueva con vigas al Este), montaña mirador NW y colina de flores NE | Requisitos: hitos visibles desde la plaza | Descripción visual: paisajes de exploración fieles a `pueblo.jpeg` (detallar en fase de Arte).
+- **`PortalTP_Granja_1`, `LetreroTP_Granja_1` y `PuebloSpawn_1`**: Avenida de entrada Oeste ampliada (`68 studs` de ancho para futuro camión/pickup), portal táctil invisible `PortalTP_Granja_1` (`6×55×76` en `X=-1102`) + señal lateral `LetreroTP_Granja_1` | Acceso de TP automático por contacto de regreso a la parcela (emparejado con `Workspace.Tp` en la salida de la granja) | Requisitos: conserva intacta la canasta en mano o futura carga vehicular durante el TP.
+
+---
+
+## Zona de Carga Fija en la Granja (`Workspace.Parcela_Capa2_Estructuras.ZonaCarga`)
+
+- **`MesaCarga_1` y guía invisible `ZonaCarga_1`**: Patio amplio `76 × 82 studs` (`X=0..76, Z=351..433`, guía invisible en `ValleEstrella_Capa1_Referencias.ZonaCarga_1` y protegida en `GridConfig.NoBuildZones`) con mesa fija `12 × 8.5 × 6 studs` en `(38, 22, 386)` (espacio reservado para evolucionar de Canasta → Caja → Carrito → Carreta → Pickup → Camión) | Mesa fija de carga con toldo y letrero (`ResourceType = LoadingTableBasket`) | Requisitos: `TapHitbox` amplio, espacio visible superior para canastas/cajas y acumulación visual de productos depositados | Descripción visual: mesa rústica de madera bajo un pequeño toldo acogedor junto al camino de salida al pueblo (detallar en fase de Arte).
+- **`CanastaMesa_1..3` y `CanastaMano_1`**: Canastas de mimbre/madera (`2.4..3.2 × 1.5 × 2.0..2.6 studs`) | `CanastaMesa_1` es la canasta activa que se llena visualmente al depositar productos desde el jugador; `CanastaMano_1` se suelda frente al torso/manos del avatar al tomarla (`CarryingCargo = true`, evolucionando visualmente a Caja y Carrito Manual) | Requisitos: puntos de agarre de manos/rig para sostenerla al caminar y en TP, y animación de productos saliendo en arco del jugador hacia la canasta | Descripción visual: canasta tejida acogedora que deja ver los frutos/cosechas adentro (detallar en fase de Arte).
+
+---
+
+## Editor de Casa (`ZonaCasa_1` — Casa 100% Modular en `Workspace.Parcela_Casa_Interior`)
+
+- **Casa inicial 100% modular (sin `CasaGranja_1` estática):** Al iniciar una partida nueva (`HouseInitialized = false`), `HouseService` genera una cabaña inicial `32 × 24 studs` completamente editable con `PisoTablones`, `ParedMadera`, `ParedVentana`, `ParedPuerta`, `TechoTeja` y mobiliario básico (`CamaCozy`, `MesaRustica`, `LamparaMesa`) dentro de `ZonaCasa_1`. Cada pieza puede moverse, rotarse o quitarse libremente y se persiste en `DataStoreService`.
+- **Artículos del Editor de Casa (hook automático `ReplicatedStorage.Assets.House/<ModelName>`, grilla fina `4 × 4` en `ZonaCasa_1`):**
+  - **Muebles:** `SofaCasa_1` (`2×1`), `MesaComedor_1` (`2×2`, `HouseStation=DiningTable`), `CocinaCasa_1` (`2×1`, `HouseStation=Kitchen`), `CamaCasa_1` (`2×2`, `HouseStation=Bed`), `SillonCasa_1` (`1×1`), `EstanteriaCasa_1` (`2×1`), `TableroCasa_1` (`2×1`, `HouseStation=TaskBoard`).
+  - **Paredes, Techos y Escaleras modulares (hasta 4 plantas, altura `12 studs`/planta):** `ParedCasa_1` (`2×1`, alto `12`), `ParedVentana_1` (`2×1`, vidrio translúcido), `ParedPuerta_1` (`2×1`, arco abierto transitable), `TechoCasa_1` (`2×2`, capa `Roof`, ocultable con `Techo: OFF / ON`), `EscaleraCasa_1` (`1×3`, `4×12`, sube `12 studs` entre plantas con rampa colisionable suave y pasamanos).
+  - **Pisos, Iluminación y Decoración:** `PisoTablones_1` (`2×2`), `PisoPiedra_1` (`2×2`), `LamparaCasa_1` (`1×1`, `PointLight` cálido), `AlfombraCasa_1` (`2×2`, capa `Rug`), `PlantaCasa_1` (`1×1`).
+  - *Nota para el agente de NPCs (Mia y Lucas):* los objetos funcionales colocados dentro de `Workspace.Parcela_Casa_Interior` exponen el atributo `HouseStation` (`"Kitchen"`, `"TaskBoard"`, `"Bed"`, `"DiningTable"`).
+- **Barricadas de Reparación (`RepairOverlay` en runtime sobre `Puente_1..6` y `Escalera_1..6`)**: Caballetes de obra + travesaños + `BillboardGui` de coste generados por `PlotService` mientras el acceso esté bloqueado | Requisitos: desaparecen al reparar con materiales | Descripción visual: caballetes de madera rústica con cartel de obra cozy (detallar en fase de Arte).
