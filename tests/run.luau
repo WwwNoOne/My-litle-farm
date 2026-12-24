@@ -20,6 +20,7 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "RoofMath", cases = require("./RoofMath.spec") },
 	{ name = "LayoutMigration", cases = require("./LayoutMigration.spec") },
 	{ name = "MagicTreeMath", cases = require("./MagicTreeMath.spec") },
+	{ name = "MagicForestMath", cases = require("./MagicForestMath.spec") },
 }
 
 local passed = 0

@@ -4,6 +4,15 @@ local MagicTreeConfig = require("../src/shared/Config/MagicTreeConfig")
 local MagicTreeMath = require("../src/shared/Core/MagicTreeMath")
 
 return {
+	["CountLitOrbs grows with branch progress"] = function()
+		assert(MagicTreeMath.CountLitOrbs(0, 7) == 0)
+		assert(MagicTreeMath.CountLitOrbs(0.01, 7) == 1)
+		assert(MagicTreeMath.CountLitOrbs(0.5, 7) == 4)
+		assert(MagicTreeMath.CountLitOrbs(1, 7) == 7)
+		assert(MagicTreeMath.CountLitOrbs(3, 7) == 7)
+		assert(MagicTreeMath.CountLitOrbs(-1, 7) == 0)
+	end,
+
 	["CanPurchaseUpgrade validates active branch, cost, prerequisite, and max level"] = function()
 		local node = MagicTreeConfig.GetNode("CropGrowthSpeed")
 		local branch = MagicTreeConfig.GetBranch("Cultivos")

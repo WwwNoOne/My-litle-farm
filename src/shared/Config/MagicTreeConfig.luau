@@ -34,7 +34,7 @@ export type BranchDef = {
 }
 
 local MagicTreeConfig = {
-	MaxInteractionDistance = 26,
+	MaxInteractionDistance = 34,
 	ActionCooldownSeconds = 0.2,
 	EssenceItemId = "MagicEssence",
 

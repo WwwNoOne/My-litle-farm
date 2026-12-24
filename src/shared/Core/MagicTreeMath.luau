@@ -45,6 +45,11 @@ function MagicTreeMath.GetNodeLevel(upgrades: { [string]: number }?, nodeId: str
 	return math.floor(raw)
 end
 
+-- Frutos encendidos de una rama: el primero se enciende con la primera mejora.
+function MagicTreeMath.CountLitOrbs(progress: number, total: number): number
+	return math.clamp(math.ceil(progress * total - 1e-6), 0, total)
+end
+
 function MagicTreeMath.GetNextTier(node: NodeSpec, currentLevel: number): TierSpec?
 	local nextLv = math.max(0, math.floor(currentLevel)) + 1
 	return node.Tiers[nextLv]

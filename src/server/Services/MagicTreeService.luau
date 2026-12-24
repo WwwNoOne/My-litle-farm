@@ -33,6 +33,14 @@ local BRANCH_ORB_OFFSETS: { [string]: Vector3 } = {
 	Exploracion = Vector3.new(6.5, 4.5, 5.5),
 }
 
+-- Apagado conserva el tono de la rama, más tenue, para que el árbol nunca se vea vacío.
+local function orbColor(accent: { number }, lit: boolean): Color3
+	local h, s, v = Color3.fromRGB(accent[1], accent[2], accent[3]):ToHSV()
+	return if lit
+		then Color3.fromHSV(h, math.min(1, s * 1.15), 1)
+		else Color3.fromHSV(h, s * 0.85, v * 0.8)
+end
+
 local function findMagicTreeModel(): Model?
 	if cachedTreeModel and cachedTreeModel.Parent then
 		return cachedTreeModel
@@ -133,21 +141,31 @@ function MagicTreeService:_refreshTreeVisuals(upgrades: { [string]: number }?)
 			end
 
 			if orb and orb:IsA("BasePart") then
-				local col = Color3.fromRGB(
-					branch.AccentColor[1],
-					branch.AccentColor[2],
-					branch.AccentColor[3]
-				)
 				if branch.ActiveInV1 then
-					local scale = 1.6 + frac * 1.8
+					local scale = 2.4 + frac * 1.4
 					orb.Size = Vector3.new(scale, scale, scale)
-					orb.Color = col
-					orb.Transparency = if cur > 0 then 0.08 else 0.62
+					orb.Color = orbColor(branch.AccentColor, cur > 0)
+					orb.Transparency = if cur > 0 then 0 else 0.25
 				else
-					orb.Size = Vector3.new(1.3, 1.3, 1.3)
-					orb.Color = col
-					orb.Transparency = 0.78
+					orb.Size = Vector3.new(2, 2, 2)
+					orb.Color = orbColor(branch.AccentColor, false)
+					orb.Transparency = 0.35
 				end
+			end
+
+			-- Los frutos pequeños de la rama se encienden uno a uno con las mejoras.
+			local small: { BasePart } = {}
+			for _, child in ipairs(tree:GetChildren()) do
+				if child:IsA("BasePart") and child:GetAttribute("Rama") == branch.Id then
+					table.insert(small, child)
+				end
+			end
+			local lit = MagicTreeMath.CountLitOrbs(frac, #small)
+			for _, fruit in ipairs(small) do
+				local order = fruit:GetAttribute("Orden")
+				local on = typeof(order) == "number" and order <= lit
+				fruit.Color = orbColor(branch.AccentColor, on)
+				fruit.Transparency = if on then 0 else 0.3
 			end
 		end
 
@@ -156,8 +174,8 @@ function MagicTreeService:_refreshTreeVisuals(upgrades: { [string]: number }?)
 		-- Escalar la luz ambiental del Árbol Mágico conforme florecen sus ramas
 		local totalFrac = if totalMax > 0 then totalLevels / totalMax else 0
 		for _, desc in ipairs(tree:GetDescendants()) do
-			if desc:IsA("PointLight") then
-				desc.Brightness = 1.4 + totalFrac * 2.0
+			if desc:IsA("PointLight") and not desc:GetAttribute("Fija") then
+				desc.Brightness = 0.45 + totalFrac * 1.1
 				desc.Range = 28 + totalFrac * 24
 			end
 		end
@@ -201,6 +219,13 @@ function MagicTreeService:OpenForPlayer(player: Player)
 		return
 	end
 	if not isPlayerNearTree(player) then
+		Net.Get("ResourceFeedback"):FireClient(player, {
+			ItemId = "Hint",
+			Amount = 0,
+			VisualKind = "None",
+			Origin = Vector3.zero,
+			Message = "Acércate más al Árbol Mágico",
+		})
 		return
 	end
 	DataService:PushProfile(player)

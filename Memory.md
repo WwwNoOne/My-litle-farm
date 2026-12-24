@@ -452,3 +452,14 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - `RenderFidelity` se probó y no cambia el recuento.
 - **Pruebas:** Play sin errores nuevos y las 7 plantillas de cultivo maduro revisadas de cerca. No se probó en móvil ni talar un árbol nuevo.
 - Archivos: `assets/environment/{arboles,optimize,townlife,grove}.luau`, `assets/blender/arboles.py`, `assets/exports/Arboles.*`, `assets/uploads.json`, `docs/`, `pending_task.md`.
+
+## 2026-12-24 — Claro del Árbol Mágico
+
+- Subido `Magico.glb` con permiso del autor: `rbxassetid://117771038573175`, 15 mallas.
+- Terreno: la zanja y los huecos del claro pasan a ser un estanque vadeable, con sendero y rampa de entrada más suave.
+- Árbol gigante con 32 frutos de luz, 6 hongos gigantes, 8 luminosos recolectables, 15 árboles antiguos, roca, troncos, nenúfares y luciérnagas. Flora espera de pie junto a su roca.
+- Código: `MagicForestController` (luz del claro y cinta de luz), `MagicForestConfig`, `MagicForestMath`. `MagicTreeService` enciende los frutos según el progreso de cada rama.
+- La distancia para usar el árbol pasa de 26 a 34 studs y se mide solo en `MagicTreeService`. El claro entero queda como zona sin construcción.
+- **Pruebas en Play:** recorrido completo del sendero y del estanque, menú de mejoras por aviso y por clic, luz normal al volver a la granja. Entre 73 y 213 mil triángulos y 60 FPS en PC. `110/110` tests.
+- **Sin probar:** compra de una mejora, recoger un hongo luminoso y móvil real.
+- Archivos: `assets/blender/magico.py`, `assets/exports/Magico.*`, `assets/environment/magico.luau`, `src/client/Controllers/MagicForestController.luau`, `src/shared/{Config,Core}/MagicForest*.luau`, `src/server/Services/{MagicTreeService,ResourceService}.luau`, `src/shared/Config/{GridConfig,MagicTreeConfig}.luau`, `tests/`, `docs/`.

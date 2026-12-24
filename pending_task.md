@@ -16,7 +16,9 @@
 - [x] Subir `Arboles.glb`, colocar cerezos, abedules y sauces, y cambiar las mallas pesadas por versiones ligeras.
 - [ ] Seguir reduciendo triángulos: lago 301 mil, playa 338 mil y avenida del pueblo entre 415 y 463 mil en PC. Candidatos: comerciantes (unos 20 mil cada uno), fachadas (2894) y arbustos (628). Falta medir en un móvil real.
 - [ ] Animar la corriente del agua y añadir espuma de orilla. Decidir qué ocurre si el jugador cae al río (los cauces tienen 12 studs de fondo y el agua no tiene colisión).
-- [ ] Mantener el árbol mágico y su claro fuera de los cambios de arte hasta recibir la dirección del usuario.
+- [x] Árbol Mágico y su claro según `docs/references/arbol_magico.jpeg`: lote `Magico.glb`, estanque, sendero, hongos, ambiente y Flora.
+- [ ] Comprar una mejora en Play y ver encenderse los frutos de su rama (no se probó para no gastar la partida del autor).
+- [ ] Sentar a Flora en su roca (`AsientoFlora`) y darle conversación con el sistema de NPC.
 
 ### 0. Arranque Inicial en Studio
 - [x] Confirmar que el plugin de **Rojo** está instalado en Roblox Studio y conectar `rojo serve` (`./scripts/start-dev.sh`) para ver el build stamp en Output.

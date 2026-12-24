@@ -22,5 +22,13 @@
     "operationId": "957ad3db-69c5-4d68-97c1-5d40d00c2b45",
     "assetId": "103119866454383",
     "moderation": "Approved"
+  },
+  "cad1817b82d601ee441f363269d219da8b5e00a203c4f6df908cc79b3566404f": {
+    "file": "Magico.glb",
+    "name": "Magico",
+    "type": "Model",
+    "operationId": "a99af8c3-6d3e-49d7-bcda-1c51505fa7ae",
+    "assetId": "117771038573175",
+    "moderation": "Approved"
   }
 }

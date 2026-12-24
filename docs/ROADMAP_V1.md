@@ -92,5 +92,6 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
   - [x] Primera pasada de entorno con las 15 mallas de Blender, limpieza de parcela, bosques, niebla y jardines. [Lote de Blender y capturas](ASSETS_CATALOG.md).
   - [x] Lote Aldea: pueblo, casa, construcciones, cultivos, puentes, mina, tren y muelles.
   - [x] Agua custom, primera versión: ríos, lagos, mar y cascadas.
-  - [ ] Animación del agua, iconos de UI, audio y árbol mágico (este último espera dirección del autor).
+  - [x] Árbol Mágico y su claro según la referencia del autor.
+  - [ ] Animación del agua, iconos de UI y audio.
 - [ ] **Bloque J — Capa Final Narrativa (Intro Estilo Cómic `IntroComicController`, Misiones, Diálogos y Animaciones de Historia):** *(movido al final por decisión del autor, una vez que todas las mecánicas jugables estén funcionando y pulidas).*

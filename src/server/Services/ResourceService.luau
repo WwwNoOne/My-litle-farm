@@ -332,6 +332,12 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 		return
 	end
 
+	-- El árbol es mucho mayor que los demás recursos: su servicio valida la distancia al tronco.
+	if model:GetAttribute("ResourceType") == "MagicUpgradeTree" then
+		Knit.GetService("MagicTreeService"):OpenForPlayer(player)
+		return
+	end
+
 	local cf = model:GetBoundingBox()
 	local dist = (Vector3.new(rootPart.Position.X, 0, rootPart.Position.Z) - Vector3.new(
 		cf.Position.X,
@@ -347,11 +353,6 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 	local reqAttr = model:GetAttribute("RequiredTool")
 	local reqTool = if typeof(reqAttr) == "string" then reqAttr else nil
 	local equippedTool = getPlayerToolKind(player)
-
-	if rType == "MagicUpgradeTree" then
-		Knit.GetService("MagicTreeService"):OpenForPlayer(player)
-		return
-	end
 
 	local rec = nodesByModel[model]
 	if not rec then

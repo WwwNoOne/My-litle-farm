@@ -31,7 +31,7 @@ local GridConfig = {
 		{ Name = "Salida", MinX = -150, MaxX = 116, MinZ = 424, MaxZ = 478 },
 		{ Name = "ZonaCarga_1", MinX = 0, MaxX = 76, MinZ = 351, MaxZ = 433 },
 		{ Name = "SpawnLocation", MinX = 236, MaxX = 262, MinZ = 460, MaxZ = 486 },
-		{ Name = "BosqueHongos_Centro", MinX = 12, MaxX = 86, MinZ = 792, MaxZ = 866 },
+		{ Name = "BosqueHongos_Centro", MinX = 0, MaxX = 140, MinZ = 724, MaxZ = 908 },
 		{ Name = "ViaTren_1", MinX = 728, MaxX = 1472, MinZ = 206, MaxZ = 238 },
 		{ Name = "Escalera_1", MinX = 594, MaxX = 636, MinZ = 262, MaxZ = 326 },
 		{ Name = "Escalera_2", MinX = 910, MaxX = 952, MinZ = 262, MaxZ = 326 },
