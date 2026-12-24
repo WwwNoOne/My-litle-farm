@@ -1,4 +1,4 @@
-# Instrucciones de Sesión — Claude Code (`claude.md`)
+# Instrucciones de Sesión — Claude Code (`CLAUDE.md`)
 
 ## 1. Obligatorio al Iniciar Cada Sesión
 1. **Leer los archivos `.md` clave** al comenzar:
@@ -21,6 +21,7 @@
 - **Lógica pura en `src/shared/Core/`** testeable en Lune (`lune run tests/run`).
 - **Remotes declarados en `src/shared/Net.luau`** y **tunables en `src/shared/Config/`**.
 - **Validar antes de probar en Studio:** `./scripts/check.sh` debe terminar en verde.
+- **Subir assets a Roblox:** `./scripts/upload-asset.py <archivo>` (modelo, imagen o audio; no necesita Studio). Valida la key con `--check`. Las subidas son permanentes: confirmar con el usuario antes de cada una y versionar `assets/uploads.json`. Nunca leer, imprimir ni subir a Git `.env`.
 
 ## 3. Obligatorio al Agregar Cambios
 1. **Informar cada cambio agregado** al usuario.

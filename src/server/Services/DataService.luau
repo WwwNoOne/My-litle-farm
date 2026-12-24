@@ -44,6 +44,7 @@ export type PlayerProfile = {
 	HouseInitialized: boolean,
 	TilledSoils: { [string]: SaveSchema.SavedSoil },
 	PlantedCrops: { [string]: SaveSchema.SavedCrop },
+	MagicUpgrades: { [string]: number },
 }
 
 local DataService = Knit.CreateService({
@@ -130,6 +131,7 @@ local function createDefaultProfile(): PlayerProfile
 		HouseInitialized = false,
 		TilledSoils = {},
 		PlantedCrops = {},
+		MagicUpgrades = {},
 	}
 end
 
@@ -265,6 +267,7 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 		HouseInitialized = profile.HouseInitialized == true,
 		TilledSoils = profile.TilledSoils,
 		PlantedCrops = profile.PlantedCrops,
+		MagicUpgrades = profile.MagicUpgrades,
 		SavedAtUnix = os.time(),
 		_SessionLock = if releaseLock then nil else { JobId = JOB_ID, UpdatedAt = os.time() },
 	}

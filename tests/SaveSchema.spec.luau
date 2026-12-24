@@ -105,4 +105,19 @@ return {
 		assert(clean.HouseItems["3"].Level == 4)
 		assert(clean.HouseItems["4"].Level == 1)
 	end,
+
+	["SanitizeProfile preserves valid MagicUpgrades and drops unknown or negative ones"] = function()
+		local clean = SaveSchema.SanitizeProfile({
+			MagicUpgrades = {
+				CropGrowthSpeed = 2,
+				ToolHitPower = 10,
+				FakeNode = 3,
+				MaterialBonus = -1,
+			},
+		}, { Coins = 25 })
+		assert(clean.MagicUpgrades.CropGrowthSpeed == 2)
+		assert(clean.MagicUpgrades.ToolHitPower == 3)
+		assert(clean.MagicUpgrades.FakeNode == nil)
+		assert(clean.MagicUpgrades.MaterialBonus == nil)
+	end,
 }

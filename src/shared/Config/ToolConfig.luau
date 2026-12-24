@@ -62,7 +62,7 @@ local ToolConfig = {
 			ChopPower = 0,
 			MinePower = 0,
 			MaxLevel = 5,
-			Description = "Retira cultivos perennes, arbustos o devuelve tierra labrada a pasto.",
+			Description = "Retira tocones, arbustos, flores, hierbas y cultivos. Devuelve tierra labrada a pasto.",
 		},
 		Axe = {
 			Id = "Axe",
@@ -74,7 +74,7 @@ local ToolConfig = {
 			ChopPower = 1,
 			MinePower = 0,
 			MaxLevel = 5,
-			Description = "Se activa automáticamente desde Mano al talar árboles/troncos, o manualmente para retirar frutales.",
+			Description = "Se activa automáticamente desde Mano al talar árboles/troncos, o manualmente para retirar frutales, palmeras y árboles de sombra.",
 		},
 		Pickaxe = {
 			Id = "Pickaxe",

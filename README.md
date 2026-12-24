@@ -17,7 +17,7 @@ Juego **cozy farming simulator** en Roblox con estética diorama/estilizada, int
 - **Bitácora de Cambios:** [Memory.md](Memory.md)
 - **Plan de Ejecución por Bloques (V1):** [docs/ROADMAP_V1.md](docs/ROADMAP_V1.md)
 - **Tareas y Decisiones Pendientes:** [pending_task.md](pending_task.md)
-- **Guías para Agentes IA:** [Agy.md](Agy.md) · [claude.md](claude.md) · [Codex.md](Codex.md)
+- **Guías para Agentes IA:** [Agy.md](Agy.md) · [CLAUDE.md](CLAUDE.md) · [AGENTS.md](AGENTS.md)
 
 ---
 

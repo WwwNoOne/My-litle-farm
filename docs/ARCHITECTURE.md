@@ -34,7 +34,7 @@ Todo evento que llega del cliente es una **petición**, nunca un hecho: validar 
 ```text
 My-litle-farm/
 ├── README.md                    # Entrada principal y comandos rápidos
-├── claude.md / Codex.md / Agy.md # Instrucciones de sesión para agentes IA
+├── CLAUDE.md / AGENTS.md / Agy.md # Instrucciones de sesión para agentes IA
 ├── Memory.md                    # Bitácora cronológica de cambios
 ├── pending_task.md              # Tareas y decisiones pendientes
 ├── default.project.json         # Mapa de Rojo hacia el DataModel de Roblox

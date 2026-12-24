@@ -1,0 +1,18 @@
+{
+  "dfd4221e0a7e34fd326b672d92841404ca99074aeb94072fdd64364394039336": {
+    "file": "Valle.glb",
+    "name": "Valle",
+    "type": "Model",
+    "operationId": "b6922567-41b7-4de9-b8b2-9f53a1eea8e3",
+    "assetId": "78668420562387",
+    "moderation": "Approved"
+  },
+  "181bda952ab74d71204d0c602a39b6247e2a9195045b3eda4ce86a5ee5fa752a": {
+    "file": "Aldea.glb",
+    "name": "Aldea",
+    "type": "Model",
+    "operationId": "18d83d3a-aa9b-42ae-821e-eeaf6855fc77",
+    "assetId": "99495854469815",
+    "moderation": "Approved"
+  }
+}

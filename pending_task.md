@@ -6,6 +6,16 @@
 
 ## Tareas Pendientes — V1 (MVP)
 
+### Arte del entorno · 24 de diciembre de 2026
+- [x] Primera pasada de vegetación, limpieza, límites, niebla y jardines con [modelos nativos](docs/ASSETS_CATALOG.md) en Edit.
+- [x] Subir `assets/exports/Valle.glb` con `./scripts/upload-asset.py`: `rbxassetid://78668420562387`.
+- [x] Integrar el modelo y comprobar la paleta compartida en la granja, los jardines y el bosque. Validar en simulación de Galaxy A06.
+- [ ] Medir la versión de Blender en un teléfono físico. Investigar por separado el aviso de tipo de contenido de `203785492`, ajeno a los IDs del lote.
+- [x] Rescatar e integrar el lote `Aldea.glb` de Codex (100 mallas) y colocar el agua del valle y el pueblo.
+- [ ] Reducir triángulos en las vistas amplias: lago 464 mil y playa 584 mil en PC. El agua aporta como máximo 22 mil. Pesan sobre todo vegetación y bosque.
+- [ ] Animar la corriente del agua y añadir espuma de orilla. Decidir qué ocurre si el jugador cae al río (los cauces tienen 12 studs de fondo y el agua no tiene colisión).
+- [ ] Mantener el árbol mágico y su claro fuera de los cambios de arte hasta recibir la dirección del usuario.
+
 ### 0. Arranque Inicial en Studio
 - [x] Confirmar que el plugin de **Rojo** está instalado en Roblox Studio y conectar `rojo serve` (`./scripts/start-dev.sh`) para ver el build stamp en Output.
 - [x] Guardar el Place base del proyecto (en la nube o local) para trabajar el prototipo de 1 parcela + pueblo. *(Guardado en Roblox Cloud: `Mi pequeña granja`, `placeId: 100504777900720`.)*
@@ -40,8 +50,8 @@ Consultar el [backlog de mecánicas priorizado](docs/MECHANICS.md), organizado p
 - [x] **Definir los accesos y funciones de la UI contextual:** HUD/mano libre, herramientas, bolsa de semillas, construcción (incluye una categoría de decoración exterior), editor de casa dentro de `ZonaCasa_1` e inventario. Documentado en [`docs/UI_DESIGN.md`](docs/UI_DESIGN.md).
 - [ ] Preparar y aprobar las seis previsualizaciones gráficas de la UI contextual. Mantener un escenario despejado y recoger los selectores al elegir herramienta, semilla u objeto; conservar un indicador compacto de la selección y controles de cambio/colocación cuando corresponda.
 - [x] Implementar la nueva UI contextual en `UIController` (lógica completa con slots fijos, carrusel de semillas, 6 herramientas fijas, construcción, editor de casa e inventario libro de 15 slots por página; lista para sustituir iconos por arte final).
-- [ ] Diseñar y producir viñetas 2D (estilo *Zenless Zone Zero*) en `assets/comic/` para la Historia v2.
-- [ ] Implementar `IntroComicController` (10–15s ágiles + botón **Saltar**).
+- [ ] Diseñar y producir viñetas 2D (estilo *Zenless Zone Zero*) en `assets/comic/` para la Historia v2 *(reservado para la capa final de historia/animaciones/misiones una vez que todas las mecánicas estén completas)*.
+- [ ] Implementar `IntroComicController` (10–15s ágiles + botón **Saltar**) y capa de historia/misiones *(fase final post-mecánicas)*.
 
 ### 4. Pulido V1 y Expansión Social Futura
 - [x] **Modelo de servidor definido:** Place principal fijado en **1 jugador por servidor (`MaxPlayers = 1`: granja + pueblo personal)**; la **Feria Agrícola compartida (`20+` jugadores)** irá en un **Sub-Place independiente** vía `TeleportService`.
@@ -117,7 +127,7 @@ Consultar el [backlog de mecánicas priorizado](docs/MECHANICS.md), organizado p
 - Definir primero los obstáculos de restauración inicial que el jugador tendrá que retirar: maleza, hojas acumuladas, ramas, troncos caídos, piedras y escombros. Distribuirlos en zonas recuperables y accesos, dejando un recorrido inicial cómodo hasta los primeros objetivos.
 - Reservar tanto las posiciones de obstáculos como las áreas útiles, y después distribuir la vegetación ambiental y los recursos talables/recolectables. Validar los espacios y colisiones de ambas capas antes de fijar su colocación final.
 - Distinguir mediante nombres e identificadores de placeholder los escombros permanentes, árboles talables, árboles decorativos, árboles frutales y plantas silvestres recolectables. Registrar sus dimensiones y requisitos en el catálogo de assets al crearlos.
-- Comportamiento acordado: los escombros iniciales se guardan como retirados de forma definitiva. Distribuir pequeñas manchas de bosque para árboles talables, arbustos y plantas recolectables, con regeneración en puntos naturales controlados. La vegetación decorativa permanece fija. Las superficies restauradas destinadas a cultivar, construir o caminar quedan libres de reapariciones automáticas.
+- Comportamiento acordado: los escombros iniciales se guardan como retirados de forma definitiva. Distribuir pequeñas manchas de bosque para árboles talables, arbustos y plantas recolectables, con regeneración en puntos naturales controlados. La vegetación decorativa permanece fija únicamente en zonas reservadas y en el perímetro. Las superficies restauradas destinadas a cultivar, construir o caminar quedan libres de reapariciones automáticas.
 - Propuesta de economía: madera de la limpieza inicial y la tala renovable, con compra opcional en la Ferretería. Definir rendimientos, coste y tiempos de regeneración durante el balance del prototipo.
 
 ### Bosque de Hongos — zona mágica del mapa actual

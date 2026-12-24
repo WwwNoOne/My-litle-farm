@@ -82,12 +82,44 @@ function InteractionRules.ResolveEffectiveTool(
 	return equippedTool, false
 end
 
+-- Solo las especies conocidas de la parcela libre admiten retirada permanente.
+function InteractionRules.ClearTool(name: string, fixed: boolean): string?
+	if fixed then
+		return nil
+	end
+	local kind = string.match(name, "^([%a]+)_%d+$")
+	if kind == "ArbolDecorativo" or kind == "PalmeraPlaya" or kind == "Manzano" then
+		return "Axe"
+	end
+	if
+		kind == "ArbustoDecorativo"
+		or kind == "FlorDecorativa"
+		or kind == "ArbustoBayas"
+		or kind == "PlantaSilvestre"
+	then
+		return "Shovel"
+	end
+	return nil
+end
+
 function InteractionRules.CanInteract(
 	resourceType: string?,
 	isReady: boolean,
 	equippedTool: string,
-	requiredTool: string?
+	requiredTool: string?,
+	clearTool: string?
 ): boolean
+	if
+		clearTool
+		and clearTool == equippedTool
+		and (
+			resourceType == "Decorative"
+			or resourceType == "FruitTree"
+			or resourceType == "Forageable"
+		)
+	then
+		return true
+	end
 	if not resourceType or resourceType == "Decorative" then
 		return false
 	end

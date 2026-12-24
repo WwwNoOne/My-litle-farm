@@ -49,10 +49,13 @@ local function findInteractableModel(
 			local reqTool = if typeof(reqAttr) == "string" then reqAttr else nil
 			local isReady = cur:GetAttribute("IsReady") ~= false
 
-			if InteractionRules.CanInteract(rType, isReady, equippedTool, reqTool) then
+			local clearTool = cur:GetAttribute("ClearTool")
+			if InteractionRules.CanInteract(rType, isReady, equippedTool, reqTool, clearTool) then
 				return cur
 			end
-			return nil
+			if rType then
+				return nil
+			end
 		end
 		cur = cur.Parent
 	end
@@ -600,7 +603,7 @@ function InteractionController:KnitStart()
 			local carrying = uiController:IsCarryingCargo()
 			local target = raycastInteractableAtScreen(
 				screenPos,
-				false,
+				not carrying,
 				uiController:GetEquippedTool(),
 				not carrying
 			)
@@ -623,7 +626,15 @@ function InteractionController:KnitStart()
 					return
 				end
 
-				if rType == "LoadingTableBasket" then
+				if rType == "PlantedCrop" or rType == "TilledSoil" then
+					-- Un solo raycast evita arrancar además un cultivo detrás del arbusto.
+					local tool = uiController:GetEquippedTool()
+					if tool == "Shovel" or tool == "Axe" then
+						Net.Get("RemoveCropOrSoil"):FireServer(target)
+					elseif tool == "Fist" or tool == "Scythe" then
+						Net.Get("HarvestCrop"):FireServer(target)
+					end
+				elseif rType == "LoadingTableBasket" then
 					Net.Get("OpenLoadingTable"):FireServer()
 				elseif rType == "Debris" then
 					Net.Get("CleanDebris"):FireServer(target)

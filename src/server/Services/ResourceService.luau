@@ -10,6 +10,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 
 local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
+local GridConfig = require(Shared:WaitForChild("Config"):WaitForChild("GridConfig"))
+local GridMath = require(Shared:WaitForChild("Core"):WaitForChild("GridMath"))
 local ResourceConfig = require(Shared:WaitForChild("Config"):WaitForChild("ResourceConfig"))
 local ResourceMath = require(Shared:WaitForChild("Core"):WaitForChild("ResourceMath"))
 local InteractionRules = require(Shared:WaitForChild("Core"):WaitForChild("InteractionRules"))
@@ -18,6 +20,7 @@ type NodeRecord = {
 	Model: Model,
 	ResourceType: string,
 	RuleKey: string,
+	ClearTool: string?,
 	HarvestedAt: number?,
 	MaxHp: number,
 	CurrentHp: number,
@@ -37,7 +40,7 @@ local nodeList: { NodeRecord } = {}
 local lastClickByPlayer: { [Player]: number } = {}
 
 local function getPartWorldBottomY(part: BasePart): number
-	local cf = part.CFrame
+	local cf = part.ExtentsCFrame
 	local half = part.Size * 0.5
 	local extentY = math.abs(cf.RightVector.Y) * half.X
 		+ math.abs(cf.UpVector.Y) * half.Y
@@ -140,7 +143,7 @@ end
 local function applySimpleNodeVisual(rec: NodeRecord, ready: boolean)
 	local hitbox = rec.Model:FindFirstChild("TapHitbox")
 	if hitbox and hitbox:IsA("BasePart") then
-		hitbox.CanQuery = ready
+		hitbox.CanQuery = ready or rec.ClearTool ~= nil
 	end
 
 	if rec.ResourceType == "FruitTree" then
@@ -159,8 +162,20 @@ local function applySimpleNodeVisual(rec: NodeRecord, ready: boolean)
 	rec.Model:SetAttribute("IsReady", ready)
 end
 
+local function getEffectiveRespawnSeconds(rec: NodeRecord): number
+	local base = ResourceConfig.GetRespawnSeconds(rec.RuleKey)
+	local MagicTreeService = Knit.GetService("MagicTreeService")
+	local mods = MagicTreeService:GetModifiers(nil)
+	if rec.ResourceType == "FruitTree" or rec.RuleKey == "WildBerry" then
+		return base / mods.FruitRegrowSpeedMult
+	elseif rec.ResourceType == "ChoppableTree" or rec.RuleKey == "MagicEssence" then
+		return base / mods.TreeRegrowSpeedMult
+	end
+	return base
+end
+
 local function refreshNodeVisual(rec: NodeRecord, now: number)
-	local respawn = ResourceConfig.GetRespawnSeconds(rec.RuleKey)
+	local respawn = getEffectiveRespawnSeconds(rec)
 	if rec.ResourceType == "ChoppableTree" then
 		local stage = ResourceMath.GetTreeStage(rec.HarvestedAt, now, respawn)
 		if stage ~= rec.LastVisualStage then
@@ -233,6 +248,59 @@ function ResourceService:_grantReward(
 	})
 end
 
+local function unregister(rec: NodeRecord)
+	nodesByModel[rec.Model] = nil
+	local index = table.find(nodeList, rec)
+	if index then
+		table.remove(nodeList, index)
+	end
+	rec.Model:Destroy()
+end
+
+local function clearResource(player: Player, rec: NodeRecord, position: Vector3)
+	local data = Knit.GetService("DataService")
+	local profile = data:GetProfile(player)
+	if not profile then
+		return
+	end
+	local tree = rec.ClearTool == "Axe"
+	if tree then
+		local power = data:GetToolPowerForKind(player, "Axe")
+			+ Knit.GetService("MagicTreeService"):GetModifiers(player).HitPowerBonus
+		local hp, felled = ResourceMath.ApplyHit(rec.CurrentHp, power)
+		rec.CurrentHp = hp
+		if not felled then
+			Net.Get("ResourceFeedback"):FireClient(player, {
+				ItemId = "Wood",
+				Amount = 0,
+				VisualKind = "WoodHit",
+				Origin = position,
+				Target = rec.Model,
+				Message = `Tala ({rec.MaxHp - hp}/{rec.MaxHp})`,
+			})
+			return
+		end
+	end
+	profile.ClearedDebris[rec.Model.Name] = true
+	local amount = if tree then ResourceConfig.Rules.ChoppableTree.YieldAmount else 1
+	if tree then
+		profile.Wood += amount
+	else
+		profile.Inventory.Fiber = (profile.Inventory.Fiber or 0) + amount
+	end
+	unregister(rec)
+	data:PushProfile(player)
+	Net.Get("ResourceFeedback"):FireClient(player, {
+		ItemId = if tree then "Wood" else "Fiber",
+		Amount = amount,
+		VisualKind = if tree then "WoodFall" else "Herb",
+		Origin = position,
+		Message = if tree
+			then `Árbol retirado (+{amount} Madera)`
+			else "Planta retirada (+1 Fibra)",
+	})
+end
+
 function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 	if typeof(rawTarget) ~= "Instance" then
 		return
@@ -281,17 +349,7 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 	local equippedTool = getPlayerToolKind(player)
 
 	if rType == "MagicUpgradeTree" then
-		local DataService = Knit.GetService("DataService")
-		local profile = DataService:GetProfile(player)
-		local essence = if profile then (profile.Inventory["MagicEssence"] or 0) else 0
-		Net.Get("ResourceFeedback"):FireClient(player, {
-			ItemId = "MagicTree",
-			Amount = essence,
-			VisualKind = "MagicTree",
-			Origin = cf.Position,
-			Target = model,
-			Message = `Árbol Mágico — Esencia: {essence} (Ramas: Cultivos, Restauración, Animales, Exploración)`,
-		})
+		Knit.GetService("MagicTreeService"):OpenForPlayer(player)
 		return
 	end
 
@@ -300,7 +358,19 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 		return
 	end
 
-	local respawn = ResourceConfig.GetRespawnSeconds(rec.RuleKey)
+	if rec.ClearTool == equippedTool then
+		if
+			math.abs(rootPart.Position.Y - cf.Position.Y) <= ResourceConfig.InteractionMaxDistance
+		then
+			clearResource(player, rec, cf.Position)
+		end
+		return
+	end
+	if rType == "Decorative" then
+		return
+	end
+
+	local respawn = getEffectiveRespawnSeconds(rec)
 	local isReady = ResourceMath.IsReady(rec.HarvestedAt, now, respawn)
 	if not InteractionRules.CanInteract(rType, isReady, equippedTool, reqTool) then
 		return
@@ -319,7 +389,9 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 			DataService:FlashAutoTool(player, effectiveTool, 1.05)
 		end
 
-		local dmg = DataService:GetToolPowerForKind(player, effectiveTool)
+		local MagicTreeService = Knit.GetService("MagicTreeService")
+		local mods = MagicTreeService:GetModifiers(player)
+		local dmg = DataService:GetToolPowerForKind(player, effectiveTool) + mods.HitPowerBonus
 		local remaining, felled = ResourceMath.ApplyHit(rec.CurrentHp, dmg)
 		rec.CurrentHp = remaining
 		if not felled then
@@ -338,25 +410,28 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 		refreshNodeVisual(rec, now)
 
 		-- Además de Madera, talar suelta +1 Semilla de Pino para que el jugador cree su propio bosque
+		local woodGain = rule.YieldAmount + mods.MaterialBonus
 		local profile = DataService:GetProfile(player)
 		if profile then
-			profile.Wood += rule.YieldAmount
+			profile.Wood += woodGain
 			profile.Seeds.TimberTree = (profile.Seeds.TimberTree or 0) + 1
 			DataService:PushProfile(player)
 		end
 		Net.Get("ResourceFeedback"):FireClient(player, {
 			ItemId = rule.ItemId,
-			Amount = rule.YieldAmount,
+			Amount = woodGain,
 			VisualKind = "WoodFall",
 			Origin = cf.Position,
 			Target = model,
-			Message = `+{rule.YieldAmount} Madera · +1 Semilla de Pino`,
+			Message = `+{woodGain} Madera · +1 Semilla de Pino`,
 		})
 		return
 	end
 
 	-- FruitTree (whole tree click) or Forageable (whole bush / herb / glowing mushroom click)
 	local DataService = Knit.GetService("DataService")
+	local MagicTreeService = Knit.GetService("MagicTreeService")
+	local mods = MagicTreeService:GetModifiers(player)
 	local effectiveTool, isAuto =
 		InteractionRules.ResolveEffectiveTool(rType, equippedTool, reqTool)
 	if isAuto then
@@ -376,15 +451,48 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 		then cf.Position + Vector3.new(0, 3, 0)
 		else cf.Position
 
-	self:_grantReward(
-		player,
-		rule.ItemId,
-		rule.YieldAmount,
-		rule.DisplayName,
-		visualKind,
-		origin,
-		model
-	)
+	local finalYield = rule.YieldAmount
+	if
+		(rec.ResourceType == "FruitTree" or rec.RuleKey == "WildBerry")
+		and mods.CropExtraYieldChance > 0
+		and math.random() < mods.CropExtraYieldChance
+	then
+		finalYield += 1
+	end
+
+	self:_grantReward(player, rule.ItemId, finalYield, rule.DisplayName, visualKind, origin, model)
+	if rec.ResourceType == "FruitTree" or rec.RuleKey == "WildBerry" then
+		MagicTreeService:RecordCropHarvested(player, origin)
+	end
+end
+
+local function isFixed(model: Model): boolean
+	-- En CSG el pivote puede quedar descentrado respecto al pie de la planta.
+	local base = model:FindFirstChild("Trunk") or model.PrimaryPart
+	local pos = if base and base:IsA("BasePart")
+		then base.ExtentsCFrame.Position
+		else model:GetPivot().Position
+	if
+		model:FindFirstAncestor("ArbolMagicoYHongos")
+		or GridMath.IsInsideNoBuild(pos.X, pos.Z, 0, GridConfig.NoBuildZones)
+	then
+		return true
+	end
+	local refs = Workspace:FindFirstChild("ValleEstrella_Capa1_Referencias")
+	if refs then
+		for _, name in
+			{ "BosqueHongos_1", "EntradaMina_1", "PlayaMuelle_1", "Cantera_1", "IslaCentral_1" }
+		do
+			local zone = refs:FindFirstChild(name)
+			if zone and zone:IsA("BasePart") then
+				local v = zone.CFrame:PointToObjectSpace(pos)
+				if math.abs(v.X) <= zone.Size.X / 2 and math.abs(v.Z) <= zone.Size.Z / 2 then
+					return true
+				end
+			end
+		end
+	end
+	return false
 end
 
 function ResourceService:_registerNode(model: Model)
@@ -392,17 +500,38 @@ function ResourceService:_registerNode(model: Model)
 	if typeof(resourceType) ~= "string" then
 		return
 	end
-	if resourceType == "Decorative" or resourceType == "MagicUpgradeTree" then
+	if resourceType == "MagicUpgradeTree" then
+		return
+	end
+	local clearTool = InteractionRules.ClearTool(model.Name, isFixed(model))
+	if resourceType == "Decorative" and not clearTool then
 		return
 	end
 
 	local ruleKey = if resourceType == "ChoppableTree" or resourceType == "FruitTree"
 		then resourceType
 		else tostring(model:GetAttribute("ItemId") or "")
-	if not ResourceConfig.Rules[ruleKey] then
+	if resourceType ~= "Decorative" and not ResourceConfig.Rules[ruleKey] then
 		return
 	end
 
+	if clearTool then
+		model:SetAttribute("ClearTool", clearTool)
+		model:SetAttribute("Protected", false)
+		if not model:FindFirstChild("TapHitbox") then
+			local cf, size = model:GetBoundingBox()
+			local hit = Instance.new("Part")
+			hit.Name = "TapHitbox"
+			hit.Anchored = true
+			hit.CanCollide = false
+			hit.CanTouch = false
+			hit.CastShadow = false
+			hit.Transparency = 1
+			hit.Size = size:Max(Vector3.new(5, 5, 5))
+			hit.CFrame = cf
+			hit.Parent = model
+		end
+	end
 	local origSizes: { [BasePart]: Vector3 } = {}
 	local origPos: { [BasePart]: Vector3 } = {}
 	local minY = math.huge
@@ -428,6 +557,7 @@ function ResourceService:_registerNode(model: Model)
 		Model = model,
 		ResourceType = resourceType,
 		RuleKey = ruleKey,
+		ClearTool = clearTool,
 		HarvestedAt = nil,
 		MaxHp = maxHp,
 		CurrentHp = maxHp,
@@ -490,21 +620,14 @@ function ResourceService:_handleRemoveStump(player: Player, rawTarget: unknown)
 	end
 
 	-- Quita definitivamente el tocón y libera la celda para siempre
-	nodesByModel[model] = nil
-	for i, item in ipairs(nodeList) do
-		if item == rec then
-			table.remove(nodeList, i)
-			break
-		end
-	end
-
 	local profile = DataService:GetProfile(player)
-	if profile then
-		profile.Wood += 2
-		profile.ClearedDebris[model.Name] = true
-		DataService:PushProfile(player)
+	if not profile then
+		return
 	end
-
+	profile.Wood += 2
+	profile.ClearedDebris[model.Name] = true
+	unregister(rec)
+	DataService:PushProfile(player)
 	Net.Get("ResourceFeedback"):FireClient(player, {
 		ItemId = "Wood",
 		Amount = 2,
@@ -512,7 +635,6 @@ function ResourceService:_handleRemoveStump(player: Player, rawTarget: unknown)
 		Origin = cf.Position,
 		Message = "Tocón retirado (+2 Madera) · Espacio libre",
 	})
-	model:Destroy()
 end
 
 function ResourceService:RegisterPlantedChoppableTree(model: Model)
@@ -523,7 +645,19 @@ function ResourceService:KnitStart()
 	local vegFolder = Workspace:FindFirstChild("Parcela_Capa3_Vegetacion")
 	if vegFolder then
 		for _, desc in ipairs(vegFolder:GetDescendants()) do
-			if desc:IsA("Model") then
+			if
+				desc:IsA("BasePart")
+				and desc.Name:match("^ArbustoDecorativo_%d+$")
+				and not desc.Parent:IsA("Model")
+			then
+				local group = Instance.new("Model")
+				group.Name = desc.Name
+				group:SetAttribute("ResourceType", "Decorative")
+				group.Parent = desc.Parent
+				desc.Parent = group
+				group.PrimaryPart = desc
+				self:_registerNode(group)
+			elseif desc:IsA("Model") then
 				self:_registerNode(desc)
 			end
 		end
@@ -541,7 +675,7 @@ function ResourceService:KnitStart()
 		lastClickByPlayer[player] = nil
 	end)
 
-	-- Hidratar árboles cuyos tocones fueron retirados definitivamente con Pala
+	-- Restaurar la limpieza permanente de vegetación y tocones.
 	local DataService = Knit.GetService("DataService")
 	DataService:OnProfileLoaded(function(_player: Player, profile: any)
 		if typeof(profile.ClearedDebris) ~= "table" then
@@ -549,12 +683,11 @@ function ResourceService:KnitStart()
 		end
 		for i = #nodeList, 1, -1 do
 			local rec = nodeList[i]
-			if profile.ClearedDebris[rec.Model.Name] == true then
-				nodesByModel[rec.Model] = nil
-				table.remove(nodeList, i)
-				if rec.Model.Parent then
-					rec.Model:Destroy()
-				end
+			if
+				(rec.ClearTool or rec.ResourceType == "ChoppableTree")
+				and profile.ClearedDebris[rec.Model.Name] == true
+			then
+				unregister(rec)
 			end
 		end
 	end)

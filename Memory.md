@@ -11,7 +11,7 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
   - Se estructuró el GDD original en [`docs/GDD.md`](docs/GDD.md) (eliminando el `GDD.md` sin formato en raíz).
   - Se creó [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) con las 5 reglas de ingeniería, autoridad del servidor, estructura de carpetas y estrategia de 1→10 parcelas.
   - Se creó [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md) con la configuración del gateway MCP compartido (`roblox-mcp` en `127.0.0.1:8765`), toolchain Rokit y checklist de arranque de sesión.
-  - Se actualizaron [`README.md`](README.md), [`Agy.md`](Agy.md), [`claude.md`](claude.md) y [`Codex.md`](Codex.md) con el protocolo de arranque en cada sesión.
+  - Se actualizaron [`README.md`](README.md), [`Agy.md`](Agy.md), [`CLAUDE.md`](CLAUDE.md) y [`AGENTS.md`](AGENTS.md) con el protocolo de arranque en cada sesión.
 - **Estructura base de Roblox (Rojo + Wally + Knit + Lune):**
   - Configuraciones creadas: `default.project.json`, `rokit.toml`, `wally.toml`, `selene.toml`, `stylua.toml`, `.gitignore`.
   - Módulos compartidos: `src/shared/Net.luau`, `src/shared/Config/{GameConfig,CropConfig,ShopConfig}.luau`, `src/shared/Core/CropMath.luau`.
@@ -29,7 +29,7 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 ### Corrección posterior (mismo día)
 - Se añadió `"$ignoreUnknownInstances": true` en [default.project.json](default.project.json) (`DataModel`, `ReplicatedStorage`, `ServerScriptService`, `StarterPlayer`, `StarterPlayerScripts`) para evitar que Rojo intente borrar servicios internos de Studio o instancias existentes al conectar.
 - Se actualizó `rojo` en [rokit.toml](rokit.toml) de `7.4.4` a `7.7.1` (`protocolVersion: 5`) para coincidir con el plugin `Rojo.rbxm` 7.7.1 instalado en Roblox Studio y resolver `rejectWrongProtocolVersion`.
-- **Decisión de desarrollo (Placeholders & Catálogo 3D):** Se creó [docs/ASSETS_CATALOG.md](docs/ASSETS_CATALOG.md) y se documentó en `Agy.md`, `docs/ARCHITECTURE.md`, `claude.md`, `Codex.md` y `README.md` que Antigravity usará piezas placeholder `NombreGeneral_id` registrando medidas, tipo, requisitos técnicos (rigs/animaciones/colisiones) y una descripción visual breve para su posterior reemplazo por un agente de modelado 3D.
+- **Decisión de desarrollo (Placeholders & Catálogo 3D):** Se creó [docs/ASSETS_CATALOG.md](docs/ASSETS_CATALOG.md) y se documentó en `Agy.md`, `docs/ARCHITECTURE.md`, `CLAUDE.md`, `AGENTS.md` y `README.md` que Antigravity usará piezas placeholder `NombreGeneral_id` registrando medidas, tipo, requisitos técnicos (rigs/animaciones/colisiones) y una descripción visual breve para su posterior reemplazo por un agente de modelado 3D.
 
 ## 2026-12-23 — Revisión del diseño de la parcela
 
@@ -311,7 +311,7 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 
 - **Servidor oficial V1 (`MaxPlayers = 1`):** Fijado el modelo de **1 jugador por servidor (granja + pueblo personal)** y **Feria Agrícola compartida (`20+`) en Sub-Place independiente** vía `TeleportService` en `README.md`, `docs/GDD.md`, `docs/ARCHITECTURE.md`, `docs/MECHANICS.md`, `docs/ROADMAP_V1.md` y `pending_task.md`.
 - **Panadería en Studio (`Pueblo_Central`):** Colocados `Panaderia_1` (`24×14×20`) y `NPC_ChenBao_1` junto a `Restaurante_1` (Mei Wei) mirando la avenida Oeste; retiradas las menciones de "escuela" en `docs/GDD.md`.
-- **Contradicciones resueltas en todos los `.md`:** Unificado el grupo automático **`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`** vs. manual estricto (`Azada`, `Regadera`, `Pala`), cosecha de árbol/arbusto completo, **`Escalera_1..6`**, catálogo limpio en `docs/ASSETS_CATALOG.md` (retirados restos de Capa 2 borrados, `ProximityPrompt` obsoletos y tabla del mapa descartado `960 × 768`; conservada íntegra la sección de pilotos NPC del agente compañero), árbol técnico real en `docs/ARCHITECTURE.md`, UI contextual + 4 plantas en `docs/UI_DESIGN.md` y enlaces completos en `Agy.md`, `claude.md` y `Codex.md`. No se modificaron `docs/NPCS.md` ni `docs/NPC_VISUAL_DESIGN.md` (en edición por el agente de NPCs).
+- **Contradicciones resueltas en todos los `.md`:** Unificado el grupo automático **`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`** vs. manual estricto (`Azada`, `Regadera`, `Pala`), cosecha de árbol/arbusto completo, **`Escalera_1..6`**, catálogo limpio en `docs/ASSETS_CATALOG.md` (retirados restos de Capa 2 borrados, `ProximityPrompt` obsoletos y tabla del mapa descartado `960 × 768`; conservada íntegra la sección de pilotos NPC del agente compañero), árbol técnico real en `docs/ARCHITECTURE.md`, UI contextual + 4 plantas en `docs/UI_DESIGN.md` y enlaces completos en `Agy.md`, `CLAUDE.md` y `AGENTS.md`. No se modificaron `docs/NPCS.md` ni `docs/NPC_VISUAL_DESIGN.md` (en edición por el agente de NPCs).
 
 ## 2026-12-23 — Modelos de NPC: grupo 1
 
@@ -388,3 +388,44 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Fallos hallados en Play y corregidos:** el personaje caminaba con `WASD` al mover la cámara (ahora se ancla en el cliente), el clic derecho no giraba (con el ratón bloqueado `Delta` llegaba en cero en la prueba) y los avisos largos se salían de su recuadro.
 - **Revisión:** `./scripts/check.sh` en verde (100/100). Probado en Play con ratón y en un Galaxy A06 simulado. Sin probar: teléfono real, gestos de dos dedos, tableta y mando.
 - **Decisión:** el autor aprobó quedarse con este sistema.
+
+## 2026-12-24 — Bloque G: Árbol Mágico de Mejoras (P1) y Reordenamiento de Capa Narrativa
+
+- **Decisión de hoja de ruta:** Por indicación del autor, la **Intro Estilo Cómic + capa de historia, animaciones y misiones** se mueve al final del roadmap (`Bloque J`), después de validar todas las mecánicas jugables y arte.
+- **Árbol Mágico (`BosqueHongos_1`):**
+  - Creados [`MagicTreeConfig.luau`](src/shared/Config/MagicTreeConfig.luau) (ramas activas P1 `Cultivos` y `Restauración` con 3 nodos × 3 niveles cada una; `Animales V2` y `Exploración P3` en vista previa bloqueada), [`MagicTreeMath.luau`](src/shared/Core/MagicTreeMath.luau) + [`MagicTreeMath.spec.luau`](tests/MagicTreeMath.spec.luau) y [`MagicTreeService.luau`](src/server/Services/MagicTreeService.luau).
+  - Persistencia en [`SaveSchema.luau`](src/shared/Core/SaveSchema.luau) y [`DataService.luau`](src/server/Services/DataService.luau) (`profile.MagicUpgrades`, sin alterar `SchemaVersion = 3`).
+  - Bonos aplicados en vivo en [`CropService.luau`](src/server/Services/CropService.luau) (`CropSpeedMult` incluyendo crecimiento offline + `CropExtraYieldChance`), [`ResourceService.luau`](src/server/Services/ResourceService.luau) (`HitPowerBonus`, `MaterialBonus`, `CropExtraYieldChance` y velocidad de rebrote/regeneración) y [`PlotService.luau`](src/server/Services/PlotService.luau) (`HitPowerBonus`, `MaterialBonus` + hitos de `MagicEssence` cada 10 escombros / 12 cosechas).
+  - Interfaz modal `MagicTreeModal` en [`UIController.luau`](src/client/Controllers/UIController.luau) (remotos `OpenMagicTree` y `PurchaseMagicUpgrade` en [`Net.luau`](src/shared/Net.luau), abierta al hacer clic directo o usar el `ProximityPrompt` de `ArbolMagico_1`) e iluminación progresiva de `MagicNode_*`, atributos `BranchProgress_*` y `PointLight` en `ArbolMagico_1`.
+- **Validación:** `./scripts/check.sh --fix` **4/4 en verde** (`rojo build`, **104/104** tests en Lune, 0 errores/warnings en Selene, StyLua OK). Pendiente prueba en Play por el autor.
+
+## 2026-12-24 — Arte del valle y limpieza de la granja
+
+- Se guardaron el concepto aprobado, el lote de Blender con 15 mallas y las capturas de Studio en el [catálogo](docs/ASSETS_CATALOG.md). La versión visible en Edit utiliza plantillas nativas. La subida del GLB cuenta con autorización del usuario y espera que Studio admita la carpeta de exportación. No se publicó el Place.
+- Se montaron dos bosques, barreras persistentes, niebla y 30 jardines del pueblo. Se conservaron el claro y el árbol mágico. Se desactivó el pasto automático y se trasladaron las tarimas de muestra de NPC a ServerStorage durante Play.
+- La limpieza de la vegetación usa validación del servidor, una sola selección de objetivo en el cliente y los identificadores de ClearedDebris. Una prueba con clones y perfil temporal comprobó distancia, herramienta, recompensas y retiros. Las 106 pruebas de Lune pasaron junto con build, Selene y StyLua.
+- En Studio con Galaxy A06 simulado, calidad 4 y viewport de 705 × 338, las vistas de granja, salida y borde del pueblo dieron 217504, 141634 y 37280 triángulos sin sombras. Son muestras puntuales con streaming. Falta medir rendimiento en hardware real.
+
+## 2026-12-24 — Subida de assets por Open Cloud
+
+- Se creó `scripts/upload-asset.py` para que Claude y Codex suban modelos, imágenes y audio con una API key, sin depender de Studio. Motivo: el selector de carpetas de Studio bajo Wine antepone `C:` a las rutas de Linux.
+- La key vive en `.env` (ignorado por Git). `--check` la validó con `asset:read` y `asset:write`. Primer asset subido: `Valle.glb` → `rbxassetid://78668420562387` (aprobado, aún sin insertar en el mapa).
+- Los IDs subidos quedarán en `assets/uploads.json`, que evita duplicar contenido idéntico.
+- Archivos: `scripts/upload-asset.py`, `CLAUDE.md`, `AGENTS.md`, `pending_task.md`.
+- Las instrucciones de agentes pasaron de `claude.md` y `Codex.md` a `CLAUDE.md` y `AGENTS.md`, los nombres que Claude Code y Codex cargan solos. Se actualizaron sus referencias en la documentación.
+
+## 2026-12-24 — Integración del modelo aprobado Valle
+
+- Se validó el acceso de Open Cloud con `./scripts/upload-asset.py --check`. La huella del GLB coincidió con el registro en `assets/uploads.json`. Se reutilizó el modelo `78668420562387` con textura `112671041095044` sin nuevas subidas. El registro quedó en el índice de Git.
+- El paquete original permanece en `ServerStorage.Valle`. [import.luau](assets/environment/import.luau) prepara las copias locales a escala de juego, centradas, ancladas y sin el tinte gris de la importación. Se actualizaron los [montajes y capturas](docs/ASSETS_CATALOG.md), incluyendo las cuatro palmeras y los seis montones mixtos. Los cambios se hicieron en Edit, sin publicar el Place ni intervenir en el claro mágico.
+- Las 15 mallas se usan en 772 instancias. Se eliminaron 85 copas redundantes del fondo. Galaxy A06 simulado, calidad 4, 705 × 338, triángulos sin sombras de las tres cámaras antes y después del ajuste del bosque, con el GLB en ambos casos. Granja 266006 → 254682, salida 144202 → 126934, pueblo 43030 → 37138. Se restauró el simulador. Falta medir en dispositivo físico.
+- Las 106 pruebas pasaron. Se comprobó el arranque, la selección de herramienta, la distancia y la limpieza en clones con un perfil temporal. Las barreras conservan apoyo en el terreno y no se detectaron colisiones nuevas en el punto de aparición. Se observó un aviso de tipo incorrecto para el ID 203785492, que no figura entre los IDs de estas mallas y su textura.
+
+## 2026-12-24 — Lote Aldea rescatado y agua del valle
+
+- Codex se quedó sin uso tras subir e importar `Aldea.glb` y escribir `village.luau` sin ejecutarlo. Se retomó desde ahí, sin subidas nuevas.
+- **Corrección:** el importador había girado 180° las 100 mallas (puertas y toldos hacia atrás, muebles sin coincidir con su colisión). Se corrigió en Studio y en `aldea.luau` / `village.luau`. También se apartó la mercancía de puertas y comerciantes, se adelantó el túnel 4 studs y se ocultó el rótulo de desarrollo de la mina.
+- **Agua:** ríos, lagos, mar, rápidos y cuatro caídas en `Workspace.AguaValle`. `water.luau` consolida el montaje hecho en dos pasos; pasa el formateador, pero no se ha vuelto a ejecutar completo desde cero.
+- **Pruebas en Play:** 100 plantillas de piezas y etapas con arte, 12 puentes y rampas rotos con su barricada, canasta de carga y casa de prueba de dos plantas. 106 pruebas de Lune y las 4 puertas en verde. No se probó reparar un puente ni construir desde la interfaz.
+- El aviso de tipo de contenido `203785492` sigue apareciendo y es anterior a este lote.
+- Archivos: `assets/environment/{aldea,village,water}.luau`, `docs/ASSETS_CATALOG.md`, `docs/ROADMAP_V1.md`, `pending_task.md`.

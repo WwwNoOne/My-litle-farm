@@ -21,6 +21,8 @@ local LogisticsMath = require(Shared:WaitForChild("Core"):WaitForChild("Logistic
 local UIPagination = require(Shared:WaitForChild("Core"):WaitForChild("UIPagination"))
 local HouseCatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("HouseCatalogConfig"))
 local HouseMath = require(Shared:WaitForChild("Core"):WaitForChild("HouseMath"))
+local MagicTreeConfig = require(Shared:WaitForChild("Config"):WaitForChild("MagicTreeConfig"))
+local MagicTreeMath = require(Shared:WaitForChild("Core"):WaitForChild("MagicTreeMath"))
 local PlacementRules = require(Shared:WaitForChild("Placement"):WaitForChild("PlacementRules"))
 local CatalogPanel = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("CatalogPanel"))
 local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
@@ -36,6 +38,7 @@ type OpenPanel =
 	| "Shop"
 	| "Cargo"
 	| "LoadingTable"
+	| "MagicTree"
 
 type InventoryEntry = {
 	Id: string,
@@ -79,6 +82,7 @@ local invCategory = "Materiales"
 local invPage = 1
 local selectedInvEntry: InventoryEntry? = nil
 local activeShopId: string = "Market"
+local activeMagicBranch: string = "Cultivos"
 local loadShopFilter: string = "All" -- "All" | "Market" | "Restaurant"
 local loadPriceSort: string = "PriceDesc" -- "PriceDesc" | "PriceAsc"
 
@@ -117,6 +121,10 @@ local loadingListFrame: ScrollingFrame? = nil
 local loadingShopFilterBtns: { [string]: TextButton } = {}
 local loadingPriceSortBtn: TextButton? = nil
 local loadingPickupBtn: TextButton? = nil
+local magicSubLabel: TextLabel? = nil
+local magicBranchDescLabel: TextLabel? = nil
+local magicListFrame: ScrollingFrame? = nil
+local magicTabButtons: { [string]: TextButton } = {}
 
 local shopTitleLabel: TextLabel? = nil
 local shopSubLabel: TextLabel? = nil
@@ -809,6 +817,175 @@ local function refreshCargoModal()
 	end
 end
 
+local function refreshMagicTreeModal()
+	local sub = magicSubLabel
+	local descLbl = magicBranchDescLabel
+	local list = magicListFrame
+	if not sub or not descLbl or not list then
+		return
+	end
+
+	local inv = if typeof(profileState.Inventory) == "table" then profileState.Inventory else {}
+	local essence = inv[MagicTreeConfig.EssenceItemId] or 0
+	local coins = profileState.Coins or 0
+	local upgrades = if typeof(profileState.MagicUpgrades) == "table"
+		then profileState.MagicUpgrades
+		else {}
+
+	sub.Text = `Esencia Mágica: {essence}   •   Monedas: {coins} M`
+
+	for _, branch in ipairs(MagicTreeConfig.Branches) do
+		local tabBtn = magicTabButtons[branch.Id]
+		if tabBtn then
+			local cur, maxLv =
+				MagicTreeMath.GetBranchProgress(upgrades, branch.Id, MagicTreeConfig.Nodes)
+			local isActive = (activeMagicBranch == branch.Id)
+			if branch.ActiveInV1 then
+				tabBtn.Text = `{branch.Label} ({cur}/{maxLv})`
+			else
+				tabBtn.Text = `{branch.Label} 🔒`
+			end
+			tabBtn.BackgroundColor3 = if isActive
+				then Color3.fromRGB(
+					branch.AccentColor[1],
+					branch.AccentColor[2],
+					branch.AccentColor[3]
+				)
+				else C_SLOT
+			tabBtn.TextColor3 = if isActive then C_WHITE else C_WOOD_DARK
+		end
+	end
+
+	local branchDef = MagicTreeConfig.GetBranch(activeMagicBranch)
+	clearListRows(list)
+	if not branchDef then
+		return
+	end
+
+	descLbl.Text = branchDef.Description
+
+	if not branchDef.ActiveInV1 then
+		local banner = Instance.new("TextLabel")
+		banner.Size = UDim2.new(1, -8, 0, 86)
+		banner.BackgroundColor3 = C_SLOT
+		banner.Font = Enum.Font.GothamBold
+		banner.TextSize = 13
+		banner.TextColor3 = C_WOOD_MUTED
+		banner.TextWrapped = true
+		banner.Text =
+			`{branchDef.ComingSoonLabel or "Próximamente"}\n\n{branchDef.Description}\nSigue recolectando hongos luminosos en el Bosque de Hongos para fortalecer el Árbol Mágico.`
+		banner.Parent = list
+		addCorner(banner, 10)
+		addStroke(banner, C_WOOD, 1.2)
+		return
+	end
+
+	local nodes = MagicTreeConfig.GetNodesByBranch(branchDef.Id)
+	local accent =
+		Color3.fromRGB(branchDef.AccentColor[1], branchDef.AccentColor[2], branchDef.AccentColor[3])
+
+	for _, node in ipairs(nodes) do
+		local curLv = MagicTreeMath.GetNodeLevel(upgrades, node.Id)
+		local maxLv = #node.Tiers
+		local canBuy, reason, nextTier =
+			MagicTreeMath.CanPurchaseUpgrade(node, branchDef, upgrades, essence, coins)
+
+		local card = Instance.new("Frame")
+		card.Size = UDim2.new(1, -8, 0, 74)
+		card.BackgroundColor3 = C_SLOT
+		card.Parent = list
+		addCorner(card, 10)
+		addStroke(card, if curLv >= maxLv then C_GOLD else C_WOOD, 1.4)
+
+		local badge = Instance.new("TextLabel")
+		badge.Position = UDim2.new(0, 10, 0.5, -22)
+		badge.Size = UDim2.new(0, 44, 0, 44)
+		badge.BackgroundColor3 = accent
+		badge.Font = Enum.Font.GothamBold
+		badge.TextSize = 15
+		badge.TextColor3 = C_WHITE
+		badge.Text = node.ShortIcon
+		badge.Parent = card
+		addCorner(badge, 10)
+
+		local nameLbl = Instance.new("TextLabel")
+		nameLbl.Position = UDim2.new(0, 64, 0, 6)
+		nameLbl.Size = UDim2.new(1, -214, 0, 20)
+		nameLbl.BackgroundTransparency = 1
+		nameLbl.Font = Enum.Font.GothamBold
+		nameLbl.TextSize = 14
+		nameLbl.TextColor3 = C_WOOD_DARK
+		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+		nameLbl.Text = `{node.DisplayName}  (Nv.{curLv}/{maxLv})`
+		nameLbl.Parent = card
+
+		local infoLbl = Instance.new("TextLabel")
+		infoLbl.Position = UDim2.new(0, 64, 0, 26)
+		infoLbl.Size = UDim2.new(1, -214, 0, 20)
+		infoLbl.BackgroundTransparency = 1
+		infoLbl.Font = Enum.Font.Gotham
+		infoLbl.TextSize = 11
+		infoLbl.TextColor3 = C_WOOD_MUTED
+		infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+		infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		infoLbl.Text = node.Description
+		infoLbl.Parent = card
+
+		local bonusLbl = Instance.new("TextLabel")
+		bonusLbl.Position = UDim2.new(0, 64, 0, 46)
+		bonusLbl.Size = UDim2.new(1, -214, 0, 20)
+		bonusLbl.BackgroundTransparency = 1
+		bonusLbl.Font = Enum.Font.GothamBold
+		bonusLbl.TextSize = 11
+		bonusLbl.TextColor3 = Color3.fromRGB(64, 126, 58)
+		bonusLbl.TextXAlignment = Enum.TextXAlignment.Left
+		local curTier = if curLv > 0 then node.Tiers[curLv] else nil
+		if nextTier then
+			local curTxt = if curTier then curTier.Summary else "Sin mejora"
+			bonusLbl.Text = `{curTxt}  →  {nextTier.Summary}`
+		else
+			bonusLbl.Text = if curTier then `Activo: {curTier.Summary}` else "Nivel máximo"
+		end
+		bonusLbl.Parent = card
+
+		local buyBtn = Instance.new("TextButton")
+		buyBtn.AnchorPoint = Vector2.new(1, 0.5)
+		buyBtn.Position = UDim2.new(1, -10, 0.5, 0)
+		buyBtn.Size = UDim2.new(0, 134, 0, 48)
+		buyBtn.Font = Enum.Font.GothamBold
+		buyBtn.TextSize = 11
+		buyBtn.TextWrapped = true
+		buyBtn.Parent = card
+		addCorner(buyBtn, 9)
+
+		if not nextTier then
+			buyBtn.BackgroundColor3 = C_GOLD
+			buyBtn.TextColor3 = C_WOOD_DARK
+			buyBtn.Text = "MÁXIMO ★"
+		elseif canBuy then
+			buyBtn.BackgroundColor3 = C_SAGE
+			buyBtn.TextColor3 = C_WHITE
+			buyBtn.Text = `Mejorar\n{nextTier.CostEssence} Esencia · {nextTier.CostCoins} M`
+		else
+			buyBtn.BackgroundColor3 = C_SLOT_EMPTY
+			buyBtn.TextColor3 = C_WOOD_MUTED
+			addStroke(buyBtn, C_WOOD, 1)
+			local tag = if reason == "InsufficientEssence"
+				then "Falta Esencia"
+				elseif reason == "InsufficientCoins" then "Faltan Monedas"
+				else "Bloqueado"
+			buyBtn.Text = `{tag}\n{nextTier.CostEssence} Esencia · {nextTier.CostCoins} M`
+		end
+
+		local targetNodeId = node.Id
+		buyBtn.Activated:Connect(function()
+			if nextTier then
+				Net.Get("PurchaseMagicUpgrade"):FireServer(targetNodeId)
+			end
+		end)
+	end
+end
+
 local function refreshShopModal()
 	local title = shopTitleLabel
 	local sub = shopSubLabel
@@ -1188,6 +1365,8 @@ refreshAll = function()
 		refreshCargoModal()
 	elseif openPanel == "LoadingTable" then
 		refreshLoadingTablePanel()
+	elseif openPanel == "MagicTree" then
+		refreshMagicTreeModal()
 	end
 end
 
@@ -2428,6 +2607,112 @@ local function buildUI()
 		setOpenPanel("None")
 	end)
 	loadingPickupBtn = ltPickBtn
+
+	-- === 12. MODAL DEL ÁRBOL MÁGICO DE MEJORAS (BosqueHongos_1 — Bloque G / P1) ===
+	local magicModal = Instance.new("Frame")
+	magicModal.Name = "MagicTreeModal"
+	magicModal.AnchorPoint = Vector2.new(0.5, 0.5)
+	magicModal.Position = UDim2.fromScale(0.5, 0.48)
+	magicModal.Size = UDim2.new(0, 588, 0, 412)
+	magicModal.BackgroundColor3 = C_CREAM
+	magicModal.Visible = false
+	magicModal.Parent = gui
+	addCorner(magicModal, 16)
+	addStroke(magicModal, Color3.fromRGB(76, 146, 136), 3)
+	panels.MagicTree = magicModal
+
+	local mtTitle = Instance.new("TextLabel")
+	mtTitle.Position = UDim2.new(0, 16, 0, 10)
+	mtTitle.Size = UDim2.new(1, -60, 0, 26)
+	mtTitle.BackgroundTransparency = 1
+	mtTitle.Font = Enum.Font.GothamBold
+	mtTitle.TextSize = 18
+	mtTitle.TextColor3 = C_WOOD_DARK
+	mtTitle.TextXAlignment = Enum.TextXAlignment.Left
+	mtTitle.Text = "Árbol Mágico · Bosque de Hongos"
+	mtTitle.Parent = magicModal
+
+	local mtSub = Instance.new("TextLabel")
+	mtSub.Position = UDim2.new(0, 16, 0, 36)
+	mtSub.Size = UDim2.new(1, -32, 0, 20)
+	mtSub.BackgroundTransparency = 1
+	mtSub.Font = Enum.Font.GothamBold
+	mtSub.TextSize = 12
+	mtSub.TextColor3 = Color3.fromRGB(54, 126, 118)
+	mtSub.TextXAlignment = Enum.TextXAlignment.Left
+	mtSub.Parent = magicModal
+	magicSubLabel = mtSub
+
+	local mtClose = Instance.new("TextButton")
+	mtClose.AnchorPoint = Vector2.new(1, 0)
+	mtClose.Position = UDim2.new(1, -12, 0, 10)
+	mtClose.Size = UDim2.new(0, 30, 0, 30)
+	mtClose.BackgroundColor3 = C_RED
+	mtClose.Font = Enum.Font.GothamBold
+	mtClose.TextSize = 14
+	mtClose.TextColor3 = C_WHITE
+	mtClose.Text = "X"
+	mtClose.Parent = magicModal
+	addCorner(mtClose, 8)
+	mtClose.Activated:Connect(function()
+		setOpenPanel("None")
+	end)
+
+	local mtTabBar = Instance.new("Frame")
+	mtTabBar.Position = UDim2.new(0, 14, 0, 62)
+	mtTabBar.Size = UDim2.new(1, -28, 0, 32)
+	mtTabBar.BackgroundTransparency = 1
+	mtTabBar.Parent = magicModal
+
+	local mtTabLayout = Instance.new("UIListLayout")
+	mtTabLayout.FillDirection = Enum.FillDirection.Horizontal
+	mtTabLayout.Padding = UDim.new(0, 6)
+	mtTabLayout.Parent = mtTabBar
+
+	for _, branch in ipairs(MagicTreeConfig.Branches) do
+		local tBtn = Instance.new("TextButton")
+		tBtn.Size = UDim2.new(0.25, -5, 1, 0)
+		tBtn.BackgroundColor3 = C_SLOT
+		tBtn.Font = Enum.Font.GothamBold
+		tBtn.TextSize = 11
+		tBtn.TextColor3 = C_WOOD_DARK
+		tBtn.Text = branch.Label
+		tBtn.Parent = mtTabBar
+		addCorner(tBtn, 8)
+		addStroke(tBtn, C_WOOD, 1.2)
+		local bId = branch.Id
+		tBtn.Activated:Connect(function()
+			activeMagicBranch = bId
+			refreshMagicTreeModal()
+		end)
+		magicTabButtons[bId] = tBtn
+	end
+
+	local mtBranchDesc = Instance.new("TextLabel")
+	mtBranchDesc.Position = UDim2.new(0, 16, 0, 100)
+	mtBranchDesc.Size = UDim2.new(1, -32, 0, 22)
+	mtBranchDesc.BackgroundTransparency = 1
+	mtBranchDesc.Font = Enum.Font.Gotham
+	mtBranchDesc.TextSize = 12
+	mtBranchDesc.TextColor3 = C_WOOD_MUTED
+	mtBranchDesc.TextXAlignment = Enum.TextXAlignment.Left
+	mtBranchDesc.Parent = magicModal
+	magicBranchDescLabel = mtBranchDesc
+
+	local mtScroll = Instance.new("ScrollingFrame")
+	mtScroll.Position = UDim2.new(0, 14, 0, 126)
+	mtScroll.Size = UDim2.new(1, -28, 1, -140)
+	mtScroll.BackgroundTransparency = 1
+	mtScroll.BorderSizePixel = 0
+	mtScroll.ScrollBarThickness = 6
+	mtScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	mtScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+	mtScroll.Parent = magicModal
+	magicListFrame = mtScroll
+
+	local mtLayout = Instance.new("UIListLayout")
+	mtLayout.Padding = UDim.new(0, 8)
+	mtLayout.Parent = mtScroll
 end
 
 ----------------------------------------------------------------
@@ -2564,6 +2849,10 @@ function UIController:KnitStart()
 
 	Net.Get("OpenLoadingTable").OnClientEvent:Connect(function()
 		setOpenPanel("LoadingTable")
+	end)
+
+	Net.Get("OpenMagicTree").OnClientEvent:Connect(function()
+		setOpenPanel("MagicTree")
 	end)
 end
 

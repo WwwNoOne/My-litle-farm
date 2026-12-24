@@ -31,6 +31,8 @@ export type RemoteName =
 	| "PutDownBasket"
 	| "OpenLoadingTable"
 	| "OpenShop"
+	| "OpenMagicTree"
+	| "PurchaseMagicUpgrade"
 	| "RequestTeleport"
 	| "CompleteIntro"
 	| "ProfileUpdated"
@@ -64,6 +66,8 @@ local REMOTE_NAMES: { RemoteName } = {
 	"PutDownBasket",
 	"OpenLoadingTable",
 	"OpenShop",
+	"OpenMagicTree",
+	"PurchaseMagicUpgrade",
 	"RequestTeleport",
 	"CompleteIntro",
 	"ProfileUpdated",

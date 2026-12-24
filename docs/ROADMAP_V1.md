@@ -82,7 +82,15 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
   - **Renovación de construcción (granja y casa):** lista maestra de medidas ([MEASURES.md](MEASURES.md)), 36 piezas de granja y 34 de casa, paredes y cercas en el borde, catálogo y barra comunes, flujo táctil con **Colocar** y conversión de partidas anteriores. Sustituye al selector de 5 pestañas y al toggle `Techo: OFF / ON`. Probado en Play por el agente; pendiente la confirmación del autor. `73/73` tests.
   - **Rediseño por cuartos enteros:** 6 cuartos y 6 terrazas sustituyen a las piezas sueltas de piso, pared, techo y baranda. Paredes con estilo por tramo, tejado automático, selector de planta general, cámara de edición y botón Casa limitado a su zona. Reemplaza a la casa modular descrita arriba. Diseño en [2026-12-24-casa-cuartos-design.md](superpowers/specs/2026-12-24-casa-cuartos-design.md). `100/100` tests.
 - [ ] **Bloque F — Compañeros NPC + 5 Encargos por Ciclo:** Rutinas iniciales de los 2 compañeros residentes, asignación de 2 tareas delegables y 3 para el jugador.
-- [ ] **Bloque G — Árbol Mágico de Mejoras (P1):** Ramas iniciales de cultivo y restauración en `BosqueHongos_1`.
-- [ ] **Bloque H — Intro Estilo Cómic (`IntroComicController`):** Viñetas 2D (10–15s) + botón Saltar.
-- [ ] **Bloque I — Pruebas de Estrés de Persistencia + Preparación Social (Sub-Place Feria Agrícola opcional):** Modelo oficial V1 fijado en **1 jugador por servidor (`MaxPlayers = 1`: granja + pueblo personal)**; validar estrés de `DataStoreService` y dejar listo el acceso futuro vía `TeleportService` al Sub-Place compartido de Feria Agrícola.
-- [ ] **Bloque J — Fase de Arte, Agua Custom, Iconos UI y Audio/SFX.**
+- [~] **Bloque G — Árbol Mágico de Mejoras (P1):** *(implementado en `BosqueHongos_1`, pendiente prueba en Play para cerrar `[x]`)*
+  - `MagicTreeConfig.luau` + `MagicTreeMath.luau` (+ tests Lune) + `MagicTreeService.luau` + persistencia `profile.MagicUpgrades` en `SaveSchema`/`DataService`.
+  - 2 ramas activas P1 (`Cultivos`: Crecimiento Acelerado `+10/20/30%`, Cosecha Abundante `15/30/50% +1`, Frutos Generosos `+15/30/45%`; `Restauración`: Golpe Vigoroso `+1/2/3`, Aprovechamiento Natural `+1/2/3` materiales, Bosque Vivo `+15/30/45%`) + 2 ramas en vista previa bloqueada (`Animales V2`, `Exploración P3`).
+  - Bonos aplicados en vivo en `CropService` (incluso offline), `ResourceService` y `PlotService`, hitos automáticos de `MagicEssence` cada 10 escombros / 12 cosechas, modal `MagicTreeModal` en `UIController` (abierto por clic directo o `ProximityPrompt` en `ArbolMagico_1`) e iluminación progresiva de `MagicNode_*` + `PointLight` en `ArbolMagico_1`.
+  - `./scripts/check.sh` 4/4 en verde (`104/104` tests Lune).
+- [ ] **Bloque H — Pruebas de Estrés de Persistencia + Preparación Social (Sub-Place Feria Agrícola opcional):** Modelo oficial V1 fijado en **1 jugador por servidor (`MaxPlayers = 1`: granja + pueblo personal)**; validar estrés de `DataStoreService` y dejar listo el acceso futuro vía `TeleportService` al Sub-Place compartido de Feria Agrícola.
+- [ ] **Bloque I — Fase de Arte 3D, Agua Custom, Iconos UI y Audio/SFX.**
+  - [x] Primera pasada de entorno con las 15 mallas de Blender, limpieza de parcela, bosques, niebla y jardines. [Lote de Blender y capturas](ASSETS_CATALOG.md).
+  - [x] Lote Aldea: pueblo, casa, construcciones, cultivos, puentes, mina, tren y muelles.
+  - [x] Agua custom, primera versión: ríos, lagos, mar y cascadas.
+  - [ ] Animación del agua, iconos de UI, audio y árbol mágico (este último espera dirección del autor).
+- [ ] **Bloque J — Capa Final Narrativa (Intro Estilo Cómic `IntroComicController`, Misiones, Diálogos y Animaciones de Historia):** *(movido al final por decisión del autor, una vez que todas las mecánicas jugables estén funcionando y pulidas).*

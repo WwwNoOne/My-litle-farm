@@ -453,9 +453,11 @@ function PlotService:_handleCleanDebris(player: Player, rawTarget: unknown)
 		DataService:FlashAutoTool(player, effectiveTool, 1.05)
 	end
 
+	local MagicTreeService = Knit.GetService("MagicTreeService")
+	local mods = MagicTreeService:GetModifiers(player)
 	local power = 1
 	if effectiveTool == "Axe" or effectiveTool == "Pickaxe" then
-		power = DataService:GetToolPowerForKind(player, effectiveTool)
+		power = DataService:GetToolPowerForKind(player, effectiveTool) + mods.HitPowerBonus
 	end
 
 	local remaining, cleared = RepairMath.ApplyDebrisHit(rec.CurrentHp, power)
@@ -478,6 +480,7 @@ function PlotService:_handleCleanDebris(player: Player, rawTarget: unknown)
 
 	local profile = DataService:GetProfile(player)
 	local rewardParts: { string } = {}
+	local matBonus = mods.MaterialBonus
 	if profile then
 		profile.ClearedDebris[model.Name] = true
 		if def.RewardCoins > 0 then
@@ -485,23 +488,25 @@ function PlotService:_handleCleanDebris(player: Player, rawTarget: unknown)
 			table.insert(rewardParts, `+{def.RewardCoins} M`)
 		end
 		if def.RewardWood > 0 then
-			profile.Wood += def.RewardWood
-			table.insert(rewardParts, `+{def.RewardWood} Madera`)
+			local wGain = def.RewardWood + matBonus
+			profile.Wood += wGain
+			table.insert(rewardParts, `+{wGain} Madera`)
 		end
 		if def.RewardStone > 0 then
-			profile.Stone += def.RewardStone
-			table.insert(rewardParts, `+{def.RewardStone} Piedra`)
+			local sGain = def.RewardStone + matBonus
+			profile.Stone += sGain
+			table.insert(rewardParts, `+{sGain} Piedra`)
 		end
 		if def.RewardItemId and def.RewardItemAmount > 0 then
+			local itemGain = def.RewardItemAmount
+				+ (if def.RewardWood == 0 and def.RewardStone == 0 then matBonus else 0)
 			profile.Inventory[def.RewardItemId] = (profile.Inventory[def.RewardItemId] or 0)
-				+ def.RewardItemAmount
-			table.insert(
-				rewardParts,
-				`+{def.RewardItemAmount} {def.RewardItemLabel or def.RewardItemId}`
-			)
+				+ itemGain
+			table.insert(rewardParts, `+{itemGain} {def.RewardItemLabel or def.RewardItemId}`)
 		end
 		DataService:PushProfile(player)
 	end
+	MagicTreeService:RecordDebrisCleared(player, cf.Position + Vector3.new(0, 1.5, 0))
 
 	local amountVisual = math.max(1, def.RewardWood + def.RewardStone + def.RewardItemAmount)
 	Net.Get("ResourceFeedback"):FireClient(player, {

@@ -12,15 +12,37 @@ Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la prog
 
 ---
 
+## Valle de la Estrella · primer lote de entorno
+
+[Concepto aprobado](references/valle-arte-aprobado.png) · [Huerta en Studio](references/ValleHuerta.jpg) · [Bosque](references/ValleBosque.jpg) · [Plaza](references/VallePlaza.jpg) · [Prueba de Blender](../assets/blender/Prado.png)
+
+- [Valle.blend](../assets/blender/Valle.blend) y [Valle.glb](../assets/exports/Valle.glb) contienen 15 mallas con una paleta UV de 128 × 256 compartida. [Valle.json](../assets/exports/Valle.json) registra dimensiones en studs, centros y triángulos. Regenerar con Blender 5 en segundo plano mediante `blender -b --factory-startup --python-exit-code 1 -P assets/blender/valle.py -P assets/blender/preview.py`.
+- Se integró el [modelo aprobado](../assets/uploads.json) `rbxassetid://78668420562387` con la textura `rbxassetid://112671041095044`. El paquete vinculado se conserva en `ServerStorage.Valle`. Las 15 plantillas de `ServerStorage.ValleArte` corrigen la conversión de 0,28 metros por stud, la orientación y el tinte. Son copias locales. Actualizar el paquete no actualiza el montaje.
+- Para reproducirlo en el Place base, insertar el modelo como `ServerStorage.Valle`. Ejecutar en Edit [import](../assets/environment/import.luau), [dress](../assets/environment/dress.luau), [perimeter](../assets/environment/perimeter.luau) y [town](../assets/environment/town.luau) en ese orden. No se ejecutan en partida. Los originales se conservan en `ServerStorage.ValleOriginales`. La alternativa [native](../assets/environment/native.luau) solo se utiliza en ausencia de `ValleArte`.
+- El montaje contiene 772 instancias de las 15 mallas. Hay 284 en vegetación, 60 en escombros, 308 en el bosque y 120 en jardines. Las medidas de la plantilla de pinar son 68,07 × 52,93 × 33,62 studs. En la huerta los manzanos ocupan 12 × 16 × 12 studs, con tres manzanas independientes. Los seis montones mixtos conservan sus tablones.
+- `Workspace.BosquePerimetral` agrupa 83 tramos de pinar en la granja y 48 en el pueblo. Cada pinar reúne ocho árboles. Las 28 barreras persistentes cubren también el mar y dejan ambos puntos de viaje dentro del mapa. La niebla comienza a 72 studs. `Pueblo_Central.JardinesValle` contiene 30 jardines.
+- La limpieza en la parcela se guarda por identificador en `ClearedDebris`. Se respetan la reserva del árbol mágico, las zonas protegidas de la grilla, la mina, la cantera, el muelle y la isla. La numeración histórica incluye huecos. En Play se registraron 55 árboles con Hacha, 58 plantas con Pala y 75 pinos renovables.
+
+## Aldea · segundo lote (edificios, casa, construcción, cultivos e infraestructura)
+
+[Lote en Blender](../assets/blender/Aldea.png) · [Plaza](references/AldeaPlaza.jpg) · [Casa de prueba](references/AldeaCasa.jpg) · [Cascada](references/ValleCascada.jpg) · [Playa](references/VallePlaya.jpg)
+
+- [Aldea.glb](../assets/exports/Aldea.glb) contiene 100 mallas con una paleta compartida. Modelo `rbxassetid://99495854469815`, textura `rbxassetid://121334944622668`. Medidas en [Aldea.json](../assets/exports/Aldea.json). Se genera con `lune run assets/blender/recipes` y después [aldea.py](../assets/blender/aldea.py) en Blender.
+- **Giro del importador:** Roblox importa estas mallas giradas 180°. [aldea.luau](../assets/environment/aldea.luau) lo corrige en `ServerStorage.AldeaArte`. Toda copia debe conservar la rotación de su plantilla.
+- Orden de montaje en Edit, después del lote Valle: insertar el modelo como `ServerStorage.Aldea`, ejecutar [aldea](../assets/environment/aldea.luau) (recibe `Aldea.json` como tabla), [village](../assets/environment/village.luau) y [water](../assets/environment/water.luau).
+- `ReplicatedStorage.Assets` recibe `House` (39), `Buildings` (36) y `Crops` (31). El juego los usa automáticamente en lugar de las formas provisionales.
+- En el mapa, cada estructura guarda su arte en una carpeta `ArteAldea`. Las piezas originales siguen debajo, invisibles, como colisión. Las copias de respaldo están en `ServerStorage.AldeaOriginales`.
+- **Agua:** `Workspace.AguaValle`, con planos sin colisión en Y = 38, 18 y 0, tres cascadas de 20 studs y una caída a la playa. La malla `Cascada` del lote no se usa porque su patrón parecía una tela a cuadros.
+
 ## Árboles
 
 *(Capa 3 — `Workspace.Parcela_Capa3_Vegetacion`)*
 
-- **`ArbolMagico_1`**: Medidas `24 × 34 × 24 studs` | Árbol mágico central de mejoras en `BosqueHongos_1` | Requisitos: protegido (no talable), 4 ramas diferenciables (Cultivos, Restauración, Animales, Exploración) que se iluminan con progreso, raíces visibles, `PointLight` ambiental y `ProximityPrompt` (`Ver Mejoras`, `16 studs`) | Descripción visual: tronco mágico con copa turquesa y 4 nodos de ramas luminosas (detallar en fase de Arte).
+- **`ArbolMagico_1`**: Medidas `24 × 34 × 24 studs` | Árbol mágico central de mejoras en `BosqueHongos_1` | Requisitos: protegido (no talable), 4 nodos de ramas diferenciables (`MagicNode_Cultivos`, `MagicNode_Restauracion`, `MagicNode_Animales`, `MagicNode_Exploracion`) que escalan brillo/tamaño y actualizan atributos `BranchProgress_<Rama>` (`0..1`) + `TotalUpgradeLevels` + `PointLight` en runtime (`MagicTreeService`), raíces visibles, interacción por clic directo (`TapHitbox`) y `ProximityPrompt` (`Ver Mejoras`) | Descripción visual: tronco mágico con copa turquesa y 4 ramas luminosas diferenciadas por color (detallar en fase de Arte).
 - **`Manzano_1` a `Manzano_9`** (huerta) y **`Manzano_10` a `Manzano_24`** (silvestres dispersos en `ManzanosSilvestres`): Medidas `11.5–12 × 15–16 × 11.5–12 studs` | Árboles frutales de manzanas (`ResourceType = "FruitTree"`) | Requisitos: colisión solo en tronco, `TapHitbox` amplio (clic/toque al árbol completo, sin `ProximityPrompt`), 3 `FrutaManzana_*` recolectables que caen y flotan hacia el jugador y regeneran por ciclo; retiro deliberado solo con Hacha | Descripción visual: manzano redondeado de copa verde cálida con manzanas rojas (detallar en fase de Arte).
 - **`ArbolTalable_1` a `ArbolTalable_25`** (`ManchaBosque_1..5`) y **`ArbolTalable_26` a `ArbolTalable_75`** (`ArbolesDispersos`): Medidas en 3 tamaños (`Pequeño` 0.82× / `10` golpes, `Mediano` 1.0× / `12` golpes, `Grande` 1.24× / `15` golpes, base `11 × 22 × 11 studs`) | Árboles renovables talables (`ResourceType = "ChoppableTree"`) | Requisitos: colisión solo en tronco, `TapHitbox` amplio (tala automática con Hacha dentro del grupo `Mano ↔ Hacha ↔ Pico ↔ Rastrillo`), 4 etapas visuales (`Tocón` → `Brote` → `Joven` → `Adulto`), regeneración controlada por tiempo, entrega Madera + `Semilla de Pino`, retiro permanente del tocón solo con Pala | Descripción visual: conífera/pino por capas que lo distingue visualmente de los árboles decorativos (detallar en fase de Arte).
-- **`ArbolDecorativo_1` a `ArbolDecorativo_32`**: Medidas `13 × 21 × 13 studs` | Árboles ornamentales fijos (perímetro, Lago Superior, `IslaCentral_1`, Colinas Verdes y bosque este) | Requisitos: protegidos (`Protected = true`, no interactuables), colisión solo en tronco | Descripción visual: árbol frondoso redondeado de paisaje (detallar en fase de Arte).
-- **`PalmeraPlaya_1` a `PalmeraPlaya_4`**: Medidas `12 × 16 × 12 studs` | Palmeras costeras en la playa | Requisitos: protegidas, colisión solo en tronco | Descripción visual: palmera inclinada con 5 frondas (detallar en fase de Arte).
+- **`ArbolDecorativo_1` a `ArbolDecorativo_32`**: Medidas `13 × 21 × 13 studs` | Árboles frondosos retirables con Hacha salvo en zonas fijas | Colisión solo en tronco | Descripción visual: árbol frondoso redondeado de paisaje (detallar en fase de Arte).
+- **`PalmeraPlaya_1` a `PalmeraPlaya_4`**: Medidas `12 × 16 × 12 studs` | Palmeras costeras retirables con Hacha salvo en zonas fijas | Colisión solo en tronco | Descripción visual: palmera inclinada con 5 frondas (detallar en fase de Arte).
 
 ## Cultivos y Plantas
 
@@ -30,7 +52,7 @@ Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la prog
 - **`HongoLuminoso_1` a `HongoLuminoso_8`**: Medidas `3.4 × 3.5 × 3.4 studs` | Hongos luminosos recolectables (`ItemId = "MagicEssence"`) en `BosqueHongos_1` | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo con `TapHitbox` | Descripción visual: honguito brillante cian (detallar en fase de Arte).
 - **`ArbustoBayas_1` a `ArbustoBayas_15`**: Medidas `5.5 × 4.2 × 5.5 studs` (3 por cada `ManchaBosque_1..5`) | Arbustos silvestres de bayas (`ItemId = "WildBerry"`) | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo al arbusto completo con `TapHitbox` (las bayas flotan una por una al jugador) | Descripción visual: arbusto redondeado con frutos rojos/rosados (detallar en fase de Arte).
 - **`PlantaSilvestre_1` a `PlantaSilvestre_15`**: Medidas `3.2 × 3.0 × 3.2 studs` (3 por cada `ManchaBosque_1..5`) | Hierbas/plantas silvestres recolectables (`ItemId = "WildHerb"`) | Requisitos: `CanCollide = false`, `Respawnable = true`, clic directo con `TapHitbox` | Descripción visual: mata verde con flor dorada (detallar en fase de Arte).
-- **`ArbustoDecorativo_1` a `ArbustoDecorativo_16`** y **`FlorDecorativa_1` a `FlorDecorativa_18`**: Medidas `4–5 studs` | Vegetación ambiental fija junto a caminos y claros | Requisitos: `CanCollide = false`, protegidos | Descripción visual: arbustos bajos y grupos de flores de colores cálidos (detallar en fase de Arte).
+- **`ArbustoDecorativo_1` a `ArbustoDecorativo_16`** y **`FlorDecorativa_1` a `FlorDecorativa_18`**: Medidas `4–5 studs` | Vegetación retirable con Pala fuera de zonas fijas | `CanCollide = false` | Descripción visual: arbustos bajos y grupos de flores de colores cálidos (detallar en fase de Arte).
 
 ## Estructuras Fijas de la Parcela (Capa 2)
 
@@ -93,7 +115,7 @@ El mapa base aprobado es **`Valle de la Estrella`** (`1472 × 880 studs`, terraz
 
 ---
 
-## Agua Custom — Fase de Arte (Pendiente)
+## Agua Custom — Fase de Arte (primera versión colocada; falta animar la corriente y la espuma de orilla)
 
 Por decisión de diseño, los cauces de ríos, lagos, cascadas y océano del terreno (`Workspace.Terrain`) se dejan **vacíos (sin agua voxel)** para colocar agua custom estilizada en la etapa de Arte:
 

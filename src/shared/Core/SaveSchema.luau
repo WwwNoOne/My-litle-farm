@@ -6,6 +6,8 @@
 
 local HouseLayout = require("./HouseLayout")
 local LayoutMigration = require("./LayoutMigration")
+local MagicTreeConfig = require("../Config/MagicTreeConfig")
+local MagicTreeMath = require("./MagicTreeMath")
 
 export type SessionLock = {
 	JobId: string,
@@ -322,6 +324,7 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		HouseInitialized = src.HouseInitialized == true,
 		TilledSoils = sanitizeSoils(src.TilledSoils),
 		PlantedCrops = sanitizeCrops(src.PlantedCrops),
+		MagicUpgrades = MagicTreeMath.SanitizeUpgrades(src.MagicUpgrades, MagicTreeConfig.Nodes),
 	}
 end
 

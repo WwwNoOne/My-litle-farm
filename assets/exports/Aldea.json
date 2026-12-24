@@ -1,0 +1,1402 @@
+{
+  "Teja": {
+    "size": [
+      27.0,
+      20.825,
+      22.6951
+    ],
+    "center": [
+      0.0,
+      10.2875,
+      0.0
+    ],
+    "tris": 2894,
+    "folder": "Scenery"
+  },
+  "Bosque": {
+    "size": [
+      27.0,
+      20.825,
+      22.6951
+    ],
+    "center": [
+      0.0,
+      10.2875,
+      0.0
+    ],
+    "tris": 2894,
+    "folder": "Scenery"
+  },
+  "Trigo": {
+    "size": [
+      27.0,
+      20.825,
+      22.6951
+    ],
+    "center": [
+      0.0,
+      10.2875,
+      0.0
+    ],
+    "tris": 2894,
+    "folder": "Scenery"
+  },
+  "Pizarra": {
+    "size": [
+      27.0,
+      20.825,
+      22.6951
+    ],
+    "center": [
+      0.0,
+      10.2875,
+      0.0
+    ],
+    "tris": 2894,
+    "folder": "Scenery"
+  },
+  "Ciruela": {
+    "size": [
+      27.0,
+      20.825,
+      22.6951
+    ],
+    "center": [
+      0.0,
+      10.2875,
+      0.0
+    ],
+    "tris": 2894,
+    "folder": "Scenery"
+  },
+  "Cristal": {
+    "size": [
+      26.56,
+      19.6407,
+      22.58
+    ],
+    "center": [
+      0.0,
+      9.6953,
+      0.0
+    ],
+    "tris": 1574,
+    "folder": "Scenery"
+  },
+  "ToldoRed": {
+    "size": [
+      20.47,
+      3.5126,
+      5.2235
+    ],
+    "center": [
+      0.0,
+      -0.9829,
+      -0.0482
+    ],
+    "tris": 684,
+    "folder": "Scenery"
+  },
+  "ToldoTeal": {
+    "size": [
+      20.47,
+      3.5126,
+      5.2235
+    ],
+    "center": [
+      0.0,
+      -0.9829,
+      -0.0482
+    ],
+    "tris": 684,
+    "folder": "Scenery"
+  },
+  "ToldoYellow": {
+    "size": [
+      20.47,
+      3.5126,
+      5.2235
+    ],
+    "center": [
+      0.0,
+      -0.9829,
+      -0.0482
+    ],
+    "tris": 684,
+    "folder": "Scenery"
+  },
+  "ToldoBlue": {
+    "size": [
+      20.47,
+      3.5126,
+      5.2235
+    ],
+    "center": [
+      0.0,
+      -0.9829,
+      -0.0482
+    ],
+    "tris": 684,
+    "folder": "Scenery"
+  },
+  "Mercancia": {
+    "size": [
+      13.3,
+      2.99,
+      3.3
+    ],
+    "center": [
+      0.0,
+      1.495,
+      0.0
+    ],
+    "tris": 2184,
+    "folder": "Scenery"
+  },
+  "Macetas": {
+    "size": [
+      8.2486,
+      4.2065,
+      2.6337
+    ],
+    "center": [
+      0.1303,
+      2.1032,
+      0.0
+    ],
+    "tris": 1710,
+    "folder": "Scenery"
+  },
+  "Tablas": {
+    "size": [
+      9.0,
+      7.3991,
+      3.3
+    ],
+    "center": [
+      1.4,
+      3.3,
+      0.0
+    ],
+    "tris": 576,
+    "folder": "Scenery"
+  },
+  "Reloj": {
+    "size": [
+      13.0,
+      22.24,
+      13.0
+    ],
+    "center": [
+      0.0,
+      10.92,
+      0.0
+    ],
+    "tris": 1474,
+    "folder": "Scenery"
+  },
+  "Fuente": {
+    "size": [
+      22.0,
+      14.63,
+      22.0
+    ],
+    "center": [
+      0.0,
+      7.315,
+      0.0
+    ],
+    "tris": 2458,
+    "folder": "Scenery"
+  },
+  "Pasarela": {
+    "size": [
+      14.0,
+      1.63,
+      54.0
+    ],
+    "center": [
+      0.0,
+      -0.785,
+      0.0
+    ],
+    "tris": 1248,
+    "folder": "Scenery"
+  },
+  "Barandal": {
+    "size": [
+      1.2,
+      4.195,
+      54.0
+    ],
+    "center": [
+      0.0,
+      1.8525,
+      0.0
+    ],
+    "tris": 520,
+    "folder": "Scenery"
+  },
+  "Calzada": {
+    "size": [
+      25.96,
+      0.74,
+      55.95
+    ],
+    "center": [
+      0.0,
+      -0.36,
+      0.0
+    ],
+    "tris": 1568,
+    "folder": "Scenery"
+  },
+  "Bocamina": {
+    "size": [
+      20.57,
+      18.4339,
+      6.805
+    ],
+    "center": [
+      0.0,
+      9.217,
+      -0.1775
+    ],
+    "tris": 1044,
+    "folder": "Scenery"
+  },
+  "Vagon": {
+    "size": [
+      10.12,
+      7.1936,
+      7.61
+    ],
+    "center": [
+      0.0,
+      3.6624,
+      0.0
+    ],
+    "tris": 958,
+    "folder": "Scenery"
+  },
+  "Velero": {
+    "size": [
+      16.0,
+      14.0,
+      8.0
+    ],
+    "center": [
+      0.0,
+      7.0,
+      0.0
+    ],
+    "tris": 308,
+    "folder": "Scenery"
+  },
+  "Canasta": {
+    "size": [
+      2.6726,
+      2.7389,
+      2.6726
+    ],
+    "center": [
+      0.0,
+      1.3695,
+      0.0
+    ],
+    "tris": 884,
+    "folder": "Scenery"
+  },
+  "HojaNabo": {
+    "size": [
+      5.6591,
+      1.5872,
+      5.6691
+    ],
+    "center": [
+      0.0,
+      0.7366,
+      0.0
+    ],
+    "tris": 1552,
+    "folder": "Scenery"
+  },
+  "FrutoNabo": {
+    "size": [
+      4.12,
+      1.32,
+      4.13
+    ],
+    "center": [
+      0.0,
+      0.34,
+      0.0
+    ],
+    "tris": 352,
+    "folder": "Scenery"
+  },
+  "HojaZanahoria": {
+    "size": [
+      5.6591,
+      1.5872,
+      5.6691
+    ],
+    "center": [
+      0.0,
+      0.7366,
+      0.0
+    ],
+    "tris": 1552,
+    "folder": "Scenery"
+  },
+  "FrutoZanahoria": {
+    "size": [
+      4.12,
+      1.32,
+      4.13
+    ],
+    "center": [
+      0.0,
+      0.34,
+      0.0
+    ],
+    "tris": 240,
+    "folder": "Scenery"
+  },
+  "HojaCalabaza": {
+    "size": [
+      5.1373,
+      2.2945,
+      5.1373
+    ],
+    "center": [
+      0.0,
+      0.731,
+      0.0
+    ],
+    "tris": 388,
+    "folder": "Scenery"
+  },
+  "FrutoCalabaza": {
+    "size": [
+      4.022,
+      3.3034,
+      4.1104
+    ],
+    "center": [
+      0.0,
+      1.5917,
+      0.0
+    ],
+    "tris": 684,
+    "folder": "Scenery"
+  },
+  "HojaFresa": {
+    "size": [
+      5.6591,
+      1.7921,
+      5.6691
+    ],
+    "center": [
+      0.0,
+      0.8961,
+      0.0
+    ],
+    "tris": 1552,
+    "folder": "Scenery"
+  },
+  "FrutoFresa": {
+    "size": [
+      5.1349,
+      1.4464,
+      4.8214
+    ],
+    "center": [
+      0.0,
+      0.9048,
+      0.21
+    ],
+    "tris": 912,
+    "folder": "Scenery"
+  },
+  "HojaTomate": {
+    "size": [
+      5.6591,
+      3.8485,
+      5.6691
+    ],
+    "center": [
+      0.0,
+      1.9243,
+      0.0
+    ],
+    "tris": 1552,
+    "folder": "Scenery"
+  },
+  "FrutoTomate": {
+    "size": [
+      5.1349,
+      2.1248,
+      4.8214
+    ],
+    "center": [
+      0.0,
+      2.5584,
+      0.21
+    ],
+    "tris": 912,
+    "folder": "Scenery"
+  },
+  "HojaArandano": {
+    "size": [
+      5.1373,
+      3.566,
+      5.1373
+    ],
+    "center": [
+      0.0,
+      1.783,
+      0.0
+    ],
+    "tris": 388,
+    "folder": "Scenery"
+  },
+  "FrutoArandano": {
+    "size": [
+      4.22,
+      1.5786,
+      4.1343
+    ],
+    "center": [
+      0.0,
+      2.0615,
+      0.0
+    ],
+    "tris": 912,
+    "folder": "Scenery"
+  },
+  "Caja": {
+    "size": [
+      3.22,
+      1.89,
+      2.42
+    ],
+    "center": [
+      0.0,
+      0.93,
+      0.0
+    ],
+    "tris": 508,
+    "folder": "Scenery"
+  },
+  "Moai": {
+    "size": [
+      12.1,
+      22.85,
+      14.4385
+    ],
+    "center": [
+      0.0,
+      11.425,
+      -1.3104
+    ],
+    "tris": 954,
+    "folder": "Scenery"
+  },
+  "Cascada": {
+    "size": [
+      43.42,
+      23.5906,
+      11.2686
+    ],
+    "center": [
+      0.0,
+      9.8298,
+      4.9166
+    ],
+    "tris": 1536,
+    "folder": "Scenery"
+  },
+  "AlfombraCasa_1": {
+    "size": [
+      7.6,
+      0.2355,
+      7.6
+    ],
+    "center": [
+      0.0,
+      0.1177,
+      0.0
+    ],
+    "tris": 152,
+    "folder": "House"
+  },
+  "AlfombraGrande_1": {
+    "size": [
+      11.6,
+      0.2355,
+      7.6
+    ],
+    "center": [
+      0.0,
+      0.1177,
+      0.0
+    ],
+    "tris": 152,
+    "folder": "House"
+  },
+  "ArbolSombra_1": {
+    "size": [
+      12.608,
+      23.5,
+      12.8025
+    ],
+    "center": [
+      0.196,
+      11.75,
+      0.0
+    ],
+    "tris": 264,
+    "folder": "Buildings"
+  },
+  "ArmarioCasa_1": {
+    "size": [
+      7.6,
+      10.5,
+      3.705
+    ],
+    "center": [
+      0.0,
+      5.55,
+      0.1475
+    ],
+    "tris": 224,
+    "folder": "House"
+  },
+  "BancoExterior_1": {
+    "size": [
+      6.6,
+      3.8,
+      2.2
+    ],
+    "center": [
+      0.0,
+      1.9,
+      0.0
+    ],
+    "tris": 136,
+    "folder": "Buildings"
+  },
+  "Baranda_Abierto": {
+    "size": [
+      8.7,
+      4.0,
+      1.0
+    ],
+    "center": [
+      0.0,
+      2.0,
+      0.0
+    ],
+    "tris": 84,
+    "folder": "House"
+  },
+  "Baranda_Baranda": {
+    "size": [
+      8.7,
+      4.0,
+      0.7
+    ],
+    "center": [
+      0.0,
+      2.0,
+      0.0
+    ],
+    "tris": 308,
+    "folder": "House"
+  },
+  "BarrilExterior_1": {
+    "size": [
+      3.0,
+      3.6,
+      3.0
+    ],
+    "center": [
+      0.0,
+      1.8,
+      0.0
+    ],
+    "tris": 484,
+    "folder": "Buildings"
+  },
+  "CamaCasa_1": {
+    "size": [
+      7.0,
+      4.05,
+      7.48
+    ],
+    "center": [
+      0.0,
+      2.1,
+      0.14
+    ],
+    "tris": 380,
+    "folder": "House"
+  },
+  "CaminoPiedra_1": {
+    "size": [
+      7.87,
+      0.28,
+      7.87
+    ],
+    "center": [
+      0.0,
+      0.14,
+      0.0
+    ],
+    "tris": 252,
+    "folder": "Buildings"
+  },
+  "CaminoTierra_1": {
+    "size": [
+      7.87,
+      0.28,
+      7.87
+    ],
+    "center": [
+      0.0,
+      0.14,
+      0.0
+    ],
+    "tris": 252,
+    "folder": "Buildings"
+  },
+  "Camion_1": {
+    "size": [
+      22.75,
+      12.4,
+      10.21
+    ],
+    "center": [
+      -0.125,
+      6.2,
+      0.0
+    ],
+    "tris": 1880,
+    "folder": "Buildings"
+  },
+  "Carreta_1": {
+    "size": [
+      22.0,
+      6.4,
+      9.81
+    ],
+    "center": [
+      -0.5,
+      3.2,
+      0.0
+    ],
+    "tris": 1176,
+    "folder": "Buildings"
+  },
+  "CarritoExterior_1": {
+    "size": [
+      7.2,
+      3.4,
+      4.11
+    ],
+    "center": [
+      -0.3,
+      1.7,
+      0.0
+    ],
+    "tris": 588,
+    "folder": "Buildings"
+  },
+  "CartelExterior_1": {
+    "size": [
+      3.6,
+      6.6,
+      1.012
+    ],
+    "center": [
+      0.0,
+      3.3,
+      0.094
+    ],
+    "tris": 80,
+    "folder": "Buildings"
+  },
+  "CercaGranja_1": {
+    "size": [
+      8.9,
+      4.0,
+      0.9
+    ],
+    "center": [
+      0.0,
+      2.0,
+      0.0
+    ],
+    "tris": 112,
+    "folder": "Buildings"
+  },
+  "ChimeneaCasa_1": {
+    "size": [
+      7.8,
+      11.0,
+      3.8
+    ],
+    "center": [
+      0.0,
+      5.5,
+      0.1
+    ],
+    "tris": 224,
+    "folder": "House"
+  },
+  "Cobertizo_1": {
+    "size": [
+      15.52,
+      13.94,
+      15.4223
+    ],
+    "center": [
+      0.0,
+      6.97,
+      0.0
+    ],
+    "tris": 1976,
+    "folder": "Buildings"
+  },
+  "CocinaCasa_1": {
+    "size": [
+      7.8,
+      5.75,
+      3.905
+    ],
+    "center": [
+      0.0,
+      2.875,
+      -0.0025
+    ],
+    "tris": 280,
+    "folder": "House"
+  },
+  "Compostador_1": {
+    "size": [
+      6.0,
+      4.5,
+      6.22
+    ],
+    "center": [
+      0.0,
+      2.25,
+      -0.11
+    ],
+    "tris": 164,
+    "folder": "Buildings"
+  },
+  "CuadroCasa_1": {
+    "size": [
+      3.6,
+      2.8,
+      0.4385
+    ],
+    "center": [
+      0.0,
+      2.0,
+      0.0308
+    ],
+    "tris": 150,
+    "folder": "House"
+  },
+  "Empacadora_1": {
+    "size": [
+      14.5,
+      6.0,
+      5.5
+    ],
+    "center": [
+      0.0,
+      3.0,
+      0.0
+    ],
+    "tris": 472,
+    "folder": "Buildings"
+  },
+  "EscaleraCasa_1": {
+    "size": [
+      3.99,
+      11.9586,
+      12.0
+    ],
+    "center": [
+      0.0,
+      6.0207,
+      0.0
+    ],
+    "tris": 476,
+    "folder": "House"
+  },
+  "Establo_1": {
+    "size": [
+      47.52,
+      19.94,
+      23.4561
+    ],
+    "center": [
+      0.0,
+      9.97,
+      0.0
+    ],
+    "tris": 4112,
+    "folder": "Buildings"
+  },
+  "EstanqueGrande_1": {
+    "size": [
+      31.6,
+      1.7,
+      15.6
+    ],
+    "center": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "tris": 380,
+    "folder": "Buildings"
+  },
+  "EstanquePequeno_1": {
+    "size": [
+      15.6,
+      1.7,
+      15.6
+    ],
+    "center": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "tris": 380,
+    "folder": "Buildings"
+  },
+  "EstanteriaCasa_1": {
+    "size": [
+      7.2,
+      7.82,
+      2.0
+    ],
+    "center": [
+      0.0,
+      3.91,
+      0.9
+    ],
+    "tris": 780,
+    "folder": "House"
+  },
+  "FarolBajo_1": {
+    "size": [
+      1.498,
+      3.635,
+      1.498
+    ],
+    "center": [
+      0.0,
+      1.8175,
+      0.0
+    ],
+    "tris": 224,
+    "folder": "Buildings"
+  },
+  "FarolExterior_1": {
+    "size": [
+      2.4,
+      11.8,
+      2.4
+    ],
+    "center": [
+      0.0,
+      5.9,
+      0.0
+    ],
+    "tris": 280,
+    "folder": "Buildings"
+  },
+  "FruteroMesa_1": {
+    "size": [
+      1.7,
+      0.9,
+      1.7
+    ],
+    "center": [
+      0.0,
+      0.45,
+      0.0
+    ],
+    "tris": 260,
+    "folder": "House"
+  },
+  "FuenteExterior_1": {
+    "size": [
+      15.0,
+      11.2,
+      15.0
+    ],
+    "center": [
+      0.0,
+      5.6,
+      0.0
+    ],
+    "tris": 516,
+    "folder": "Buildings"
+  },
+  "Gallinero_1": {
+    "size": [
+      23.02,
+      18.44,
+      22.7626
+    ],
+    "center": [
+      0.0,
+      9.22,
+      -0.4136
+    ],
+    "tris": 2420,
+    "folder": "Buildings"
+  },
+  "Garaje_1": {
+    "size": [
+      39.52,
+      21.74,
+      31.3878
+    ],
+    "center": [
+      0.0,
+      10.87,
+      0.0
+    ],
+    "tris": 2304,
+    "folder": "Buildings"
+  },
+  "Granero_1": {
+    "size": [
+      39.52,
+      23.44,
+      31.4328
+    ],
+    "center": [
+      0.0,
+      11.72,
+      0.0
+    ],
+    "tris": 3236,
+    "folder": "Buildings"
+  },
+  "Invernadero_1": {
+    "size": [
+      31.0,
+      14.34,
+      15.07
+    ],
+    "center": [
+      0.0,
+      7.17,
+      -0.035
+    ],
+    "tris": 2164,
+    "folder": "Buildings"
+  },
+  "JardineraExterior_1": {
+    "size": [
+      7.2,
+      2.9,
+      2.4
+    ],
+    "center": [
+      0.0,
+      1.45,
+      0.0
+    ],
+    "tris": 1716,
+    "folder": "Buildings"
+  },
+  "JarronMesa_1": {
+    "size": [
+      1.0,
+      1.9,
+      0.866
+    ],
+    "center": [
+      0.0,
+      0.95,
+      0.0
+    ],
+    "tris": 148,
+    "folder": "House"
+  },
+  "LamparaCasa_1": {
+    "size": [
+      2.2,
+      6.9,
+      2.2
+    ],
+    "center": [
+      0.0,
+      3.45,
+      0.0
+    ],
+    "tris": 212,
+    "folder": "House"
+  },
+  "LamparaPared_1": {
+    "size": [
+      1.07,
+      2.035,
+      0.9245
+    ],
+    "center": [
+      0.0,
+      1.4175,
+      0.0377
+    ],
+    "tris": 224,
+    "folder": "House"
+  },
+  "LamparaTecho_1": {
+    "size": [
+      2.6,
+      3.5,
+      2.6
+    ],
+    "center": [
+      0.0,
+      2.25,
+      0.0
+    ],
+    "tris": 204,
+    "folder": "House"
+  },
+  "MacetaExterior_1": {
+    "size": [
+      2.8,
+      3.6,
+      2.8
+    ],
+    "center": [
+      0.0,
+      1.8,
+      0.0
+    ],
+    "tris": 1144,
+    "folder": "Buildings"
+  },
+  "MacizoFlores_1": {
+    "size": [
+      7.6,
+      4.2,
+      7.6
+    ],
+    "center": [
+      0.0,
+      2.1,
+      0.0
+    ],
+    "tris": 3258,
+    "folder": "Buildings"
+  },
+  "MesaComedor_1": {
+    "size": [
+      7.4,
+      3.22,
+      7.4
+    ],
+    "center": [
+      0.0,
+      1.61,
+      0.0
+    ],
+    "tris": 164,
+    "folder": "House"
+  },
+  "MesaLarga_1": {
+    "size": [
+      11.42,
+      3.22,
+      7.4
+    ],
+    "center": [
+      0.0,
+      1.61,
+      0.0
+    ],
+    "tris": 192,
+    "folder": "House"
+  },
+  "MesaPicnic_1": {
+    "size": [
+      6.4,
+      3.32,
+      7.3
+    ],
+    "center": [
+      0.0,
+      1.66,
+      0.0
+    ],
+    "tris": 220,
+    "folder": "Buildings"
+  },
+  "Molino_1": {
+    "size": [
+      14.0,
+      30.466,
+      14.7794
+    ],
+    "center": [
+      0.0,
+      15.233,
+      -0.3897
+    ],
+    "tris": 1312,
+    "folder": "Buildings"
+  },
+  "Muro_Arco": {
+    "size": [
+      9.12,
+      12.41,
+      1.23
+    ],
+    "center": [
+      0.0,
+      6.205,
+      0.0
+    ],
+    "tris": 280,
+    "folder": "House"
+  },
+  "Muro_Lisa": {
+    "size": [
+      9.12,
+      12.0,
+      1.18
+    ],
+    "center": [
+      0.0,
+      6.0,
+      0.0
+    ],
+    "tris": 140,
+    "folder": "House"
+  },
+  "Muro_Puerta": {
+    "size": [
+      9.12,
+      12.0,
+      1.23
+    ],
+    "center": [
+      0.0,
+      6.0,
+      0.0
+    ],
+    "tris": 280,
+    "folder": "House"
+  },
+  "Muro_Ventana": {
+    "size": [
+      9.12,
+      12.0,
+      1.23
+    ],
+    "center": [
+      0.0,
+      6.0,
+      0.0
+    ],
+    "tris": 504,
+    "folder": "House"
+  },
+  "PergolaExterior_1": {
+    "size": [
+      7.8,
+      11.1,
+      3.9
+    ],
+    "center": [
+      0.0,
+      5.55,
+      0.0
+    ],
+    "tris": 308,
+    "folder": "Buildings"
+  },
+  "Pickup_1": {
+    "size": [
+      15.0,
+      7.3,
+      7.01
+    ],
+    "center": [
+      0.0,
+      3.65,
+      0.0
+    ],
+    "tris": 1660,
+    "folder": "Buildings"
+  },
+  "PlantaCasa_1": {
+    "size": [
+      2.9,
+      5.3,
+      2.5115
+    ],
+    "center": [
+      0.0,
+      2.65,
+      0.0
+    ],
+    "tris": 204,
+    "folder": "House"
+  },
+  "PortonCerca_1": {
+    "size": [
+      16.9,
+      6.0,
+      0.9
+    ],
+    "center": [
+      0.0,
+      3.0,
+      0.0
+    ],
+    "tris": 384,
+    "folder": "Buildings"
+  },
+  "PuertaCerca_1": {
+    "size": [
+      8.9,
+      5.0,
+      0.9
+    ],
+    "center": [
+      0.0,
+      2.5,
+      0.0
+    ],
+    "tris": 304,
+    "folder": "Buildings"
+  },
+  "Remolque_1": {
+    "size": [
+      14.6,
+      5.0,
+      7.81
+    ],
+    "center": [
+      -0.2,
+      2.5,
+      0.0
+    ],
+    "tris": 644,
+    "folder": "Buildings"
+  },
+  "SetoJardin_1": {
+    "size": [
+      8.0,
+      3.8,
+      0.9
+    ],
+    "center": [
+      0.0,
+      1.9,
+      0.0
+    ],
+    "tris": 88,
+    "folder": "Buildings"
+  },
+  "SillonCasa_1": {
+    "size": [
+      3.2,
+      3.2,
+      3.25
+    ],
+    "center": [
+      0.0,
+      1.8,
+      0.125
+    ],
+    "tris": 144,
+    "folder": "House"
+  },
+  "Silo_1": {
+    "size": [
+      13.905,
+      33.0,
+      13.9832
+    ],
+    "center": [
+      0.0,
+      16.5,
+      -0.2134
+    ],
+    "tris": 470,
+    "folder": "Buildings"
+  },
+  "SofaCasa_1": {
+    "size": [
+      7.5,
+      3.5,
+      3.3
+    ],
+    "center": [
+      0.0,
+      1.75,
+      0.05
+    ],
+    "tris": 264,
+    "folder": "House"
+  },
+  "TableroCasa_1": {
+    "size": [
+      6.8,
+      7.0,
+      0.72
+    ],
+    "center": [
+      0.0,
+      3.5,
+      1.29
+    ],
+    "tris": 168,
+    "folder": "House"
+  },
+  "Tractor_1": {
+    "size": [
+      12.995,
+      7.8,
+      6.81
+    ],
+    "center": [
+      -0.3975,
+      3.9,
+      0.0
+    ],
+    "tris": 1724,
+    "folder": "Buildings"
+  },
+  "TrofeoMesa_1": {
+    "size": [
+      1.0,
+      1.8,
+      1.0
+    ],
+    "center": [
+      0.0,
+      0.9,
+      0.0
+    ],
+    "tris": 212,
+    "folder": "House"
+  }
+}

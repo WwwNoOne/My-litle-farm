@@ -1,4 +1,4 @@
-# Instrucciones de Sesión — Codex (`Codex.md`)
+# Instrucciones de Sesión — Codex (`AGENTS.md`)
 
 ## 1. Obligatorio al Iniciar Cada Sesión
 1. **Leer los archivos `.md` del proyecto** antes de actuar:
@@ -21,6 +21,7 @@
 - **Lógica pura en `src/shared/Core/`** con pruebas headless en `tests/`.
 - **Remotes en `src/shared/Net.luau`** y **parámetros de balance en `src/shared/Config/`**.
 - **Puertas de verificación:** Correr `./scripts/check.sh` tras cada cambio de código.
+- **Subir assets a Roblox:** `./scripts/upload-asset.py <archivo>` (modelo, imagen o audio; no necesita Studio). Valida la key con `--check`. Las subidas son permanentes: confirmar con el usuario antes de cada una y versionar `assets/uploads.json`. Nunca leer, imprimir ni subir a Git `.env`.
 
 ## 3. Obligatorio al Agregar Cambios
 1. **Informar al usuario** de cada cambio agregado.

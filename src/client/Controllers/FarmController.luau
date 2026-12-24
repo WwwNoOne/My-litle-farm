@@ -1,6 +1,6 @@
 --!strict
 -- Controlador de grilla libre 8x8 para cultivos: vista previa de casilla, labrar, plantar, regar,
--- cosechar y quitar. Construir en la granja y la casa vive en PlacementController.
+-- cosechar y quitar se resuelven en InteractionController. Construir en la granja y la casa vive en PlacementController.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -51,19 +51,6 @@ local function raycastTerrainAtScreen(screenPos: Vector2): RaycastResult?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { Workspace.Terrain }
-	return Workspace:Raycast(unitRay.Origin, unitRay.Direction * 280, params)
-end
-
-local function raycastFolderAtScreen(screenPos: Vector2, folderName: string): RaycastResult?
-	local camera = Workspace.CurrentCamera
-	local folder = Workspace:FindFirstChild(folderName)
-	if not camera or not folder then
-		return nil
-	end
-	local unitRay = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { folder }
 	return Workspace:Raycast(unitRay.Origin, unitRay.Direction * 280, params)
 end
 
@@ -229,15 +216,6 @@ local function handleTapAt(screenPos: Vector2, uiController: any)
 			Net.Get("WaterCrop"):FireServer(gx, gz)
 		end
 		return
-	end
-
-	local cHit = raycastFolderAtScreen(screenPos, "Parcela_Cultivos")
-	if cHit and cHit.Instance then
-		if toolKind == "Shovel" or toolKind == "Axe" then
-			Net.Get("RemoveCropOrSoil"):FireServer(cHit.Instance)
-		elseif toolKind == "Fist" or toolKind == "Scythe" then
-			Net.Get("HarvestCrop"):FireServer(cHit.Instance)
-		end
 	end
 end
 

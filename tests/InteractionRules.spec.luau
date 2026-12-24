@@ -3,6 +3,38 @@
 local InteractionRules = require("../src/shared/Core/InteractionRules")
 
 return {
+	["removal is opt-in by species and excluded in fixed zones"] = function()
+		for _, name in { "Manzano_1", "PalmeraPlaya_4", "ArbolDecorativo_32" } do
+			assert(InteractionRules.ClearTool(name, false) == "Axe")
+			assert(InteractionRules.ClearTool(name, true) == nil)
+		end
+		for _, name in
+			{ "FlorDecorativa_1", "PlantaSilvestre_3", "ArbustoBayas_1", "ArbustoDecorativo_10" }
+		do
+			assert(InteractionRules.ClearTool(name, false) == "Shovel")
+			assert(InteractionRules.ClearTool(name, true) == nil)
+		end
+		for _, name in
+			{
+				"ArbolMagico_1",
+				"HongoLuminoso_1",
+				"HongoGigante_1",
+				"ArbolTalable_2",
+				"Manzano_1_extra",
+			}
+		do
+			assert(InteractionRules.ClearTool(name, false) == nil)
+		end
+	end,
+	["clearing uses only the selected tool even during regrowth"] = function()
+		assert(InteractionRules.CanInteract("FruitTree", false, "Axe", nil, "Axe"))
+		assert(InteractionRules.CanInteract("Forageable", false, "Shovel", nil, "Shovel"))
+		assert(InteractionRules.CanInteract("Decorative", true, "Shovel", nil, "Shovel"))
+		assert(not InteractionRules.CanInteract("Decorative", true, "Fist", nil, "Axe"))
+		assert(not InteractionRules.CanInteract("Forageable", false, "Shovel", nil, nil))
+		assert(InteractionRules.CanInteract("FruitTree", true, "Fist", nil, "Axe"))
+		assert(not InteractionRules.CanInteract("FruitTree", false, "Fist", nil, "Axe"))
+	end,
 	["decorative or unready objects are never interactable"] = function()
 		assert(not InteractionRules.CanInteract("Decorative", true, "Fist", nil))
 		assert(not InteractionRules.CanInteract(nil, true, "Fist", nil))

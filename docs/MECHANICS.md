@@ -207,10 +207,10 @@ Modelo confirmado (**Híbrido Escalonado** sobre `Valle de la Estrella`):
 |---|---|---|
 | Escombros de inicio | Se eliminan una sola vez y permanecen retirados. | Parcelas abandonadas, accesos bloqueados y superficies que el jugador puede recuperar. |
 | Árboles talables | Tras la tala entregan madera y pasan por tocón, brote, árbol joven y árbol adulto. El crecimiento se calcula por el tiempo transcurrido. | Puntos de recurso identificados en sectores forestales reservados. |
-| Árboles decorativos | Permanecen fijos como parte de la ambientación y el paisaje. | Bordes de parcela, calles, miradores y zonas de conservación. |
-| Árboles y arbustos frutales | Regeneran sus frutos según el ciclo del cultivo. | Áreas donde crecen plantas productivas. |
+| Árboles decorativos | El hacha equipada retira frondosos y palmeras fuera de las zonas fijas. | Bordes de parcela, calles, miradores y zonas de conservación. |
+| Árboles y arbustos frutales | La mano recoge los frutos. El hacha retira el manzano y la pala arranca el arbusto en la parcela editable, incluso durante la regeneración. | Áreas donde crecen plantas productivas. |
 | Hongos, bayas, hierbas y flores silvestres recolectables | Pueden recogerse y volver a crecer en sus puntos naturales. | Bosques y claros reservados, incluido el Bosque de Hongos para los recursos mágicos. |
-| Césped, flores y arbustos decorativos | Permanecen como vegetación ambiental. | Áreas verdes, bordes de caminos y decoración. |
+| Césped, flores y arbustos decorativos | El césped es textura de terreno. La pala retira hierbas, flores y arbustos en la parcela editable. El perímetro y los jardines del pueblo son fijos. | Áreas verdes, bordes de caminos y decoración. |
 
 **Obtención de madera:** el jugador comienza recibiendo madera de ramas y troncos de la limpieza inicial. Después puede talar árboles renovables o comprar madera en la Ferretería cuando le convenga. Como hipótesis de prueba, la regeneración completa de un árbol pequeño podría tomar entre 20 y 40 minutos reales, con tiempos mayores para árboles grandes. Se ajustará según el ritmo de juego, los costes de mejoras y las recompensas.
 

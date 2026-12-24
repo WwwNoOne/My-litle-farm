@@ -436,6 +436,9 @@ local function evaluateCropStage(rec: PlantedRecord, now: number): number
 		rec.WateredUntil,
 		CropConfig.WateredSpeedMultiplier
 	)
+	local MagicTreeService = Knit.GetService("MagicTreeService")
+	local mods = MagicTreeService:GetModifiers(nil)
+	effElapsed *= mods.CropSpeedMult
 	if rec.IsRegrowing and def.Regrows then
 		return CropMath.GetRegrowStage(
 			effElapsed,
@@ -787,13 +790,24 @@ function CropService:_handleHarvestCrop(player: Player, rawTarget: unknown)
 		then math.random(def.YieldMin, def.YieldMax)
 		else def.YieldMin
 
+	local MagicTreeService = Knit.GetService("MagicTreeService")
+	local mods = MagicTreeService:GetModifiers(player)
+	local gotBonus = false
+	if mods.CropExtraYieldChance > 0 and math.random() < mods.CropExtraYieldChance then
+		yieldAmount += 1
+		gotBonus = true
+	end
+
 	local DataService = Knit.GetService("DataService")
 	local profile = DataService:GetProfile(player)
-	local msg = `+{yieldAmount} {def.DisplayName}`
+	local msg = if gotBonus
+		then `+{yieldAmount} {def.DisplayName} (Bono Árbol!)`
+		else `+{yieldAmount} {def.DisplayName}`
 	if profile then
 		profile.Inventory[def.Id] = (profile.Inventory[def.Id] or 0) + yieldAmount
 		DataService:PushProfile(player)
 	end
+	MagicTreeService:RecordCropHarvested(player, Vector3.new(cx, rec.GroundY + 2, cz))
 
 	local visualKind = if def.Category == "TreeCrop"
 		then "Apples"

@@ -87,7 +87,7 @@ Qué hace `start-dev.sh`:
 
 ### Paso 4 — Arrancar tu Agente IA (Antigravity / Claude Code / Codex)
 Al iniciar el chat, el agente leerá automáticamente:
-1. Su archivo de instrucciones (`Agy.md`, `claude.md` o `Codex.md`)
+1. Su archivo de instrucciones (`Agy.md`, `CLAUDE.md` o `AGENTS.md`)
 2. `docs/GDD.md` y `docs/ARCHITECTURE.md`
 3. `Memory.md` (últimos cambios) y `pending_task.md` (qué sigue)
 
