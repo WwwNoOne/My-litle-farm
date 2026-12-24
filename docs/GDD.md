@@ -64,7 +64,7 @@ Mia, la chica de la introducción, y Lucas, el segundo compañero trabajador, se
 - **Sin terraforming libre:** El terreno de la parcela es fijo (`Workspace.Terrain` cúbico en niveles de `20 studs`), evitando guardar mapas de altura en `DataStoreService`.
 - **Modelo Híbrido Escalonado (Grilla `8 × 8 studs`):**
   - **Puentes (`Puente_1..6`) y rampas (`Escalera_1..6`) fijos desbloqueables:** se reparan/construyen haciendo clic con materiales para abrir nuevas zonas del valle.
-  - **Área de la Casa (`ZonaCasa_1`):** única zona con construcción modular custom (**hasta 4 plantas**, grilla fina `4 × 4`: pisos, paredes, ventanas, puertas, techos, escaleras interiores, muebles y decoración libre dentro del rectángulo asignado).
+  - **Área de la Casa (`ZonaCasa_1`):** única zona con construcción por cuartos enteros (**hasta 4 plantas**: cuartos y terrazas con paredes y tejado automáticos, escaleras interiores, y muebles y decoración libres en grilla `4 × 4` dentro del rectángulo asignado).
   - **Zona de Carga Fija (`ZonaCarga_1` + `MesaCarga_1`):** espacio reservado junto a la salida al pueblo para cargar cosechas en canastas/cajas y escalar hasta vehículos.
   - **Resto del valle libre en grilla `8 × 8`:** el jugador administra libremente dónde cultivar (`1×1`), colocar estructuras prefabricadas (`Granero`, `Gallinero`, `Molino`, `Silo`, cercas, maquinaria — sin requisito obligatorio de caminos, con caminos opcionales que dan bono de velocidad) y gestionar sus árboles (dejar tocón para regenerar madera o quitar tocón para despejar espacio y plantar semillas de árbol donde prefiera).
 
@@ -148,7 +148,7 @@ Estas actividades amplían las opciones del jugador para que pueda alternar la a
 - **Place principal (`MaxPlayers = 1`):** Cada jugador juega en su propio servidor con **1 granja (`Valle de la Estrella`) + 1 pueblo personal (`Pueblo_Central`)** y sus 5 zonas de exploración. Esto garantiza máximo rendimiento en PC y teléfonos (1 sola copia de los 22 NPCs, la casa de hasta 4 plantas y las construcciones en memoria) y permite eventos narrativos, diálogos y progreso 100% personales sin conflictos.
 - **Conexión natural:** Granja y pueblo se conectan mediante **teletransporte (TP) automático por contacto** (`Workspace.Tp` ↔ `PortalTP_Granja_1` + letreros) conservando intacta la carga transportada.
 - **Componente social (Sub-Place futuro — Feria Agrícola):** Para jugar con amigos, exhibir récords (calabaza más grande, animales destacados), participar en concursos y socializar, el jugador viajará opcionalmente vía `TeleportService` a un **Sub-Place compartido (`20+` jugadores)** dentro de la misma experiencia. Más adelante también se podrán evaluar visitas por invitación al mundo personal.
-- **Progreso individual:** La intro de cómic, limpieza, cultivos, construcciones, casa modular y relaciones con los 22 NPC se guardan de forma personal en `DataStoreService`.
+- **Progreso individual:** La intro de cómic, limpieza, cultivos, construcciones, casa y relaciones con los 22 NPC se guardan de forma personal en `DataStoreService`.
 
 ---
 

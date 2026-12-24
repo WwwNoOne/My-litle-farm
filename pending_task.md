@@ -27,6 +27,11 @@ Consultar el [backlog de mecánicas priorizado](docs/MECHANICS.md), organizado p
 - [x] Ajustar las reglas de interacción de limpieza, tala y minería para selección automática dentro del grupo (`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`), manteniendo selección manual en Azada, Regadera y Pala, y protegiendo árboles frutales productivos.
 - [x] Implementar compra/venta en `EconomyService` (Mercado, Vivero y Ferretería).
 - [x] Implementar la logística de cosechas V1 (Zona de Carga fija `MesaCarga_1`, menú derecho con filtros por tienda/precio, vuelo de productos a la canasta, 1 slot bloqueado al llevar en mano, conservación durante TP y venta en el Mercado).
+- [x] **Renovación de construcción (granja y casa):** lista maestra de medidas en [`docs/MEASURES.md`](docs/MEASURES.md), catálogo y barra comunes, flujo táctil y conversión de partidas.
+- [x] **Casa por cuartos enteros:** cuartos y terrazas, tejado automático, selector de planta, cámara de edición y botón Casa solo en su zona.
+- [x] Sistema de construcción (granja y casa por cuartos) aprobado por el autor. Medidas de los cuartos ajustables si lo pide.
+- [ ] Probar en un teléfono real, sobre todo los gestos de dos dedos de la cámara de la casa.
+- [ ] Vehículos: conducción y carga (hoy se colocan estacionados).
 - [ ] Diseñar las rutinas y primeras interacciones de los dos NPC compañeros. Prototipar cinco encargos disponibles por ciclo y la asignación de uno a cada NPC, manteniendo tres opciones de trabajo para el jugador.
 - [x] Implementar persistencia real con `DataStoreService` en `DataService` (session locking + autosave + guardado al salir + `BindToClose` + hidratación completa con crecimiento offline).
 - [ ] Ejecutar **pruebas de estrés de persistencia** (muchos cultivos/construcciones/casa de 4 plantas simultáneos y reconexiones rápidas) antes de publicar V1.

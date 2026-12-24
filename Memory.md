@@ -365,3 +365,26 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - El autor dio por bueno el resto. Revisados de frente en Edit; Mia, Sara y Sofía, además, de espalda y caminando. Archivos: `assets/npcs/npc_builder.luau`, `docs/NPC_VISUAL_DESIGN.md`, `docs/ASSETS_CATALOG.md`, el documento de diseño y `pending_task.md`.
 - Fallo encontrado y corregido: 34 de los 44 modelos tenían `HipHeight` cerca de 0 y se habrían hundido al desanclarlos. El constructor fija ahora la altura y desactiva `AutomaticScalingEnabled`; los 44 modelos de Studio se corrigieron igual, sin cambio visible.
 - Probado en Play con copias desancladas: las 44 se apoyan en el suelo quietas y al desplazarse con `MoveTo`. Sin probar todavía en el terreno del pueblo.
+
+## 2026-12-24 — Renovación de los sistemas de construcción (granja y casa)
+
+- **Lista maestra de medidas** aprobada por el autor: `MeasureConfig.luau`, con copia de consulta en [`docs/MEASURES.md`](docs/MEASURES.md). Categorías nuevas: Vehículos, Lámparas, Flores, Árboles y setos, Estanques, Techos, Escaleras, Alfombras, Plantas y adornos de mesa y de pared. Corral tiene medidas, pero no se muestra hasta V2.
+- **Piezas:** 36 de granja y 34 de casa, con forma provisional en `PieceRecipes.luau`. No hay puerta de media pared: un personaje no cabría.
+- **Sistema único:** `PlacementGrid`, `PlacementRules`, `PieceBuilder`, `PlacementHandler` (servidor) y `PlacementController` (cliente) sustituyen a las dos implementaciones separadas de `BuildService` y `HouseService`. `FarmController` queda solo para cultivos.
+- **Paredes y cercas en el borde** de la casilla: las esquinas cierran y los muebles se pegan a la pared.
+- **Interfaz:** catálogo por categorías con filtro de tamaño, barra común y confirmación con **Colocar** en táctil.
+- **Partidas:** `SchemaVersion = 2`; `LayoutMigration` convierte las anteriores. La partida del autor se convirtió en la primera prueba: conserva recursos y sus 39 piezas, más 4 medias paredes que cierran las esquinas.
+- `string-require.yml` amplía el estándar de Selene: Roblox y Lune admiten `require` por ruta y Selene 0.28 no.
+- **Fallos hallados en Play y corregidos:** se podían tocar techos ocultos (`CanQuery` no tiene efecto si la pieza colisiona), los cuadros tomaban la orientación del poste, los botones se corrían al ocultarse **Rotar**, costes cortados y catálogo bajo la barra de Roblox en pantallas bajas.
+- **Revisión:** `./scripts/check.sh` en verde (73/73). Probado en Play con ratón y en un Galaxy A06 simulado; sin probar en un teléfono real ni con tableta o mando.
+
+## 2026-12-24 — Casa por cuartos enteros
+
+- **Motivo:** al autor no le convenció construir la casa pieza a pieza ni el botón para subir de planta. Diseño aprobado en [`2026-12-24-casa-cuartos-design.md`](docs/superpowers/specs/2026-12-24-casa-cuartos-design.md).
+- **Cuartos y terrazas** en seis medidas cada uno. El jugador solo coloca cuartos; paredes, barandas, techos interiores y tejado los deduce el servidor (`HouseLayout`, `RoofMath`, `HouseShell`). Solo se guardan los tramos con estilo cambiado (`HouseWalls`).
+- **Se retiraron** las piezas sueltas de piso, pared, techo y baranda. Muebles, lámparas, alfombras, plantas, adornos y escalera siguen igual.
+- **Editor:** columna de plantas, columna de cámara, menú **Estilo** y botón Casa solo dentro de `ZonaCasa_1`. En teléfono se ocultan la barra de modos, el inventario y la canasta mientras se edita.
+- **Partidas:** `SchemaVersion = 3`. `LayoutMigration.ConvertRooms` agrupa los pisos en cuartos, conserva puertas, ventanas y muebles, y devuelve el valor de lo que no encaje. Comprobado leyendo la partida del autor, sin escribirla: queda un `Cuarto_M_Largo` con sus 3 muebles y los mismos recursos. Se convertirá en su próximo Play.
+- **Fallos hallados en Play y corregidos:** el personaje caminaba con `WASD` al mover la cámara (ahora se ancla en el cliente), el clic derecho no giraba (con el ratón bloqueado `Delta` llegaba en cero en la prueba) y los avisos largos se salían de su recuadro.
+- **Revisión:** `./scripts/check.sh` en verde (100/100). Probado en Play con ratón y en un Galaxy A06 simulado. Sin probar: teléfono real, gestos de dos dedos, tableta y mando.
+- **Decisión:** el autor aprobó quedarse con este sistema.

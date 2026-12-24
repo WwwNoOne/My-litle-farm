@@ -30,35 +30,41 @@ El objetivo es una interfaz cozy, limpia y cómoda en PC y teléfono. El jugador
 - Conservar la última selección al alternar entre herramientas, siempre que siga disponible. Informar de forma breve cuando se agoten las semillas.
 - Utilizar la previsualización verde/roja de la superficie de plantación para indicar dónde puede plantar el jugador, conforme a la huella y categoría del cultivo.
 
-## 4. Modo construcción
+## 4. Modo construcción y editor de casa
 
-El modo construcción reúne la colocación de prefabricados y la **decoración de toda la granja exterior** sobre la grilla de `8 × 8 studs`.
+La granja y la casa comparten catálogo, barra y reglas. Las categorías, los tamaños y las piezas están en [MEASURES.md](MEASURES.md).
 
-### Categorías del catálogo
+### Catálogo
 
-| Categoría | Contenido previsto |
-|---|---|
-| Edificios | Granero, gallinero, molino, silo y otras estructuras prefabricadas. |
-| Cercas y corrales | Vallas, puertas, corrales, comederos compatibles con cada tipo de animal y elementos de delimitación. |
-| Caminos | Baldosas y senderos colocables opcionalmente. |
-| Maquinaria | Equipamiento y mecanismos agrícolas disponibles. |
-| **Decoración exterior** | Bancos, faroles, macetas, carteles, fuentes, adornos y otros objetos decorativos del mundo exterior. |
+- Una pestaña por categoría; una categoría sin piezas no se muestra (Corral, hasta V2).
+- Filtro **Todos / Pequeño / Mediano / Grande**, solo con los tamaños que tenga la categoría.
+- 5 huecos fijos por página con miniatura 3D, nombre, medida y coste (verde si alcanza, rojo si no).
+- Accesos directos a **Mover** y **Quitar**.
+- En pantallas de menos de 480 px de alto ocupa también el sitio de la barra de modos.
 
-### Interacción
+### Barra de construcción
 
-- Al activar construcción, mostrar el catálogo con miniaturas, nombre de cada objeto, coste de materiales y disponibilidad.
-- Al seleccionar un objeto, recoger el catálogo y mostrar su previsualización translúcida sobre la grilla del terreno. Indicar verde cuando la posición sea válida y rojo cuando no lo sea.
-- Mostrar únicamente los controles necesarios durante la colocación, como girar en pasos de 90 grados, colocar y cancelar.
-- Permitir seleccionar elementos ya colocados para moverlos, girarlos o retirarlos conforme a las reglas de construcción.
-- La decoración exterior se elige dentro de la categoría **Decoración exterior** de este modo y utiliza sus mismos controles de colocación.
+Botones siempre en el mismo sitio: **Colocar**, **Rotar (R)**, **Mover**, **Quitar**, **Catálogo** y **Salir**. La casa añade **Estilo**. Encima se leen la pieza, su medida y el estado: qué hacer o por qué no se puede colocar.
 
-## 5. Editor de casa
+### Colocación
 
-- Habilitar la edición personalizada de la casa dentro de `ZonaCasa_1` sobre una grilla fina de `4 × 4 studs` y soporte de **hasta 4 plantas** (`12 studs`/planta), con una cabaña inicial 100% modular y editable.
-- Abrir un catálogo específico del interior con 5 pestañas (`Muebles`, `Paredes` incluyendo techos y escalera interior, `Pisos`, `Iluminación` y `Decoración`).
-- Mostrar artículos con miniatura, nombre, coste en monedas y paginación de 6 slots fijos.
-- Al seleccionar un artículo, recoger el catálogo y mostrar la previsualización sobre el plano de la planta activa, con controles visibles en la píldora activa: **`Rotar (R)`**, **`Mover`** (incluso entre plantas), **`Quitar (100%)`**, **`▼ Piso 1/4 ▲`** (corte automático de plantas superiores estilo *Los Sims*), **`Techo: OFF / ON`**, **`Catálogo`** y **`X`**.
-- Al salir del modo Casa, todas las plantas y techos vuelven a mostrarse completos.
+- La previsualización es la pieza real translúcida, centrada en el puntero: verde si se puede colocar, roja si no, siempre con el motivo.
+- **Ratón:** un clic coloca. **Táctil:** tocar ubica la pieza y **Colocar** confirma; nada se compra antes.
+- Cuadros y apliques toman la orientación de la pared a la que se apunta. Los adornos de mesa van sobre muebles con superficie.
+- **Quitar** devuelve todo el coste, también el de lo que la pieza sostenía. Para **mover** una pieza hay que retirar antes lo que sostiene.
+- Lo que está oculto no se puede tocar.
+
+### Editor de la casa
+
+- **Botón Casa:** solo dentro de `ZonaCasa_1`. Fuera se ve apagado y avisa «Acércate a tu casa». Alejarse o reaparecer cierra el editor.
+- **Cuartos y terrazas:** se colocan enteros y se pegan solos a los vecinos. Mover un cuarto lleva sus muebles; quitarlo pide un segundo toque y devuelve todo el coste, también el de lo que tiene dentro.
+- **Estilo:** tocar un tramo de pared ofrece Lisa, Ventana, Puerta o Arco (en plantas altas, hacia fuera, solo Lisa o Ventana). Tocar una baranda ofrece Baranda o, en la planta 1, Abierto, y tocar el piso, Tablones o Piedra. Cambiarlo no cuesta.
+- **Piso 1 · 2 · 3 · 4** (columna izquierda, `RePág` / `AvPág`): elige la planta en la que ocurre todo. Las superiores se ocultan.
+- **Tejado:** automático, sin botón. Se oculta al editar y vuelve al salir.
+- **Cámara** (columna derecha): `<` y `>` pasan por cuatro esquinas y **Arriba** da la vista cenital. El personaje queda quieto y las paredes que tapan la vista se ocultan.
+  - PC: clic derecho gira, rueda acerca, `WASD` desplaza, `Q` / `E` cambian de esquina.
+  - Táctil: un dedo desplaza; dos acercan y giran.
+- En pantallas de menos de 480 px de alto se ocultan la barra de modos, el inventario y la canasta mientras se edita.
 
 ## 6. Inventario (mochila)
 
@@ -98,7 +104,7 @@ Solicitar y comparar seis previsualizaciones en Nano Banana con una identidad vi
 1. HUD principal con mano libre.
 2. Selector de herramientas.
 3. Selector de semillas y selección activa.
-4. Catálogo de construcción con categoría de decoración exterior y previsualización de colocación.
+4. Catálogo de construcción por categorías y previsualización de colocación.
 5. Editor de casa con previsualización de un mueble en el interior.
 6. Inventario organizado por categorías.
 

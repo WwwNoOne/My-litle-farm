@@ -7,6 +7,7 @@ Juego **cozy farming simulator** en Roblox con estética diorama/estilizada, int
 ## Documentación del Proyecto
 
 - **Diseño del Juego (GDD):** [docs/GDD.md](docs/GDD.md)
+- **Lista maestra de medidas de construcción:** [docs/MEASURES.md](docs/MEASURES.md)
 - **Mecánicas y prioridades de producción:** [docs/MECHANICS.md](docs/MECHANICS.md)
 - **Diseño y funciones de la UI contextual:** [docs/UI_DESIGN.md](docs/UI_DESIGN.md)
 - **Personajes y habitantes:** [docs/NPCS.md](docs/NPCS.md) · [docs/NPC_VISUAL_DESIGN.md](docs/NPC_VISUAL_DESIGN.md)

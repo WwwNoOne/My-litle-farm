@@ -6,7 +6,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
@@ -16,15 +15,17 @@ local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
 local CropConfig = require(Shared:WaitForChild("Config"):WaitForChild("CropConfig"))
 local ToolConfig = require(Shared:WaitForChild("Config"):WaitForChild("ToolConfig"))
-local BuildConfig = require(Shared:WaitForChild("Config"):WaitForChild("BuildConfig"))
-local HouseCatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("HouseCatalogConfig"))
 local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local TransportConfig = require(Shared:WaitForChild("Config"):WaitForChild("TransportConfig"))
 local LogisticsMath = require(Shared:WaitForChild("Core"):WaitForChild("LogisticsMath"))
 local UIPagination = require(Shared:WaitForChild("Core"):WaitForChild("UIPagination"))
+local HouseCatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("HouseCatalogConfig"))
+local HouseMath = require(Shared:WaitForChild("Core"):WaitForChild("HouseMath"))
+local PlacementRules = require(Shared:WaitForChild("Placement"):WaitForChild("PlacementRules"))
+local CatalogPanel = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("CatalogPanel"))
+local Theme = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 
 export type UIMode = "Hand" | "Tool" | "Seed" | "Build" | "House"
-export type BuildSubMode = "Place" | "Move" | "Demolish"
 type OpenPanel =
 	"None"
 	| "Tools"
@@ -71,22 +72,9 @@ local openPanel: OpenPanel = "None"
 local equippedTool: string = "Fist"
 local selectedSeedId: string? = nil
 local lastSeedId: string? = nil
-local selectedBuildId: string? = nil
-local buildSubMode: BuildSubMode = "Place"
-local movingStructure: Model? = nil
-local selectedHouseId: string? = nil
-local houseSubMode: BuildSubMode = "Place"
-local movingHouseItem: Model? = nil
-local houseFloorLevel = 1
-local hideHouseRoof = true
-local buildRotationDeg = 0
 
 -- Paginación y pestañas activas
 local seedPage = 1
-local buildCategory = "Edificios"
-local buildPage = 1
-local houseCategory = "Muebles"
-local housePage = 1
 local invCategory = "Materiales"
 local invPage = 1
 local selectedInvEntry: InventoryEntry? = nil
@@ -115,6 +103,7 @@ local profileState: { [string]: any } = {
 local statusLabel: TextLabel? = nil
 local coinsLabel: TextLabel? = nil
 local cargoHudButton: TextButton? = nil
+local inventoryHudButton: TextButton? = nil
 local toastLabel: TextLabel? = nil
 local toastToken = 0
 
@@ -142,15 +131,6 @@ local cargoUnloadBtn: TextButton? = nil
 local dockButtons: { [UIMode]: TextButton } = {}
 local activePillFrame: Frame? = nil
 local activePillLabel: TextLabel? = nil
-local activePillRotateBtn: TextButton? = nil
-local activePillMoveBtn: TextButton? = nil
-local activePillDemolishBtn: TextButton? = nil
-local activePillFloorDownBtn: TextButton? = nil
-local activePillFloorLabel: TextLabel? = nil
-local activePillFloorUpBtn: TextButton? = nil
-local activePillRoofBtn: TextButton? = nil
-local activePillChangeBtn: TextButton? = nil
-local activePillCancelBtn: TextButton? = nil
 
 local panels: { [OpenPanel]: Frame } = {}
 
@@ -163,15 +143,8 @@ local seedSlotRefs: { { Button: TextButton, Badge: TextLabel, Name: TextLabel, C
 local seedPageLabel: TextLabel? = nil
 local seedSummaryLabel: TextLabel? = nil
 
-local buildTabButtons: { [string]: TextButton } = {}
-local buildSlotRefs: { { Button: TextButton, Badge: TextLabel, Name: TextLabel, Cost: TextLabel, Stroke: UIStroke } } =
-	{}
-local buildPageLabel: TextLabel? = nil
-
-local houseTabButtons: { [string]: TextButton } = {}
-local houseSlotRefs: { { Button: TextButton, Badge: TextLabel, Name: TextLabel, Cost: TextLabel, Stroke: UIStroke } } =
-	{}
-local housePageLabel: TextLabel? = nil
+local buildCatalog: any = nil
+local houseCatalog: any = nil
 
 local invTabButtons: { [string]: TextButton } = {}
 local invSlotRefs: { { Button: TextButton, Badge: TextLabel, Name: TextLabel, Count: TextLabel, Stroke: UIStroke } } =
@@ -217,20 +190,6 @@ local function showToast(message: string)
 			lbl.Visible = false
 		end
 	end)
-end
-
-local function formatBuildCost(item: BuildConfig.BuildItemDef): string
-	local parts: { string } = {}
-	if item.CostWood > 0 then
-		table.insert(parts, `Madera x{item.CostWood}`)
-	end
-	if item.CostStone > 0 then
-		table.insert(parts, `Piedra x{item.CostStone}`)
-	end
-	if item.CostCoins > 0 then
-		table.insert(parts, `{item.CostCoins} M`)
-	end
-	return if #parts > 0 then table.concat(parts, " · ") else "Gratis"
 end
 
 local function buildInventoryList(category: string): { InventoryEntry }
@@ -422,7 +381,24 @@ local function setOpenPanel(nextPanel: OpenPanel)
 	refreshAll()
 end
 
+local function isAtHouse(): boolean
+	local char = Players.LocalPlayer.Character
+	local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	return root ~= nil
+		and root:IsA("BasePart")
+		and HouseMath.IsPointInZone(
+			root.Position.X,
+			root.Position.Z,
+			HouseCatalogConfig.ZoneBounds,
+			0
+		)
+end
+
 local function selectMode(mode: UIMode, togglePopup: boolean)
+	if mode == "House" and activeMode ~= "House" and not isAtHouse() then
+		showToast("Acércate a tu casa")
+		return
+	end
 	if profileState.CarryingCargo == true then
 		showToast(
 			"Llevas la canasta en mano — déjala en la Mesa de Carga o véndela en el Mercado"
@@ -432,8 +408,6 @@ local function selectMode(mode: UIMode, togglePopup: boolean)
 	if mode == "Hand" then
 		activeMode = "Hand"
 		selectedSeedId = nil
-		selectedBuildId = nil
-		selectedHouseId = nil
 		sendEquipTool("Fist")
 		setOpenPanel("None")
 		return
@@ -442,8 +416,6 @@ local function selectMode(mode: UIMode, togglePopup: boolean)
 	if mode == "Tool" then
 		activeMode = "Tool"
 		selectedSeedId = nil
-		selectedBuildId = nil
-		selectedHouseId = nil
 		if togglePopup and openPanel == "Tools" then
 			setOpenPanel("None")
 		else
@@ -451,8 +423,6 @@ local function selectMode(mode: UIMode, togglePopup: boolean)
 		end
 	elseif mode == "Seed" then
 		activeMode = "Seed"
-		selectedBuildId = nil
-		selectedHouseId = nil
 		sendEquipTool("Fist")
 		-- Conservar última semilla si sigue disponible
 		local seeds = if typeof(profileState.Seeds) == "table" then profileState.Seeds else {}
@@ -467,7 +437,6 @@ local function selectMode(mode: UIMode, togglePopup: boolean)
 	elseif mode == "Build" then
 		activeMode = "Build"
 		selectedSeedId = nil
-		selectedHouseId = nil
 		sendEquipTool("Fist")
 		if togglePopup and openPanel == "Build" then
 			setOpenPanel("None")
@@ -477,7 +446,6 @@ local function selectMode(mode: UIMode, togglePopup: boolean)
 	elseif mode == "House" then
 		activeMode = "House"
 		selectedSeedId = nil
-		selectedBuildId = nil
 		sendEquipTool("Fist")
 		if togglePopup and openPanel == "House" then
 			setOpenPanel("None")
@@ -509,7 +477,7 @@ local function refreshTopHud()
 		if activeMode == "Build" then
 			statusLabel.Text = `MODO CONSTRUCCIÓN  •  Nivel {profileState.Level or 1}`
 		elseif activeMode == "House" then
-			statusLabel.Text = "EDITOR DE CASA  •  ZonaCasa_1"
+			statusLabel.Text = "EDITOR DE CASA"
 		else
 			statusLabel.Text =
 				`Nivel {profileState.Level or 1}  •  Día {profileState.Day or 1}  •  {locLabel}`
@@ -544,6 +512,15 @@ local function refreshDock()
 	if dockFrame then
 		dockFrame.Size = if carrying then UDim2.new(0, 326, 0, 62) else UDim2.new(0, 444, 0, 62)
 	end
+	-- En teléfono, el editor de la casa necesita la pantalla: se sale con su botón Salir
+	local camera = Workspace.CurrentCamera
+	local compact = activeMode == "House"
+		and not carrying
+		and camera ~= nil
+		and camera.ViewportSize.Y < Theme.LowScreen
+	for _, element in ipairs({ dockFrame, inventoryHudButton, cargoHudButton } :: { any }) do
+		element.Visible = not compact
+	end
 	if carrySlotFrame then
 		carrySlotFrame.Visible = carrying
 	end
@@ -561,91 +538,18 @@ local function refreshDock()
 	end
 end
 
-local function applyModelHiddenState(model: Model, hide: boolean)
-	for _, desc in ipairs(model:GetDescendants()) do
-		if desc:IsA("BasePart") then
-			if desc:GetAttribute("OrigTransparency") == nil then
-				desc:SetAttribute("OrigTransparency", desc.Transparency)
-			end
-			if desc:GetAttribute("OrigCanQuery") == nil then
-				desc:SetAttribute("OrigCanQuery", desc.CanQuery)
-			end
-			if hide then
-				desc.Transparency = 1
-				desc.CanQuery = false
-			else
-				local origT = desc:GetAttribute("OrigTransparency")
-				local origQ = desc:GetAttribute("OrigCanQuery")
-				desc.Transparency = if typeof(origT) == "number" then origT else 0
-				desc.CanQuery = if typeof(origQ) == "boolean" then origQ else true
-			end
-		end
-	end
-end
-
-local function syncHouseRoofVisibility()
-	local houseFolder = Workspace:FindFirstChild("Parcela_Casa_Interior")
-	if not houseFolder then
-		return
-	end
-	local inHouseMode = (activeMode == "House")
-	for _, child in ipairs(houseFolder:GetChildren()) do
-		if child:IsA("Model") then
-			local itemLevelAttr = child:GetAttribute("HouseFloorLevel")
-			local itemLevel = if typeof(itemLevelAttr) == "number" then itemLevelAttr else 1
-			local itemLayer = child:GetAttribute("Layer")
-			local hide = inHouseMode
-				and (
-					itemLevel > houseFloorLevel
-					or (itemLevel == houseFloorLevel and itemLayer == "Roof" and hideHouseRoof)
-				)
-			applyModelHiddenState(child, hide)
-		end
-	end
-end
-
 local function refreshActivePill()
 	local pill = activePillFrame
 	local lbl = activePillLabel
-	local rotBtn = activePillRotateBtn
-	local moveBtn = activePillMoveBtn
-	local demBtn = activePillDemolishBtn
-	local flDownBtn = activePillFloorDownBtn
-	local flLbl = activePillFloorLabel
-	local flUpBtn = activePillFloorUpBtn
-	local roofBtn = activePillRoofBtn
-	local changeBtn = activePillChangeBtn
-	local cancelBtn = activePillCancelBtn
-	if
-		not pill
-		or not lbl
-		or not rotBtn
-		or not moveBtn
-		or not demBtn
-		or not flDownBtn
-		or not flLbl
-		or not flUpBtn
-		or not roofBtn
-		or not changeBtn
-		or not cancelBtn
-	then
+	if not pill or not lbl then
 		return
 	end
 
-	-- Ocultar píldora mientras cualquier panel/mochila esté abierto o en Mano Libre
-	if openPanel ~= "None" or activeMode == "Hand" then
-		pill.Visible = false
+	-- La píldora solo describe herramienta o semilla; construir usa la barra de PlacementController
+	pill.Visible = false
+	if openPanel ~= "None" then
 		return
 	end
-
-	moveBtn.Visible = false
-	demBtn.Visible = false
-	flDownBtn.Visible = false
-	flLbl.Visible = false
-	flUpBtn.Visible = false
-	roofBtn.Visible = false
-	changeBtn.Text = "Cambiar"
-
 	if activeMode == "Tool" and equippedTool ~= "Fist" then
 		local def = ToolConfig.Tools[equippedTool]
 		local toolLevels = if typeof(profileState.ToolLevels) == "table"
@@ -653,104 +557,13 @@ local function refreshActivePill()
 			else {}
 		local lv = toolLevels[equippedTool] or 1
 		lbl.Text = if def then `{def.DisplayName} (Nv.{lv})` else equippedTool
-		rotBtn.Visible = false
-		cancelBtn.Visible = false
 		pill.Visible = true
 	elseif activeMode == "Seed" and selectedSeedId then
 		local def = CropConfig.Crops[selectedSeedId]
 		local seeds = if typeof(profileState.Seeds) == "table" then profileState.Seeds else {}
 		local qty = seeds[selectedSeedId] or 0
 		lbl.Text = if def then `{def.DisplayName} × {qty}` else selectedSeedId
-		rotBtn.Visible = false
-		cancelBtn.Visible = false
 		pill.Visible = true
-	elseif activeMode == "Build" then
-		moveBtn.Visible = true
-		demBtn.Visible = true
-		changeBtn.Text = "Catálogo"
-		moveBtn.BackgroundColor3 = if buildSubMode == "Move" then C_SAGE else C_SLOT
-		moveBtn.TextColor3 = if buildSubMode == "Move" then C_WHITE else C_WOOD_DARK
-		demBtn.BackgroundColor3 = if buildSubMode == "Demolish" then C_RED else C_SLOT
-		demBtn.TextColor3 = if buildSubMode == "Demolish" then C_WHITE else C_WOOD_DARK
-
-		if buildSubMode == "Demolish" then
-			lbl.Text = "Quitar (100%)"
-			rotBtn.Visible = false
-			cancelBtn.Visible = true
-			pill.Visible = true
-		elseif buildSubMode == "Move" then
-			if movingStructure and movingStructure.Parent then
-				local bId = movingStructure:GetAttribute("BuildId")
-				local def = if typeof(bId) == "string" then BuildConfig.GetById(bId) else nil
-				local labelName = if def then def.DisplayName else "Construcción"
-				lbl.Text = `Mover: {labelName} ({buildRotationDeg}°)`
-				rotBtn.Visible = true
-			else
-				lbl.Text = "Toca obra para mover"
-				rotBtn.Visible = false
-			end
-			cancelBtn.Visible = true
-			pill.Visible = true
-		elseif selectedBuildId then
-			local def = BuildConfig.GetById(selectedBuildId)
-			local labelName = if def then def.DisplayName else selectedBuildId
-			lbl.Text = `{labelName} ({buildRotationDeg}°)`
-			rotBtn.Visible = true
-			cancelBtn.Visible = true
-			pill.Visible = true
-		else
-			pill.Visible = false
-		end
-	elseif activeMode == "House" then
-		moveBtn.Visible = true
-		demBtn.Visible = true
-		flDownBtn.Visible = true
-		flLbl.Visible = true
-		flUpBtn.Visible = true
-		roofBtn.Visible = true
-		changeBtn.Text = "Catálogo"
-		moveBtn.BackgroundColor3 = if houseSubMode == "Move" then C_SAGE else C_SLOT
-		moveBtn.TextColor3 = if houseSubMode == "Move" then C_WHITE else C_WOOD_DARK
-		demBtn.BackgroundColor3 = if houseSubMode == "Demolish" then C_RED else C_SLOT
-		demBtn.TextColor3 = if houseSubMode == "Demolish" then C_WHITE else C_WOOD_DARK
-		flLbl.Text = `Piso {houseFloorLevel}/{HouseCatalogConfig.MaxFloorLevel}`
-		flDownBtn.BackgroundColor3 = if houseFloorLevel > 1 then C_GOLD_SOFT else C_SLOT
-		flUpBtn.BackgroundColor3 = if houseFloorLevel < HouseCatalogConfig.MaxFloorLevel
-			then C_GOLD_SOFT
-			else C_SLOT
-		roofBtn.Text = if hideHouseRoof then "Techo: OFF" else "Techo: ON"
-		roofBtn.BackgroundColor3 = if hideHouseRoof then C_GOLD_SOFT else C_SLOT
-
-		if houseSubMode == "Demolish" then
-			lbl.Text = "Quitar mueble (100%)"
-			rotBtn.Visible = false
-			cancelBtn.Visible = true
-			pill.Visible = true
-		elseif houseSubMode == "Move" then
-			if movingHouseItem and movingHouseItem.Parent then
-				local hId = movingHouseItem:GetAttribute("HouseItemId")
-				local def = if typeof(hId) == "string" then HouseCatalogConfig.GetById(hId) else nil
-				local labelName = if def then def.DisplayName else "Objeto"
-				lbl.Text = `Mover: {labelName} ({buildRotationDeg}°)`
-				rotBtn.Visible = true
-			else
-				lbl.Text = "Toca mueble para mover"
-				rotBtn.Visible = false
-			end
-			cancelBtn.Visible = true
-			pill.Visible = true
-		elseif selectedHouseId then
-			local def = HouseCatalogConfig.GetById(selectedHouseId)
-			local labelName = if def then def.DisplayName else selectedHouseId
-			lbl.Text = `{labelName} ({buildRotationDeg}°)`
-			rotBtn.Visible = true
-			cancelBtn.Visible = true
-			pill.Visible = true
-		else
-			pill.Visible = false
-		end
-	else
-		pill.Visible = false
 	end
 end
 
@@ -828,88 +641,6 @@ local function refreshSeedPopup()
 		else
 			seedSummaryLabel.Text = "Elige una semilla del carrusel para plantar"
 		end
-	end
-end
-
-local function refreshBuildPopup()
-	for catId, tabBtn in pairs(buildTabButtons) do
-		local active = (catId == buildCategory)
-		tabBtn.BackgroundColor3 = if active then C_GOLD_SOFT else C_SLOT
-		tabBtn.TextColor3 = if active then C_WOOD_DARK else C_WOOD_MUTED
-	end
-
-	local items = BuildConfig.GetByCategory(buildCategory)
-	local totalPages = UIPagination.GetPageCount(#items, BuildConfig.SlotsPerPage)
-	buildPage = UIPagination.ClampPage(buildPage, #items, BuildConfig.SlotsPerPage)
-	local slice = UIPagination.GetPageSlice(items, buildPage, BuildConfig.SlotsPerPage)
-
-	for i, slot in ipairs(buildSlotRefs) do
-		local item = slice[i]
-		if item then
-			local isSel = (selectedBuildId == item.Id)
-			slot.Button.Active = true
-			slot.Badge.Visible = true
-			slot.Badge.Text = item.ShortIcon
-			slot.Badge.BackgroundColor3 = C_WOOD
-			slot.Name.Text = item.DisplayName
-			slot.Cost.Text = formatBuildCost(item)
-			slot.Button.BackgroundColor3 = if isSel then C_GOLD_SOFT else C_SLOT
-			slot.Stroke.Color = if isSel then C_GOLD else C_WOOD
-			slot.Stroke.Thickness = if isSel then 2.5 else 1.5
-		else
-			slot.Button.Active = false
-			slot.Badge.Visible = false
-			slot.Name.Text = ""
-			slot.Cost.Text = ""
-			slot.Button.BackgroundColor3 = C_SLOT_EMPTY
-			slot.Stroke.Color = C_WOOD_MUTED
-			slot.Stroke.Thickness = 1
-		end
-	end
-
-	if buildPageLabel then
-		buildPageLabel.Text = `{buildPage} / {totalPages}`
-	end
-end
-
-local function refreshHousePopup()
-	for catId, tabBtn in pairs(houseTabButtons) do
-		local active = (catId == houseCategory)
-		tabBtn.BackgroundColor3 = if active then C_GOLD_SOFT else C_SLOT
-		tabBtn.TextColor3 = if active then C_WOOD_DARK else C_WOOD_MUTED
-	end
-
-	local items = HouseCatalogConfig.GetByCategory(houseCategory)
-	local totalPages = UIPagination.GetPageCount(#items, HouseCatalogConfig.SlotsPerPage)
-	housePage = UIPagination.ClampPage(housePage, #items, HouseCatalogConfig.SlotsPerPage)
-	local slice = UIPagination.GetPageSlice(items, housePage, HouseCatalogConfig.SlotsPerPage)
-
-	for i, slot in ipairs(houseSlotRefs) do
-		local item = slice[i]
-		if item then
-			local isSel = (selectedHouseId == item.Id)
-			slot.Button.Active = true
-			slot.Badge.Visible = true
-			slot.Badge.Text = item.ShortIcon
-			slot.Badge.BackgroundColor3 = C_SAGE
-			slot.Name.Text = item.DisplayName
-			slot.Cost.Text = `{item.CostCoins} M`
-			slot.Button.BackgroundColor3 = if isSel then C_GOLD_SOFT else C_SLOT
-			slot.Stroke.Color = if isSel then C_GOLD else C_WOOD
-			slot.Stroke.Thickness = if isSel then 2.5 else 1.5
-		else
-			slot.Button.Active = false
-			slot.Badge.Visible = false
-			slot.Name.Text = ""
-			slot.Cost.Text = ""
-			slot.Button.BackgroundColor3 = C_SLOT_EMPTY
-			slot.Stroke.Color = C_WOOD_MUTED
-			slot.Stroke.Thickness = 1
-		end
-	end
-
-	if housePageLabel then
-		housePageLabel.Text = `{housePage} / {totalPages}`
 	end
 end
 
@@ -1439,15 +1170,16 @@ refreshAll = function()
 	refreshTopHud()
 	refreshDock()
 	refreshActivePill()
-	syncHouseRoofVisibility()
+	local placement = Knit.GetController("PlacementController")
+	placement:Refresh()
 	if openPanel == "Tools" then
 		refreshToolPopup()
 	elseif openPanel == "Seeds" then
 		refreshSeedPopup()
 	elseif openPanel == "Build" then
-		refreshBuildPopup()
+		buildCatalog.Refresh(placement:GetSelectedItem("Build"))
 	elseif openPanel == "House" then
-		refreshHousePopup()
+		houseCatalog.Refresh(placement:GetSelectedItem("House"))
 	elseif openPanel == "Inventory" then
 		refreshInventoryModal()
 	elseif openPanel == "Shop" then
@@ -1474,6 +1206,7 @@ local function buildUI()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MyLittleFarmHud"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 1 -- por encima de los controles táctiles
 	gui.IgnoreGuiInset = false
 	gui.Parent = playerGui
 
@@ -1527,6 +1260,7 @@ local function buildUI()
 	invBtn.TextColor3 = C_WOOD_DARK
 	invBtn.Text = "Inventario"
 	invBtn.Parent = gui
+	inventoryHudButton = invBtn
 	addCorner(invBtn, 12)
 	addStroke(invBtn, C_WOOD, 2)
 	invBtn.Activated:Connect(function()
@@ -1565,7 +1299,16 @@ local function buildUI()
 	toast.Name = "ActionToast"
 	toast.AnchorPoint = Vector2.new(0.5, 0)
 	toast.Position = UDim2.new(0.5, 0, 0, 12)
-	toast.Size = UDim2.new(0, 360, 0, 34)
+	-- 360 de ancho como mínimo; crece si el aviso es más largo
+	toast.Size = UDim2.new(0, 0, 0, 34)
+	toast.AutomaticSize = Enum.AutomaticSize.X
+	local toastWidth = Instance.new("UISizeConstraint")
+	toastWidth.MinSize = Vector2.new(360, 34)
+	toastWidth.Parent = toast
+	local toastPad = Instance.new("UIPadding")
+	toastPad.PaddingLeft = UDim.new(0, 14)
+	toastPad.PaddingRight = UDim.new(0, 14)
+	toastPad.Parent = toast
 	toast.BackgroundColor3 = C_SAGE
 	toast.Font = Enum.Font.GothamBold
 	toast.TextSize = 14
@@ -1654,6 +1397,7 @@ local function buildUI()
 		addStroke(btn, C_WOOD, 1.5)
 
 		local tag = Instance.new("TextLabel")
+		tag.Name = "Tag"
 		tag.Position = UDim2.new(0.5, -14, 0, 4)
 		tag.Size = UDim2.new(0, 28, 0, 22)
 		tag.BackgroundColor3 = C_WOOD
@@ -1717,170 +1461,6 @@ local function buildUI()
 	pLbl.Parent = pill
 	activePillLabel = pLbl
 
-	local rotBtn = Instance.new("TextButton")
-	rotBtn.Name = "RotateButton"
-	rotBtn.Size = UDim2.new(0, 76, 0, 26)
-	rotBtn.BackgroundColor3 = C_GOLD
-	rotBtn.Font = Enum.Font.GothamBold
-	rotBtn.TextSize = 11
-	rotBtn.TextColor3 = C_WOOD_DARK
-	rotBtn.Text = "Rotar (R)"
-	rotBtn.Visible = false
-	rotBtn.Parent = pill
-	addCorner(rotBtn, 7)
-	rotBtn.Activated:Connect(function()
-		buildRotationDeg = (buildRotationDeg + 90) % 360
-		refreshActivePill()
-	end)
-	activePillRotateBtn = rotBtn
-
-	local movePillBtn = Instance.new("TextButton")
-	movePillBtn.Name = "MoveButton"
-	movePillBtn.Size = UDim2.new(0, 58, 0, 26)
-	movePillBtn.BackgroundColor3 = C_SLOT
-	movePillBtn.Font = Enum.Font.GothamBold
-	movePillBtn.TextSize = 11
-	movePillBtn.TextColor3 = C_WOOD_DARK
-	movePillBtn.Text = "Mover"
-	movePillBtn.Visible = false
-	movePillBtn.Parent = pill
-	addCorner(movePillBtn, 7)
-	addStroke(movePillBtn, C_WOOD, 1.2)
-	movePillBtn.Activated:Connect(function()
-		if activeMode == "House" then
-			if houseSubMode == "Move" and selectedHouseId then
-				houseSubMode = "Place"
-				movingHouseItem = nil
-			else
-				houseSubMode = "Move"
-				movingHouseItem = nil
-				showToast("Toca un objeto de tu casa para moverlo")
-			end
-		else
-			if buildSubMode == "Move" and selectedBuildId then
-				buildSubMode = "Place"
-				movingStructure = nil
-			else
-				buildSubMode = "Move"
-				movingStructure = nil
-				showToast("Toca una construcción para moverla")
-			end
-		end
-		refreshActivePill()
-	end)
-	activePillMoveBtn = movePillBtn
-
-	local demPillBtn = Instance.new("TextButton")
-	demPillBtn.Name = "DemolishButton"
-	demPillBtn.Size = UDim2.new(0, 58, 0, 26)
-	demPillBtn.BackgroundColor3 = C_SLOT
-	demPillBtn.Font = Enum.Font.GothamBold
-	demPillBtn.TextSize = 11
-	demPillBtn.TextColor3 = C_WOOD_DARK
-	demPillBtn.Text = "Quitar"
-	demPillBtn.Visible = false
-	demPillBtn.Parent = pill
-	addCorner(demPillBtn, 7)
-	addStroke(demPillBtn, C_WOOD, 1.2)
-	demPillBtn.Activated:Connect(function()
-		if activeMode == "House" then
-			if houseSubMode == "Demolish" and selectedHouseId then
-				houseSubMode = "Place"
-			else
-				houseSubMode = "Demolish"
-				movingHouseItem = nil
-				showToast("Toca un mueble/pared de casa para quitarlo (100% reembolso)")
-			end
-		else
-			if buildSubMode == "Demolish" and selectedBuildId then
-				buildSubMode = "Place"
-			else
-				buildSubMode = "Demolish"
-				movingStructure = nil
-				showToast("Toca una construcción para quitarla (100% reembolso)")
-			end
-		end
-		refreshActivePill()
-	end)
-	activePillDemolishBtn = demPillBtn
-
-	local flDownBtn = Instance.new("TextButton")
-	flDownBtn.Name = "FloorDownButton"
-	flDownBtn.Size = UDim2.new(0, 24, 0, 26)
-	flDownBtn.BackgroundColor3 = C_SLOT
-	flDownBtn.Font = Enum.Font.GothamBold
-	flDownBtn.TextSize = 11
-	flDownBtn.TextColor3 = C_WOOD_DARK
-	flDownBtn.Text = "▼"
-	flDownBtn.Visible = false
-	flDownBtn.Parent = pill
-	addCorner(flDownBtn, 7)
-	addStroke(flDownBtn, C_WOOD, 1.2)
-	flDownBtn.Activated:Connect(function()
-		if houseFloorLevel > 1 then
-			houseFloorLevel -= 1
-			syncHouseRoofVisibility()
-			refreshActivePill()
-			showToast(`Editando Planta {houseFloorLevel}/{HouseCatalogConfig.MaxFloorLevel}`)
-		end
-	end)
-	activePillFloorDownBtn = flDownBtn
-
-	local flLbl = Instance.new("TextLabel")
-	flLbl.Name = "FloorLevelLabel"
-	flLbl.Size = UDim2.new(0, 56, 0, 26)
-	flLbl.BackgroundColor3 = C_CREAM
-	flLbl.Font = Enum.Font.GothamBold
-	flLbl.TextSize = 11
-	flLbl.TextColor3 = C_WOOD_DARK
-	flLbl.Text = `Piso 1/{HouseCatalogConfig.MaxFloorLevel}`
-	flLbl.Visible = false
-	flLbl.Parent = pill
-	addCorner(flLbl, 7)
-	addStroke(flLbl, C_WOOD, 1.0)
-	activePillFloorLabel = flLbl
-
-	local flUpBtn = Instance.new("TextButton")
-	flUpBtn.Name = "FloorUpButton"
-	flUpBtn.Size = UDim2.new(0, 24, 0, 26)
-	flUpBtn.BackgroundColor3 = C_GOLD_SOFT
-	flUpBtn.Font = Enum.Font.GothamBold
-	flUpBtn.TextSize = 11
-	flUpBtn.TextColor3 = C_WOOD_DARK
-	flUpBtn.Text = "▲"
-	flUpBtn.Visible = false
-	flUpBtn.Parent = pill
-	addCorner(flUpBtn, 7)
-	addStroke(flUpBtn, C_WOOD, 1.2)
-	flUpBtn.Activated:Connect(function()
-		if houseFloorLevel < HouseCatalogConfig.MaxFloorLevel then
-			houseFloorLevel += 1
-			syncHouseRoofVisibility()
-			refreshActivePill()
-			showToast(`Editando Planta {houseFloorLevel}/{HouseCatalogConfig.MaxFloorLevel}`)
-		end
-	end)
-	activePillFloorUpBtn = flUpBtn
-
-	local roofBtn = Instance.new("TextButton")
-	roofBtn.Name = "RoofToggleButton"
-	roofBtn.Size = UDim2.new(0, 74, 0, 26)
-	roofBtn.BackgroundColor3 = C_GOLD_SOFT
-	roofBtn.Font = Enum.Font.GothamBold
-	roofBtn.TextSize = 11
-	roofBtn.TextColor3 = C_WOOD_DARK
-	roofBtn.Text = "Techo: OFF"
-	roofBtn.Visible = false
-	roofBtn.Parent = pill
-	addCorner(roofBtn, 7)
-	addStroke(roofBtn, C_WOOD, 1.2)
-	roofBtn.Activated:Connect(function()
-		hideHouseRoof = not hideHouseRoof
-		syncHouseRoofVisibility()
-		refreshActivePill()
-	end)
-	activePillRoofBtn = roofBtn
-
 	local changeBtn = Instance.new("TextButton")
 	changeBtn.Name = "ChangeButton"
 	changeBtn.Size = UDim2.new(0, 68, 0, 26)
@@ -1897,34 +1477,8 @@ local function buildUI()
 			setOpenPanel("Tools")
 		elseif activeMode == "Seed" then
 			setOpenPanel("Seeds")
-		elseif activeMode == "Build" then
-			setOpenPanel("Build")
-		elseif activeMode == "House" then
-			setOpenPanel("House")
 		end
 	end)
-	activePillChangeBtn = changeBtn
-
-	local cancelBtn = Instance.new("TextButton")
-	cancelBtn.Size = UDim2.new(0, 32, 0, 26)
-	cancelBtn.BackgroundColor3 = C_RED
-	cancelBtn.Font = Enum.Font.GothamBold
-	cancelBtn.TextSize = 12
-	cancelBtn.TextColor3 = C_WHITE
-	cancelBtn.Text = "X"
-	cancelBtn.Visible = false
-	cancelBtn.Parent = pill
-	addCorner(cancelBtn, 7)
-	cancelBtn.Activated:Connect(function()
-		selectedBuildId = nil
-		movingStructure = nil
-		buildSubMode = "Place"
-		selectedHouseId = nil
-		movingHouseItem = nil
-		houseSubMode = "Place"
-		selectMode("Hand", false)
-	end)
-	activePillCancelBtn = cancelBtn
 
 	-- === 4. SELECTOR DE HERRAMIENTAS (6 SLOTS FIJOS — nunca más de 6) ===
 	local toolPanel = Instance.new("Frame")
@@ -2222,461 +1776,37 @@ local function buildUI()
 	sPageLbl.Parent = seedPanel
 	seedPageLabel = sPageLbl
 
-	-- === 6. MODO CONSTRUCCIÓN (4 SLOTS FIJOS POR PÁGINA + 5 PESTAÑAS) ===
-	local buildPanel = Instance.new("Frame")
-	buildPanel.Name = "BuildCatalogPopup"
-	buildPanel.AnchorPoint = Vector2.new(0.5, 1)
-	buildPanel.Position = UDim2.new(0.5, 0, 1, -84)
-	buildPanel.Size = UDim2.new(0, 560, 0, 158)
-	buildPanel.BackgroundColor3 = C_CREAM
-	buildPanel.Visible = false
-	buildPanel.Parent = gui
-	addCorner(buildPanel, 14)
-	addStroke(buildPanel, C_WOOD, 2.5)
-	panels.Build = buildPanel
-
-	local bTabs = Instance.new("Frame")
-	bTabs.Position = UDim2.new(0, 10, 0, 8)
-	bTabs.Size = UDim2.new(1, -46, 0, 28)
-	bTabs.BackgroundTransparency = 1
-	bTabs.Parent = buildPanel
-
-	local bTabLayout = Instance.new("UIListLayout")
-	bTabLayout.FillDirection = Enum.FillDirection.Horizontal
-	bTabLayout.Padding = UDim.new(0, 6)
-	bTabLayout.Parent = bTabs
-
-	for _, cat in ipairs(BuildConfig.Categories) do
-		local tb = Instance.new("TextButton")
-		tb.Size = UDim2.new(0, 94, 0, 26)
-		tb.BackgroundColor3 = C_SLOT
-		tb.Font = Enum.Font.GothamBold
-		tb.TextSize = 11
-		tb.TextColor3 = C_WOOD_DARK
-		tb.Text = cat.Label
-		tb.Parent = bTabs
-		addCorner(tb, 8)
-		tb.Activated:Connect(function()
-			buildCategory = cat.Id
-			buildPage = 1
-			refreshBuildPopup()
-		end)
-		buildTabButtons[cat.Id] = tb
-	end
-
-	local bClose = Instance.new("TextButton")
-	bClose.AnchorPoint = Vector2.new(1, 0)
-	bClose.Position = UDim2.new(1, -8, 0, 8)
-	bClose.Size = UDim2.new(0, 26, 0, 26)
-	bClose.BackgroundColor3 = C_SLOT
-	bClose.Font = Enum.Font.GothamBold
-	bClose.TextSize = 12
-	bClose.TextColor3 = C_WOOD_DARK
-	bClose.Text = "X"
-	bClose.Parent = buildPanel
-	addCorner(bClose, 6)
-	bClose.Activated:Connect(function()
-		setOpenPanel("None")
-	end)
-
-	local bCarousel = Instance.new("Frame")
-	bCarousel.Position = UDim2.new(0, 10, 0, 42)
-	bCarousel.Size = UDim2.new(1, -20, 0, 84)
-	bCarousel.BackgroundTransparency = 1
-	bCarousel.Parent = buildPanel
-
-	local bPrev = Instance.new("TextButton")
-	bPrev.Position = UDim2.new(0, 0, 0.5, -24)
-	bPrev.Size = UDim2.new(0, 30, 0, 48)
-	bPrev.BackgroundColor3 = C_SLOT
-	bPrev.Font = Enum.Font.GothamBold
-	bPrev.TextSize = 18
-	bPrev.TextColor3 = C_WOOD_DARK
-	bPrev.Text = "<"
-	bPrev.Parent = bCarousel
-	addCorner(bPrev, 8)
-	bPrev.Activated:Connect(function()
-		buildPage -= 1
-		refreshBuildPopup()
-	end)
-
-	local bNext = Instance.new("TextButton")
-	bNext.AnchorPoint = Vector2.new(1, 0.5)
-	bNext.Position = UDim2.new(1, 0, 0.5, 0)
-	bNext.Size = UDim2.new(0, 30, 0, 48)
-	bNext.BackgroundColor3 = C_SLOT
-	bNext.Font = Enum.Font.GothamBold
-	bNext.TextSize = 18
-	bNext.TextColor3 = C_WOOD_DARK
-	bNext.Text = ">"
-	bNext.Parent = bCarousel
-	addCorner(bNext, 8)
-	bNext.Activated:Connect(function()
-		buildPage += 1
-		refreshBuildPopup()
-	end)
-
-	local bRow = Instance.new("Frame")
-	bRow.Position = UDim2.new(0, 36, 0, 0)
-	bRow.Size = UDim2.new(1, -72, 1, 0)
-	bRow.BackgroundTransparency = 1
-	bRow.Parent = bCarousel
-
-	local bRowLayout = Instance.new("UIListLayout")
-	bRowLayout.FillDirection = Enum.FillDirection.Horizontal
-	bRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	bRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	bRowLayout.Padding = UDim.new(0, 8)
-	bRowLayout.Parent = bRow
-
-	for i = 1, BuildConfig.SlotsPerPage do
-		local btn = Instance.new("TextButton")
-		btn.Name = `BuildSlot_{i}`
-		btn.Size = UDim2.new(0, 110, 0, 78)
-		btn.BackgroundColor3 = C_SLOT
-		btn.Text = ""
-		btn.Parent = bRow
-		addCorner(btn, 10)
-		local st = addStroke(btn, C_WOOD, 1.5)
-
-		local badge = Instance.new("TextLabel")
-		badge.Position = UDim2.new(0.5, -16, 0, 6)
-		badge.Size = UDim2.new(0, 32, 0, 24)
-		badge.BackgroundColor3 = C_WOOD
-		badge.Font = Enum.Font.GothamBold
-		badge.TextSize = 11
-		badge.TextColor3 = C_WHITE
-		badge.Parent = btn
-		addCorner(badge, 6)
-
-		local nm = Instance.new("TextLabel")
-		nm.Position = UDim2.new(0, 4, 0, 32)
-		nm.Size = UDim2.new(1, -8, 0, 18)
-		nm.BackgroundTransparency = 1
-		nm.Font = Enum.Font.GothamBold
-		nm.TextSize = 11
-		nm.TextColor3 = C_WOOD_DARK
-		nm.Parent = btn
-
-		local cost = Instance.new("TextLabel")
-		cost.Position = UDim2.new(0, 4, 0, 52)
-		cost.Size = UDim2.new(1, -8, 0, 20)
-		cost.BackgroundTransparency = 1
-		cost.Font = Enum.Font.Gotham
-		cost.TextSize = 10
-		cost.TextColor3 = C_WOOD_MUTED
-		cost.TextWrapped = true
-		cost.Parent = btn
-
-		local slotIdx = i
-		btn.Activated:Connect(function()
-			local items = BuildConfig.GetByCategory(buildCategory)
-			local slice = UIPagination.GetPageSlice(items, buildPage, BuildConfig.SlotsPerPage)
-			local item = slice[slotIdx]
-			if not item then
-				return
-			end
-			selectedBuildId = item.Id
-			buildSubMode = "Place"
-			movingStructure = nil
-			activeMode = "Build"
-			sendEquipTool("Fist")
+	-- === 6 y 7. CATÁLOGOS DE CONSTRUCCIÓN (granja y casa comparten el mismo panel) ===
+	local function createCatalog(mode: "Build" | "House", name: string, domain: any)
+		local placement = Knit.GetController("PlacementController")
+		local function closeCatalog()
 			setOpenPanel("None")
-			showToast(`Colocando: {item.DisplayName} (R o Girar para rotar)`)
-		end)
-
-		table.insert(buildSlotRefs, {
-			Button = btn,
-			Badge = badge,
-			Name = nm,
-			Cost = cost,
-			Stroke = st,
+		end
+		local catalog = CatalogPanel.new(gui, {
+			Name = name,
+			Domain = domain,
+			GetResources = function()
+				return profileState.Wood or 0, profileState.Stone or 0, profileState.Coins or 0
+			end,
+			OnPick = function(def)
+				placement:SelectItem(mode, def.Id)
+				closeCatalog()
+			end,
+			OnMove = function()
+				placement:SetSubMode(mode, "Move")
+				closeCatalog()
+			end,
+			OnRemove = function()
+				placement:SetSubMode(mode, "Demolish")
+				closeCatalog()
+			end,
+			OnClose = closeCatalog,
 		})
+		panels[mode] = catalog.Frame
+		return catalog
 	end
-
-	local bMoveBtn = Instance.new("TextButton")
-	bMoveBtn.AnchorPoint = Vector2.new(0, 1)
-	bMoveBtn.Position = UDim2.new(0, 14, 1, -5)
-	bMoveBtn.Size = UDim2.new(0, 84, 0, 24)
-	bMoveBtn.BackgroundColor3 = C_SAGE
-	bMoveBtn.Font = Enum.Font.GothamBold
-	bMoveBtn.TextSize = 11
-	bMoveBtn.TextColor3 = C_WHITE
-	bMoveBtn.Text = "Mover"
-	bMoveBtn.Parent = buildPanel
-	addCorner(bMoveBtn, 7)
-	bMoveBtn.Activated:Connect(function()
-		selectedBuildId = nil
-		movingStructure = nil
-		buildSubMode = "Move"
-		activeMode = "Build"
-		sendEquipTool("Fist")
-		setOpenPanel("None")
-		showToast("Toca una construcción tuya para moverla")
-	end)
-
-	local bDemolishBtn = Instance.new("TextButton")
-	bDemolishBtn.AnchorPoint = Vector2.new(0, 1)
-	bDemolishBtn.Position = UDim2.new(0, 106, 1, -5)
-	bDemolishBtn.Size = UDim2.new(0, 96, 0, 24)
-	bDemolishBtn.BackgroundColor3 = C_RED
-	bDemolishBtn.Font = Enum.Font.GothamBold
-	bDemolishBtn.TextSize = 11
-	bDemolishBtn.TextColor3 = C_WHITE
-	bDemolishBtn.Text = "Quitar (100%)"
-	bDemolishBtn.Parent = buildPanel
-	addCorner(bDemolishBtn, 7)
-	bDemolishBtn.Activated:Connect(function()
-		selectedBuildId = nil
-		movingStructure = nil
-		buildSubMode = "Demolish"
-		activeMode = "Build"
-		sendEquipTool("Fist")
-		setOpenPanel("None")
-		showToast("Toca una construcción para quitarla (reembolso 100%)")
-	end)
-
-	local bPageLbl = Instance.new("TextLabel")
-	bPageLbl.AnchorPoint = Vector2.new(1, 1)
-	bPageLbl.Position = UDim2.new(1, -14, 1, -6)
-	bPageLbl.Size = UDim2.new(0, 70, 0, 20)
-	bPageLbl.BackgroundTransparency = 1
-	bPageLbl.Font = Enum.Font.GothamBold
-	bPageLbl.TextSize = 12
-	bPageLbl.TextColor3 = C_WOOD_MUTED
-	bPageLbl.TextXAlignment = Enum.TextXAlignment.Right
-	bPageLbl.Parent = buildPanel
-	buildPageLabel = bPageLbl
-
-	-- === 7. EDITOR DE CASA (6 SLOTS FIJOS POR PÁGINA + 5 PESTAÑAS) ===
-	local housePanel = Instance.new("Frame")
-	housePanel.Name = "HouseEditorPopup"
-	housePanel.AnchorPoint = Vector2.new(0.5, 1)
-	housePanel.Position = UDim2.new(0.5, 0, 1, -84)
-	housePanel.Size = UDim2.new(0, 580, 0, 158)
-	housePanel.BackgroundColor3 = C_CREAM
-	housePanel.Visible = false
-	housePanel.Parent = gui
-	addCorner(housePanel, 14)
-	addStroke(housePanel, C_WOOD, 2.5)
-	panels.House = housePanel
-
-	local hTabs = Instance.new("Frame")
-	hTabs.Position = UDim2.new(0, 10, 0, 8)
-	hTabs.Size = UDim2.new(1, -46, 0, 28)
-	hTabs.BackgroundTransparency = 1
-	hTabs.Parent = housePanel
-
-	local hTabLayout = Instance.new("UIListLayout")
-	hTabLayout.FillDirection = Enum.FillDirection.Horizontal
-	hTabLayout.Padding = UDim.new(0, 6)
-	hTabLayout.Parent = hTabs
-
-	for _, cat in ipairs(HouseCatalogConfig.Categories) do
-		local tb = Instance.new("TextButton")
-		tb.Size = UDim2.new(0, 96, 0, 26)
-		tb.BackgroundColor3 = C_SLOT
-		tb.Font = Enum.Font.GothamBold
-		tb.TextSize = 11
-		tb.TextColor3 = C_WOOD_DARK
-		tb.Text = cat.Label
-		tb.Parent = hTabs
-		addCorner(tb, 8)
-		tb.Activated:Connect(function()
-			houseCategory = cat.Id
-			housePage = 1
-			refreshHousePopup()
-		end)
-		houseTabButtons[cat.Id] = tb
-	end
-
-	local hClose = Instance.new("TextButton")
-	hClose.AnchorPoint = Vector2.new(1, 0)
-	hClose.Position = UDim2.new(1, -8, 0, 8)
-	hClose.Size = UDim2.new(0, 26, 0, 26)
-	hClose.BackgroundColor3 = C_SLOT
-	hClose.Font = Enum.Font.GothamBold
-	hClose.TextSize = 12
-	hClose.TextColor3 = C_WOOD_DARK
-	hClose.Text = "X"
-	hClose.Parent = housePanel
-	addCorner(hClose, 6)
-	hClose.Activated:Connect(function()
-		setOpenPanel("None")
-	end)
-
-	local hCarousel = Instance.new("Frame")
-	hCarousel.Position = UDim2.new(0, 8, 0, 42)
-	hCarousel.Size = UDim2.new(1, -16, 0, 84)
-	hCarousel.BackgroundTransparency = 1
-	hCarousel.Parent = housePanel
-
-	local hPrev = Instance.new("TextButton")
-	hPrev.Position = UDim2.new(0, 0, 0.5, -24)
-	hPrev.Size = UDim2.new(0, 28, 0, 48)
-	hPrev.BackgroundColor3 = C_SLOT
-	hPrev.Font = Enum.Font.GothamBold
-	hPrev.TextSize = 16
-	hPrev.TextColor3 = C_WOOD_DARK
-	hPrev.Text = "<"
-	hPrev.Parent = hCarousel
-	addCorner(hPrev, 8)
-	hPrev.Activated:Connect(function()
-		housePage -= 1
-		refreshHousePopup()
-	end)
-
-	local hNext = Instance.new("TextButton")
-	hNext.AnchorPoint = Vector2.new(1, 0.5)
-	hNext.Position = UDim2.new(1, 0, 0.5, 0)
-	hNext.Size = UDim2.new(0, 28, 0, 48)
-	hNext.BackgroundColor3 = C_SLOT
-	hNext.Font = Enum.Font.GothamBold
-	hNext.TextSize = 16
-	hNext.TextColor3 = C_WOOD_DARK
-	hNext.Text = ">"
-	hNext.Parent = hCarousel
-	addCorner(hNext, 8)
-	hNext.Activated:Connect(function()
-		housePage += 1
-		refreshHousePopup()
-	end)
-
-	local hRow = Instance.new("Frame")
-	hRow.Position = UDim2.new(0, 34, 0, 0)
-	hRow.Size = UDim2.new(1, -68, 1, 0)
-	hRow.BackgroundTransparency = 1
-	hRow.Parent = hCarousel
-
-	local hRowLayout = Instance.new("UIListLayout")
-	hRowLayout.FillDirection = Enum.FillDirection.Horizontal
-	hRowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	hRowLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	hRowLayout.Padding = UDim.new(0, 6)
-	hRowLayout.Parent = hRow
-
-	for i = 1, HouseCatalogConfig.SlotsPerPage do
-		local btn = Instance.new("TextButton")
-		btn.Name = `HouseSlot_{i}`
-		btn.Size = UDim2.new(0, 76, 0, 78)
-		btn.BackgroundColor3 = C_SLOT
-		btn.Text = ""
-		btn.Parent = hRow
-		addCorner(btn, 10)
-		local st = addStroke(btn, C_WOOD, 1.5)
-
-		local badge = Instance.new("TextLabel")
-		badge.Position = UDim2.new(0.5, -15, 0, 6)
-		badge.Size = UDim2.new(0, 30, 0, 24)
-		badge.BackgroundColor3 = C_SAGE
-		badge.Font = Enum.Font.GothamBold
-		badge.TextSize = 11
-		badge.TextColor3 = C_WHITE
-		badge.Parent = btn
-		addCorner(badge, 6)
-
-		local nm = Instance.new("TextLabel")
-		nm.Position = UDim2.new(0, 2, 0, 32)
-		nm.Size = UDim2.new(1, -4, 0, 24)
-		nm.BackgroundTransparency = 1
-		nm.Font = Enum.Font.GothamBold
-		nm.TextSize = 10
-		nm.TextColor3 = C_WOOD_DARK
-		nm.TextWrapped = true
-		nm.Parent = btn
-
-		local cost = Instance.new("TextLabel")
-		cost.Position = UDim2.new(0, 2, 1, -18)
-		cost.Size = UDim2.new(1, -4, 0, 16)
-		cost.BackgroundTransparency = 1
-		cost.Font = Enum.Font.GothamBold
-		cost.TextSize = 10
-		cost.TextColor3 = C_WOOD_MUTED
-		cost.Parent = btn
-
-		local slotIdx = i
-		btn.Activated:Connect(function()
-			local items = HouseCatalogConfig.GetByCategory(houseCategory)
-			local slice =
-				UIPagination.GetPageSlice(items, housePage, HouseCatalogConfig.SlotsPerPage)
-			local item = slice[slotIdx]
-			if not item then
-				return
-			end
-			selectedHouseId = item.Id
-			houseSubMode = "Place"
-			movingHouseItem = nil
-			if item.Layer == "Roof" then
-				hideHouseRoof = false
-			end
-			activeMode = "House"
-			sendEquipTool("Fist")
-			setOpenPanel("None")
-			showToast(`Casa: {item.DisplayName} (R o Rotar para girar · solo en ZonaCasa_1)`)
-		end)
-
-		table.insert(houseSlotRefs, {
-			Button = btn,
-			Badge = badge,
-			Name = nm,
-			Cost = cost,
-			Stroke = st,
-		})
-	end
-
-	local hMoveBtn = Instance.new("TextButton")
-	hMoveBtn.AnchorPoint = Vector2.new(0, 1)
-	hMoveBtn.Position = UDim2.new(0, 14, 1, -5)
-	hMoveBtn.Size = UDim2.new(0, 84, 0, 24)
-	hMoveBtn.BackgroundColor3 = C_SAGE
-	hMoveBtn.Font = Enum.Font.GothamBold
-	hMoveBtn.TextSize = 11
-	hMoveBtn.TextColor3 = C_WHITE
-	hMoveBtn.Text = "Mover"
-	hMoveBtn.Parent = housePanel
-	addCorner(hMoveBtn, 7)
-	hMoveBtn.Activated:Connect(function()
-		selectedHouseId = nil
-		movingHouseItem = nil
-		houseSubMode = "Move"
-		activeMode = "House"
-		sendEquipTool("Fist")
-		setOpenPanel("None")
-		showToast("Toca un objeto de tu casa para moverlo")
-	end)
-
-	local hDemBtn = Instance.new("TextButton")
-	hDemBtn.AnchorPoint = Vector2.new(0, 1)
-	hDemBtn.Position = UDim2.new(0, 106, 1, -5)
-	hDemBtn.Size = UDim2.new(0, 96, 0, 24)
-	hDemBtn.BackgroundColor3 = C_RED
-	hDemBtn.Font = Enum.Font.GothamBold
-	hDemBtn.TextSize = 11
-	hDemBtn.TextColor3 = C_WHITE
-	hDemBtn.Text = "Quitar (100%)"
-	hDemBtn.Parent = housePanel
-	addCorner(hDemBtn, 7)
-	hDemBtn.Activated:Connect(function()
-		selectedHouseId = nil
-		movingHouseItem = nil
-		houseSubMode = "Demolish"
-		activeMode = "House"
-		sendEquipTool("Fist")
-		setOpenPanel("None")
-		showToast("Toca un mueble/pared de tu casa para quitarlo (100% reembolso)")
-	end)
-
-	local hPageLbl = Instance.new("TextLabel")
-	hPageLbl.AnchorPoint = Vector2.new(1, 1)
-	hPageLbl.Position = UDim2.new(1, -14, 1, -6)
-	hPageLbl.Size = UDim2.new(0, 70, 0, 20)
-	hPageLbl.BackgroundTransparency = 1
-	hPageLbl.Font = Enum.Font.GothamBold
-	hPageLbl.TextSize = 12
-	hPageLbl.TextColor3 = C_WOOD_MUTED
-	hPageLbl.TextXAlignment = Enum.TextXAlignment.Right
-	hPageLbl.Parent = housePanel
-	housePageLabel = hPageLbl
+	buildCatalog = createCatalog("Build", "BuildCatalogPopup", PlacementRules.Farm)
+	houseCatalog = createCatalog("House", "HouseCatalogPopup", PlacementRules.House)
 
 	-- === 8. MI MOCHILA / INVENTARIO (LIBRO DE 15 SLOTS FIJOS POR PÁGINA + INSPECTOR) ===
 	local invModal = Instance.new("Frame")
@@ -3330,94 +2460,44 @@ function UIController:IsCarryingCargo(): boolean
 	return profileState.CarryingCargo == true
 end
 
-function UIController:GetSelectedBuildId(): string?
-	return if activeMode == "Build" and buildSubMode == "Place" then selectedBuildId else nil
+function UIController:ShowToast(message: string)
+	showToast(message)
 end
 
-function UIController:GetBuildSubMode(): BuildSubMode
-	return buildSubMode
-end
-
-function UIController:GetBuildRotationDeg(): number
-	return buildRotationDeg
-end
-
-function UIController:GetMovingStructure(): Model?
-	if
-		activeMode == "Build"
-		and buildSubMode == "Move"
-		and movingStructure
-		and movingStructure.Parent
-	then
-		return movingStructure
-	end
-	return nil
-end
-
-function UIController:SetMovingStructure(model: Model?)
-	movingStructure = model
-	if model then
-		local rotAttr = model:GetAttribute("RotDeg")
-		if typeof(rotAttr) == "number" then
-			buildRotationDeg = rotAttr % 360
-		end
-	end
-	refreshAll()
-end
-
-function UIController:RotateBuild90()
+function UIController:OpenCatalog()
 	if activeMode == "Build" or activeMode == "House" then
-		buildRotationDeg = (buildRotationDeg + 90) % 360
-		refreshActivePill()
+		setOpenPanel(activeMode)
 	end
 end
 
-function UIController:GetSelectedHouseItemId(): string?
-	return if activeMode == "House" and houseSubMode == "Place" then selectedHouseId else nil
+function UIController:ExitToHand()
+	selectMode("Hand", false)
 end
 
-function UIController:GetHouseSubMode(): BuildSubMode
-	return houseSubMode
+-- Madera, piedra y monedas disponibles
+function UIController:GetResources(): (number, number, number)
+	return profileState.Wood or 0, profileState.Stone or 0, profileState.Coins or 0
 end
 
-function UIController:GetHouseFloorLevel(): number
-	return houseFloorLevel
-end
-
-function UIController:StepHouseFloorLevel(delta: number)
-	if activeMode ~= "House" then
+-- El botón Casa se ve apagado mientras el personaje está lejos de su casa.
+local function watchHouseButton()
+	local btn = dockButtons.House
+	if not btn then
 		return
 	end
-	local nextLv = math.clamp(houseFloorLevel + delta, 1, HouseCatalogConfig.MaxFloorLevel)
-	if nextLv ~= houseFloorLevel then
-		houseFloorLevel = nextLv
-		syncHouseRoofVisibility()
-		refreshActivePill()
-		showToast(`Editando Planta {houseFloorLevel}/{HouseCatalogConfig.MaxFloorLevel}`)
-	end
-end
-
-function UIController:GetMovingHouseItem(): Model?
-	if
-		activeMode == "House"
-		and houseSubMode == "Move"
-		and movingHouseItem
-		and movingHouseItem.Parent
-	then
-		return movingHouseItem
-	end
-	return nil
-end
-
-function UIController:SetMovingHouseItem(model: Model?)
-	movingHouseItem = model
-	if model then
-		local rotAttr = model:GetAttribute("RotDeg")
-		if typeof(rotAttr) == "number" then
-			buildRotationDeg = rotAttr % 360
+	while true do
+		local faded = if isAtHouse() or activeMode == "House" then 0 else 0.6
+		btn.BackgroundTransparency = faded
+		for _, child in ipairs(btn:GetDescendants()) do
+			if child:IsA("TextLabel") then
+				child.TextTransparency = faded
+				if child.Name == "Tag" then
+					child.BackgroundTransparency = faded
+				end
+			end
 		end
+		task.wait(0.3)
 	end
-	refreshAll()
 end
 
 function UIController:KnitStart()
@@ -3434,6 +2514,7 @@ function UIController:KnitStart()
 		warn(`[MyLittleFarm][UIController] UI init failed: {tostring(err)}`)
 	end
 	refreshAll()
+	task.spawn(watchHouseButton)
 
 	Net.Get("ProfileUpdated").OnClientEvent:Connect(function(profile)
 		if typeof(profile) ~= "table" then
@@ -3446,7 +2527,6 @@ function UIController:KnitStart()
 		if profile.CarryingCargo == true then
 			activeMode = "Hand"
 			selectedSeedId = nil
-			selectedBuildId = nil
 			if
 				openPanel == "Tools"
 				or openPanel == "Seeds"
@@ -3484,47 +2564,6 @@ function UIController:KnitStart()
 
 	Net.Get("OpenLoadingTable").OnClientEvent:Connect(function()
 		setOpenPanel("LoadingTable")
-	end)
-
-	-- Mantener visibilidad de plantas/techos sincronizada cuando el servidor crea nuevas piezas de casa
-	local function watchHouseFolder(folder: Instance)
-		folder.ChildAdded:Connect(function()
-			task.defer(syncHouseRoofVisibility)
-		end)
-		syncHouseRoofVisibility()
-	end
-	local existingHouseFolder = Workspace:FindFirstChild("Parcela_Casa_Interior")
-	if existingHouseFolder then
-		watchHouseFolder(existingHouseFolder)
-	else
-		Workspace.ChildAdded:Connect(function(child: Instance)
-			if child.Name == "Parcela_Casa_Interior" then
-				watchHouseFolder(child)
-			end
-		end)
-	end
-
-	-- Tecla R en PC para rotar 90° y PageUp/PageDown (o [ / ]) para cambiar planta en Casa
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if gameProcessed or openPanel ~= "None" then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.R and (activeMode == "Build" or activeMode == "House") then
-			self:RotateBuild90()
-		elseif
-			activeMode == "House"
-			and (input.KeyCode == Enum.KeyCode.PageUp or input.KeyCode == Enum.KeyCode.RightBracket)
-		then
-			self:StepHouseFloorLevel(1)
-		elseif
-			activeMode == "House"
-			and (
-				input.KeyCode == Enum.KeyCode.PageDown
-				or input.KeyCode == Enum.KeyCode.LeftBracket
-			)
-		then
-			self:StepHouseFloorLevel(-1)
-		end
 	end)
 end
 

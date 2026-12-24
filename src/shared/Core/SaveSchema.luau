@@ -1,6 +1,11 @@
 --!strict
 -- Lógica pura de persistencia (sin APIs de Roblox, testeable en Lune):
 -- validación de esquema, migración segura, session locking y cálculo de crecimiento offline.
+-- Versión 2: construcciones y casa en la rejilla común de 4 studs (ver LayoutMigration).
+-- Versión 3: la casa guarda cuartos enteros y el estilo de sus tramos de pared (HouseWalls).
+
+local HouseLayout = require("./HouseLayout")
+local LayoutMigration = require("./LayoutMigration")
 
 export type SessionLock = {
 	JobId: string,
@@ -35,10 +40,11 @@ export type SavedHouseItem = {
 	Gz: number,
 	RotDeg: number,
 	Level: number,
+	Finish: string?,
 }
 
 local SaveSchema = {
-	CURRENT_VERSION = 1,
+	CURRENT_VERSION = 3,
 	SESSION_LOCK_STALE_SECONDS = 180,
 }
 
@@ -128,25 +134,30 @@ local function sanitizeCrops(raw: unknown): { [string]: SavedCrop }
 	return out
 end
 
+-- Posición en módulos de 4 studs; los adornos usan medios módulos.
+local function sanitizeGrid(val: unknown): number?
+	if typeof(val) ~= "number" or val ~= val or math.abs(val) > 100000 then
+		return nil
+	end
+	return math.floor(val * 2 + 0.5) / 2
+end
+
 local function sanitizeStructures(raw: unknown): { [string]: SavedStructure }
 	local out: { [string]: SavedStructure } = {}
 	if typeof(raw) ~= "table" then
 		return out
 	end
 	for k, v in pairs(raw :: { [any]: any }) do
-		if
-			typeof(k) == "string"
-			and typeof(v) == "table"
-			and typeof(v.BuildId) == "string"
-			and typeof(v.Gx) == "number"
-			and typeof(v.Gz) == "number"
-		then
-			out[k] = {
-				BuildId = v.BuildId,
-				Gx = math.floor(v.Gx),
-				Gz = math.floor(v.Gz),
-				RotDeg = if typeof(v.RotDeg) == "number" then math.floor(v.RotDeg) else 0,
-			}
+		if typeof(k) == "string" and typeof(v) == "table" and typeof(v.BuildId) == "string" then
+			local gx, gz = sanitizeGrid(v.Gx), sanitizeGrid(v.Gz)
+			if gx and gz then
+				out[k] = {
+					BuildId = v.BuildId,
+					Gx = gx,
+					Gz = gz,
+					RotDeg = sanitizeNumber(v.RotDeg, 0, -math.huge),
+				}
+			end
 		end
 	end
 	return out
@@ -158,24 +169,35 @@ local function sanitizeHouseItems(raw: unknown): { [string]: SavedHouseItem }
 		return out
 	end
 	for k, v in pairs(raw :: { [any]: any }) do
+		if typeof(k) == "string" and typeof(v) == "table" and typeof(v.ItemId) == "string" then
+			local gx, gz = sanitizeGrid(v.Gx), sanitizeGrid(v.Gz)
+			if gx and gz then
+				out[k] = {
+					ItemId = v.ItemId,
+					Gx = gx,
+					Gz = gz,
+					RotDeg = sanitizeNumber(v.RotDeg, 0, -math.huge),
+					Level = math.clamp(sanitizeNumber(v.Level, 1, 1), 1, 4),
+					Finish = if table.find(HouseLayout.Finishes, v.Finish) then v.Finish else nil,
+				}
+			end
+		end
+	end
+	return out
+end
+
+local function sanitizeHouseWalls(raw: unknown): { [string]: string }
+	local out: { [string]: string } = {}
+	if typeof(raw) ~= "table" then
+		return out
+	end
+	for k, v in pairs(raw :: { [any]: any }) do
 		if
 			typeof(k) == "string"
-			and typeof(v) == "table"
-			and typeof(v.ItemId) == "string"
-			and typeof(v.Gx) == "number"
-			and typeof(v.Gz) == "number"
+			and string.match(k, "^%d:[VH]:%-?%d+,%-?%d+$")
+			and (table.find(HouseLayout.WallStyles, v) or table.find(HouseLayout.RailStyles, v))
 		then
-			local rawLevel = if typeof(v.Level) == "number" and v.Level == v.Level
-				then math.floor(v.Level)
-				else 1
-			local clampedLevel = math.clamp(rawLevel, 1, 4)
-			out[k] = {
-				ItemId = v.ItemId,
-				Gx = math.floor(v.Gx),
-				Gz = math.floor(v.Gz),
-				RotDeg = if typeof(v.RotDeg) == "number" then math.floor(v.RotDeg) else 0,
-				Level = clampedLevel,
-			}
+			out[k] = v
 		end
 	end
 	return out
@@ -260,9 +282,22 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		then sanitizeCountMap(src.Seeds)
 		else sanitizeCountMap(defaults.Seeds)
 
+	local structures = sanitizeStructures(src.PlacedStructures)
+	local houseItems = sanitizeHouseItems(src.HouseItems)
+	local houseWalls = sanitizeHouseWalls(src.HouseWalls)
+	local refund = 0
+	local version = sanitizeNumber(src.SchemaVersion, 1, 1)
+	if version < 2 then
+		structures = LayoutMigration.ConvertStructures(structures)
+		houseItems = LayoutMigration.ConvertHouse(houseItems)
+	end
+	if version < 3 then
+		houseItems, houseWalls, refund = LayoutMigration.ConvertRooms(houseItems)
+	end
+
 	return {
 		SchemaVersion = SaveSchema.CURRENT_VERSION,
-		Coins = sanitizeNumber(src.Coins, defaults.Coins or 25, 0),
+		Coins = sanitizeNumber(src.Coins, defaults.Coins or 25, 0) + refund,
 		Wood = sanitizeNumber(src.Wood, defaults.Wood or 0, 0),
 		Stone = sanitizeNumber(src.Stone, defaults.Stone or 0, 0),
 		Day = sanitizeNumber(src.Day, defaults.Day or 1, 1),
@@ -281,8 +316,9 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		CurrentLocation = "Farm", -- Siempre reaparece de forma segura en la granja
 		ClearedDebris = sanitizeBoolMap(src.ClearedDebris),
 		RepairedStructures = sanitizeBoolMap(src.RepairedStructures),
-		PlacedStructures = sanitizeStructures(src.PlacedStructures),
-		HouseItems = sanitizeHouseItems(src.HouseItems),
+		PlacedStructures = structures,
+		HouseItems = houseItems,
+		HouseWalls = houseWalls,
 		HouseInitialized = src.HouseInitialized == true,
 		TilledSoils = sanitizeSoils(src.TilledSoils),
 		PlantedCrops = sanitizeCrops(src.PlantedCrops),

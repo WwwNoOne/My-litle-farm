@@ -14,6 +14,11 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "LogisticsMath", cases = require("./LogisticsMath.spec") },
 	{ name = "SaveSchema", cases = require("./SaveSchema.spec") },
 	{ name = "HouseMath", cases = require("./HouseMath.spec") },
+	{ name = "MeasureConfig", cases = require("./MeasureConfig.spec") },
+	{ name = "PlacementGrid", cases = require("./PlacementGrid.spec") },
+	{ name = "HouseLayout", cases = require("./HouseLayout.spec") },
+	{ name = "RoofMath", cases = require("./RoofMath.spec") },
+	{ name = "LayoutMigration", cases = require("./LayoutMigration.spec") },
 }
 
 local passed = 0

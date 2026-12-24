@@ -10,36 +10,32 @@ return {
 		assert(HouseMath.IsRectInsideHouseZone(300, 560, 2, 2, bounds) == false)
 	end,
 
-	["LayersConflict allows furniture on floors and rugs, blocks same-layer and wall-object overlap"] = function()
-		assert(HouseMath.LayersConflict("Floor", "Object") == false)
-		assert(HouseMath.LayersConflict("Rug", "Object") == false)
-		assert(HouseMath.LayersConflict("Floor", "Rug") == false)
-		assert(HouseMath.LayersConflict("Floor", "Wall") == false)
-		assert(HouseMath.LayersConflict("Roof", "Object") == false)
-		assert(HouseMath.LayersConflict("Roof", "Wall") == false)
-		assert(HouseMath.LayersConflict("Roof", "Roof") == true)
-		assert(HouseMath.LayersConflict("Object", "Object") == true)
-		assert(HouseMath.LayersConflict("Wall", "Object") == true)
-		assert(HouseMath.LayersConflict("Floor", "Floor") == true)
-	end,
-
-	["GetRotatedFootprint and CellToWorldCenter round-trip on 4-stud house grid"] = function()
-		local fx, fz = HouseMath.GetRotatedFootprint(2, 1, 90)
-		assert(fx == 1 and fz == 2)
-		local cx, cz = HouseMath.CellToWorldCenter(10, 20, fx, fz, 4, 92, 484)
-		assert(cx == 92 + 10.5 * 4 and cz == 484 + 21 * 4)
-	end,
-
-	["NormalizeFloorLevel clamps 1..4 and FloorLayerCellKey separates floors"] = function()
+	["NormalizeFloorLevel clamps 1..4 and ComputeFloorBaseY stacks floors"] = function()
 		assert(HouseMath.NormalizeFloorLevel(nil, 4) == 1)
 		assert(HouseMath.NormalizeFloorLevel(0, 4) == 1)
 		assert(HouseMath.NormalizeFloorLevel(3, 4) == 3)
 		assert(HouseMath.NormalizeFloorLevel(9, 4) == 4)
 		assert(HouseMath.ComputeFloorBaseY(22, 1, 12) == 22)
 		assert(HouseMath.ComputeFloorBaseY(22, 4, 12) == 58)
-		assert(
-			HouseMath.FloorLayerCellKey(1, "Floor", 10, 10)
-				~= HouseMath.FloorLayerCellKey(2, "Floor", 10, 10)
-		)
+	end,
+
+	["IsPointInZone accepts the margin only"] = function()
+		local bounds = { MinX = 92, MaxX = 280, MinZ = 484, MaxZ = 628 }
+		assert(HouseMath.IsPointInZone(92, 484, bounds, 0))
+		assert(not HouseMath.IsPointInZone(90, 500, bounds, 0))
+		assert(HouseMath.IsPointInZone(90, 500, bounds, 6))
+	end,
+
+	["NextCorner always lands on a different corner"] = function()
+		assert(HouseMath.NextCorner(45, 1) == 135 and HouseMath.NextCorner(45, -1) == -45)
+		assert(HouseMath.NextCorner(60, 1) == 135 and HouseMath.NextCorner(60, -1) == 45)
+		assert(HouseMath.NextCorner(-45, 1) == 45 and HouseMath.NextCorner(315, 1) == 405)
+	end,
+
+	["FitDistance grows with the radius, more on narrow screens, within limits"] = function()
+		local wide = HouseMath.FitDistance(20, 50, 1.8, 20, 200)
+		assert(HouseMath.FitDistance(30, 50, 1.8, 20, 200) > wide)
+		assert(HouseMath.FitDistance(20, 50, 0.5, 20, 200) > wide)
+		assert(HouseMath.FitDistance(500, 50, 1.8, 20, 200) == 200)
 	end,
 }

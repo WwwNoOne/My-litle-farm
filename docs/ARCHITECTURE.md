@@ -65,30 +65,39 @@ My-litle-farm/
 │   ├── server/
 │   │   ├── init.server.luau     # Arranque servidor + build stamp + Knit.Start()
 │   │   ├── Modules/
+│   │   │   ├── HouseShell.luau      # Paredes, barandas, techos y tejado automáticos de la casa
+│   │   │   ├── PlacementHandler.luau # Autoridad común de colocar, mover y quitar (granja y casa)
 │   │   │   └── TerrainPaint.luau    # Limpieza/restauración de césped 3D bajo labrado y obras
 │   │   └── Services/
 │   │       ├── DataService.luau     # Persistencia DataStoreService (session lock, autosave, offline)
 │   │       ├── PlotService.luau     # Limpieza permanente (Capa 4) y reparación Puentes/Rampas
 │   │       ├── ResourceService.luau # Recursos renovables, tala, tocones y recolección directa
 │   │       ├── CropService.luau     # Cultivos data-driven (8×8), riego opcional y pinos
-│   │       ├── BuildService.luau    # Modo Construcción (8×8), caminos y reembolso 100%
-│   │       ├── HouseService.luau    # Editor de Casa 100% modular (ZonaCasa_1, 4×4, hasta 4 plantas)
+│   │       ├── BuildService.luau    # Granja: usa PlacementHandler + césped y bono de caminos
+│   │       ├── HouseService.luau    # Casa: cuartos (PlacementHandler), estilos (HouseShell) y cabaña inicial
 │   │       └── EconomyService.luau  # Tiendas V1, TP natural y logística Zona de Carga
 │   ├── client/
 │   │   ├── init.client.luau     # Arranque cliente + build stamp + Knit.Start()
+│   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar y HouseHud (construcción)
 │   │   └── Controllers/
 │   │       ├── IntroComicController.luau  # Intro cómic 10–15s con botón Saltar
-│   │       ├── FarmController.luau        # Previews 8×8 / 4×4 (plano multi-planta) y colocación
+│   │       ├── FarmController.luau        # Cultivos: vista previa 8×8, labrar, plantar y cosechar
+│   │       ├── PlacementController.luau   # Construir en granja y casa: vista previa, toques y barra
+│   │       ├── HouseCameraController.luau # Cámara del editor de la casa
 │   │       ├── InteractionController.luau # Raycast táctil PC/móvil, Highlight filtrado y VFX
 │   │       └── UIController.luau          # UI contextual, carruseles, tiendas y carga
 │   └── shared/
 │       ├── Net.luau             # Registro único de RemoteEvents
 │       ├── Config/              # GameConfig, CropConfig, ToolConfig, ResourceConfig, DebrisConfig,
 │       │                        # RepairConfig, GridConfig, BuildConfig, HouseCatalogConfig,
-│       │                        # ShopConfig, TransportConfig, PlotLayoutConfig
+│       │                        # ShopConfig, TransportConfig, PlotLayoutConfig,
+│       │                        # MeasureConfig (lista maestra de medidas), PieceRecipes
+│       ├── Placement/           # PlacementRules (reglas comunes cliente/servidor) y PieceBuilder
 │       └── Core/                # Lógica pura sin APIs de Roblox: CropMath, ResourceMath,
 │                                # InteractionRules, GridMath, UIPagination, RepairMath,
-│                                # BuildMath, LogisticsMath, SaveSchema, HouseMath
+│                                # BuildMath, LogisticsMath, SaveSchema, HouseMath,
+│                                # PlacementGrid (encaje y ocupación), LayoutMigration,
+│                                # HouseLayout (cuartos → paredes) y RoofMath (tejado)
 └── tests/
     ├── run.luau                 # Runner headless para Lune
     └── *.spec.luau              # Suite completa de pruebas unitarias de Core/
@@ -139,9 +148,11 @@ Decisión aprobada sobre el mapa base `Valle de la Estrella` (`Workspace.Terrain
 
 - **Terreno macro e hitos fijos:** `Workspace.Terrain`, ríos/playa, `Salida`/`Workspace.Tp`, `ZonaCarga_1`/`MesaCarga_1`, `EntradaMina_1`, `ViaTren_1`, `Cantera_1`, `CabanaPlaya_1`/`MuellePlaya_1`, `MuelleLago_1` y `ArbolMagico_1` (`BosqueHongos_1`) permanecen fijos.
 - **Puentes y rampas fijos desbloqueables:** `Puente_1..6` y `Escalera_1..6` permanecen en sus ubicaciones fijas, iniciando en estado deteriorado/bloqueado en runtime; el jugador hace clic con los materiales requeridos en su inventario para construirlos/repararlos y desbloquear nuevas zonas del valle.
-- **Área de la Casa (`ZonaCasa_1`):** Única zona con **construcción modular custom** (grilla fina `4 × 4 studs`, **hasta 4 plantas** de `12 studs`, pisos, paredes, ventanas, puertas, techos, escaleras interiores, muebles y decoración libre), acotada a ese rectángulo para controlar rendimiento y tamaño de `DataStoreService`.
+- **Área de la Casa (`ZonaCasa_1`):** Única zona con **construcción por cuartos enteros** (cuadrados o rectangulares, y terrazas, en **hasta 4 plantas** de `12 studs`; muebles y decoración libres en grilla `4 × 4 studs`). Paredes y tejado son automáticos: el servidor los deduce de los cuartos y solo se guardan los tramos con estilo cambiado. Está acotada a ese rectángulo para controlar rendimiento y tamaño de `DataStoreService`.
+- **Medidas:** toda pieza usa una medida de la [lista maestra](MEASURES.md), en módulos de `4 studs`. Cultivos y caminos ocupan casillas de `8 × 8`; paredes y cercas van en la línea entre casillas; lámparas y adornos pequeños pueden ir sobre caminos.
+- **Guardado:** posiciones en módulos de 4 studs desde `SchemaVersion = 2`; casa por cuartos y `HouseWalls` desde `SchemaVersion = 3`. `LayoutMigration` convierte las partidas anteriores al cargarlas.
 - **Resto del valle (Grilla libre `8 × 8 studs`):**
-  - **Prefabricados colocables:** Edificios de granja (`Granero`, `Gallinero`, `Molino`, `Silo`, maquinaria, corrales, cercas) vienen pre-hechos con huella fija en celdas `8 × 8` (`5×4`, `3×3`, `2×2`, `1×1`) y el jugador los coloca/rota (`90°`) libremente sin requisito obligatorio de conexión a caminos.
+  - **Prefabricados colocables:** Edificios de granja (`Granero`, `Gallinero`, `Molino`, `Silo`, maquinaria, corrales, cercas) vienen pre-hechos con huella fija y el jugador los coloca/rota (`90°`) libremente sin requisito obligatorio de conexión a caminos.
   - **Caminos opcionales:** Baldosas/senderos (`1×1`) colocables libremente que otorgan un bono opcional de comodidad (`+15% WalkSpeed`) sin bloquear la colocación de edificios.
   - **Cultivos y Árboles (Tocón + Semillas):** Cultivos individuales en celdas `1×1` (escalando área/cantidad con herramientas). Árboles talables sobre la grilla (`2×2` o celda con margen): talar deja **tocón** (que regenera `Tocón → Brote → Joven → Adulto`) y suelta madera + semilla de pino; quitar el tocón con Pala libera la celda permanentemente para cultivar/construir y permite al jugador plantar su propio bosque maderero con semillas.
 - **Validación en servidor:** Toda colocación se valida por raycast (`ΔY ≤ 0.6`, material `Grass`/`LeafyGrass`, fuera de `NoBuildZones` y celdas ocupadas) y se persiste en coordenadas de grilla del perfil del jugador.

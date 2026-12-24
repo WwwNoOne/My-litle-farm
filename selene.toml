@@ -1,4 +1,4 @@
-std = "roblox"
+std = "string-require+roblox"
 
 [rules]
 shadowing = "allow"

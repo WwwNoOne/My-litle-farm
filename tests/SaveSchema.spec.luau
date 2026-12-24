@@ -93,9 +93,9 @@ return {
 		local clean = SaveSchema.SanitizeProfile({
 			HouseInitialized = true,
 			HouseItems = {
-				["1"] = { ItemId = "PisoTablones", Gx = 20, Gz = 16, RotDeg = 0 },
+				["1"] = { ItemId = "AlfombraTejida", Gx = 20, Gz = 16, RotDeg = 0 },
 				["2"] = { ItemId = "CamaCozy", Gx = 20, Gz = 16, RotDeg = 90, Level = 3 },
-				["3"] = { ItemId = "TechoTeja", Gx = 20, Gz = 16, RotDeg = 0, Level = 99 },
+				["3"] = { ItemId = "SofaMadera", Gx = 20, Gz = 16, RotDeg = 0, Level = 99 },
 				["4"] = { ItemId = "LamparaMesa", Gx = 22, Gz = 18, RotDeg = 0, Level = -2 },
 			},
 		}, { Coins = 25 })

@@ -14,6 +14,8 @@ export type RemoteName =
 	| "PlaceHouseItem"
 	| "RemoveHouseItem"
 	| "MoveHouseItem"
+	| "SetHouseWall"
+	| "SetRoomFinish"
 	| "RemoveTreeStump"
 	| "TillSoil"
 	| "PlantCrop"
@@ -45,6 +47,8 @@ local REMOTE_NAMES: { RemoteName } = {
 	"PlaceHouseItem",
 	"RemoveHouseItem",
 	"MoveHouseItem",
+	"SetHouseWall",
+	"SetRoomFinish",
 	"RemoveTreeStump",
 	"TillSoil",
 	"PlantCrop",

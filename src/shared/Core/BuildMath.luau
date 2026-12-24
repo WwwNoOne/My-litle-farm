@@ -1,5 +1,6 @@
 --!strict
--- Lógica pura (sin APIs de Roblox) para el Modo Construcción en grilla 8x8, rotación 90° y caminos.
+-- Lógica pura (sin APIs de Roblox) del Modo Construcción: zonas protegidas y velocidad en caminos.
+-- El encaje y la ocupación viven en PlacementGrid.
 
 local BuildMath = {}
 
@@ -9,56 +10,6 @@ export type NoBuildRect = {
 	MinZ: number,
 	MaxZ: number,
 }
-
-function BuildMath.NormalizeRotation(rotDeg: number): number
-	local snapped = math.floor((rotDeg / 90) + 0.5) * 90
-	local mod = snapped % 360
-	if mod < 0 then
-		mod += 360
-	end
-	return mod
-end
-
-function BuildMath.GetRotatedFootprint(fpX: number, fpZ: number, rotDeg: number): (number, number)
-	local norm = BuildMath.NormalizeRotation(rotDeg)
-	local sx = math.max(1, math.floor(fpX))
-	local sz = math.max(1, math.floor(fpZ))
-	if norm == 90 or norm == 270 then
-		return sz, sx
-	end
-	return sx, sz
-end
-
-function BuildMath.RectCellToWorldCenter(
-	gx: number,
-	gz: number,
-	fpX: number,
-	fpZ: number,
-	cellSize: number,
-	originX: number?,
-	originZ: number?
-): (number, number)
-	local ox = originX or 0
-	local oz = originZ or 0
-	local cx = ox + (gx + fpX * 0.5) * cellSize
-	local cz = oz + (gz + fpZ * 0.5) * cellSize
-	return cx, cz
-end
-
-function BuildMath.GetRectFootprintCells(
-	gx: number,
-	gz: number,
-	fpX: number,
-	fpZ: number
-): { { number } }
-	local cells: { { number } } = {}
-	for dx = 0, fpX - 1 do
-		for dz = 0, fpZ - 1 do
-			table.insert(cells, { gx + dx, gz + dz })
-		end
-	end
-	return cells
-end
 
 function BuildMath.IsRectInsideNoBuild(
 	cx: number,

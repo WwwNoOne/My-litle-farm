@@ -1,0 +1,6 @@
+---
+# Roblox admite require por ruta ("./Modulo"); el estándar "roblox" de selene 0.28 aún no.
+globals:
+  require:
+    args:
+      - type: any

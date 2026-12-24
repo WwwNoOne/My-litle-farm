@@ -527,39 +527,8 @@ function InteractionController:KnitStart()
 		local screenPos = Vector2.new(mPos.X - inset.X, mPos.Y - inset.Y)
 
 		if uiController:GetActiveMode() == "Build" or uiController:GetActiveMode() == "House" then
-			local isHouse = (uiController:GetActiveMode() == "House")
-			local subMode = if isHouse
-				then uiController:GetHouseSubMode()
-				else uiController:GetBuildSubMode()
-			local picked = if isHouse
-				then uiController:GetMovingHouseItem()
-				else uiController:GetMovingStructure()
-			local wantHover = (subMode == "Demolish") or (subMode == "Move" and picked == nil)
-			if wantHover then
-				local camera = Workspace.CurrentCamera
-				local folderName = if isHouse
-					then "Parcela_Casa_Interior"
-					else "Parcela_Construcciones"
-				local bFolder = Workspace:FindFirstChild(folderName)
-				if camera and bFolder then
-					local unitRay = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
-					local params = RaycastParams.new()
-					params.FilterType = Enum.RaycastFilterType.Include
-					params.FilterDescendantsInstances = { bFolder }
-					local res = Workspace:Raycast(unitRay.Origin, unitRay.Direction * 280, params)
-					if res and res.Instance then
-						local cur: Instance? = res.Instance
-						while cur and cur ~= bFolder do
-							if cur:IsA("Model") then
-								setHighlightTarget(cur)
-								return
-							end
-							cur = cur.Parent
-						end
-					end
-				end
-			end
-			setHighlightTarget(nil)
+			local placement = Knit.GetController("PlacementController")
+			setHighlightTarget(placement:GetPickTarget(screenPos))
 			return
 		end
 
