@@ -34,6 +34,7 @@ function ValleyPlaces.PropFrame(prop: QuestConfig.Prop): CFrame
 	local fixed = prop.Position
 	if fixed then
 		return CFrame.new(fixed[1], fixed[2], fixed[3])
+			* CFrame.Angles(0, math.rad(prop.Yaw or 0), 0)
 	end
 	local placeId = prop.Anchor or ""
 	local offset = prop.Offset or { 0, 0, 0 }

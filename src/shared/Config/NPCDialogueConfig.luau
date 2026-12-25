@@ -4,6 +4,7 @@
 -- Period = "Morning" | "Afternoon" | "Night" la limita a una parte del día.
 -- MinTalks = conversaciones previas. Once = se cuenta una sola vez en la partida (id único).
 -- Flag = estado del juego: "HasCrops", "Carrying", "MagicStarted", "BridgeRepaired", "Following",
+-- el id de una misión ("Trio_1": el jugador ya la terminó) y
 -- "Servilleta" (encontró el dibujo de Luna y aún no la conoce bien).
 
 local DialogueMath = require("../Core/DialogueMath")
@@ -182,6 +183,8 @@ local Dialogue: { [string]: Repertoire } = {
 				"He oído que ya tienes cultivos. Los quiero en mi puesto, no en tu inventario."
 			),
 			later(5, "Trabajas bien. No lo repito, así que recuérdalo."),
+			when("Claudia_1", "La número tres va bien. Llénala más."),
+			when("Claudia_3", "Me senté ayer. Diez minutos. No se lo cuentes a los chicos."),
 		},
 		Bye = { "Vuelve con cosecha.", "Hala, a trabajar.", "Hasta pronto." },
 	},
@@ -215,6 +218,12 @@ local Dialogue: { [string]: Repertoire } = {
 			when("HasCrops", "¿Ya brotaron? El primer brote no se olvida nunca."),
 			later(4, "Le habrías caído bien. Te habría llenado los bolsillos de semillas."),
 			later(8, "Cada primavera le guardo la primera flor. Es nuestra costumbre."),
+			when(
+				"Alfred_1",
+				"Las dos sillas siguen juntas. Hoy se abre el botón de la derecha. ¿Apostamos?"
+			),
+			when("Sofia_1", "El jabón sigue en su maceta. No crece, pero no se queja."),
+			when("Alfred_3", "Ayer contamos once gallinas. Siguen siendo tres."),
 		},
 		Bye = { "Ve con cuidado.", "Vuelve cuando quieras.", "Saluda a tus plantas de mi parte." },
 	},
@@ -242,6 +251,8 @@ local Dialogue: { [string]: Repertoire } = {
 			at("Night", "Cierro en cuanto cuadren las cuentas. Faltan dos tornillos."),
 			when("BridgeRepaired", "Vi el puente. Está recto. Bien."),
 			later(5, "Te he guardado los tablones más derechos. No se lo digas a nadie."),
+			when("Juan_1", "Hoy apunté tres panes. Uno es tuyo."),
+			when("Juan_3", "La cerca no hace ñic. Paso a comprobarlo. Cada día."),
 		},
 		Bye = { "Bien.", "Suerte con la obra.", "Hasta otra." },
 	},
@@ -527,6 +538,8 @@ local Dialogue: { [string]: Repertoire } = {
 			at("Afternoon", "La tarde huele a piedra caliente y a jazmín."),
 			when("HasCrops", "Hueles a fresas y a tierra buena. Tu granja va bien, ¿a que sí?"),
 			later(5, "Recuerdo el azul. Lo guardo bien, por si acaso."),
+			when("Sofia_1", "Guardo la flor de la Colina en un libro. No lo leo, lo huelo."),
+			when("Sofia_3", "¿Oyes eso? Es mi tía, pasando páginas. Sin prisa."),
 		},
 		Bye = { "¡Vuelve pronto!", "¡Te oiré llegar!", "¡Hasta luego!" },
 	},
@@ -558,6 +571,11 @@ local Dialogue: { [string]: Repertoire } = {
 				8,
 				"A veces la vida se rompe y hay que volver a armarla despacio. Nosotras sabemos hacerlo."
 			),
+			when(
+				"Madeline_1",
+				"Mei Wei vino a cenar. Repitió. Dijo que la manzana «estaba correcta»."
+			),
+			when("Sofia_3", "Voy por la página cuarenta. Con separador. Sin migas."),
 		},
 		Bye = { "Cuídate mucho.", "Come algo, ¿sí?", "Hasta pronto, tesoro." },
 	},
@@ -612,6 +630,11 @@ local Dialogue: { [string]: Repertoire } = {
 			l("Si ves una lechuga rodando, no fui yo."),
 			at("Afternoon", "Por la tarde barro. Dos veces, porque Curly pasa en medio."),
 			later(4, "Me quejo mucho, pero no cambiaría este equipo."),
+			when(
+				"Trio_1",
+				"¡Abran paso a la Inspección de Ruedas! ¡Curly, esconde a Ramona! ¡No, enséñala!"
+			),
+			when("Trio_2", "Curly ata a Ramona por las noches. Con un lazo."),
 		},
 		Bye = { "¡A trabajar!", "¡Hasta luego!", "¡Curly, esa caja!" },
 	},
@@ -634,6 +657,8 @@ local Dialogue: { [string]: Repertoire } = {
 			l("Juan y yo nos llevamos bien. Hablamos de listas."),
 			at("Afternoon", "A esta hora reviso lo de la mañana. Por si la mañana se equivocó."),
 			later(4, "Según mis notas, los días que vienes se nos da mejor. Dato, no cumplido."),
+			when("Trio_1", "Cuarenta y dos peras. Todas en su sitio. Duermo mejor."),
+			when("Juan_3", "Juan y yo vamos por el punto trece. Es el mejor."),
 		},
 		Bye = { "Apuntado.", "Hasta luego.", "¿Por dónde iba…?" },
 	},
@@ -658,6 +683,14 @@ local Dialogue: { [string]: Repertoire } = {
 			later(
 				4,
 				"Si un día lo ves todo gris, pásate. Tengo un repertorio malísimo de chistes."
+			),
+			when(
+				"Trio_1",
+				"¡El taco sonríe! ¡Le doy los buenos días! ¡Y él a mí, a su manera!"
+			),
+			when(
+				"Trio_3",
+				"¿Otro día de ofertas locas? Larry dice que en diez años. ¡Ya falta menos!"
 			),
 		},
 		Bye = { "¡Vuelve, que me aburro!", "¡Chao, chao!", "¡Saluda a las gallinas!" },

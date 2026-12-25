@@ -297,6 +297,9 @@ local function buildContext(player: Player, npc: NPC): DialogueMath.Context
 		flags.BridgeRepaired = next(profile.RepairedStructures) ~= nil
 		flags.Cleared = next(profile.ClearedDebris) ~= nil
 		local luna = profile.Quests.Luna_1
+		for id, state in pairs(profile.Quests) do
+			flags[id] = state.Done
+		end
 		flags.Servilleta = luna ~= nil and not luna.Done and luna.Counts.Servilleta ~= nil
 	end
 	return {

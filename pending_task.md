@@ -12,7 +12,10 @@
 - [x] **Tanda 1 completa:** Mia 1-3, Lucas 1-4, Luna 1-3 y Flora 1-4 (14 misiones), recorridas en Studio por un jugador automático.
 - [x] **Casa siempre en pie y gemas aparte** (`v0.1.4-gemas`): cabaña plantilla automática y casa pagada con gemas. Probado en Studio.
 - [ ] **Revisar los números de las gemas** al jugar: 10 al empezar, 3 por la primera venta de cada día y 10 o 15 por misión. Los precios son los antiguos divididos entre 10. Son propuesta de Claude.
-- [ ] **Siguiente: Tanda 2 de misiones** (Claudia, trío, Alfred, Juan, Sofía y Madeline), por decisión del autor. Las mejoras de herramientas y la cocina quedan para después.
+- [x] **Tanda 2 completa** (`v0.1.5-pueblo`): Claudia, Alfred, trío, Juan, Sofía y Madeline, 1 a 3 (18 misiones), recorridas en Studio por un jugador automático.
+- [ ] **Siguiente: Tanda 3 de misiones** (Nicolás, Lucien, Amelia, Sara, Víctor, y Mei Wei y Chen Bao, con el Gran Aniversario). Las mejoras de herramientas y la cocina quedan para después.
+- [ ] **Premios del guion que piden sistemas sin hacer** (Tanda 2): recetas y bebidas con bono, descuentos en Vivero y Ferretería, bono al cultivo del cartel, bono de ventas, semilla de flor exclusiva, regalar flores a Sofía y notas de Madeline en el camino. De momento se dan monedas, gemas, semillas, materiales y recuerdos. Decidir cuáles se hacen junto a la cocina.
+- [ ] **Datos inventados en los diálogos de la Tanda 2**, para que el autor los confirme: el abuelo de Mia le vendió a Juan su primer nivel, la esposa de Alfred lo conoció en la cuesta del mirador, y Curly llegó al pueblo de fuera.
 - [ ] **Captura nocturna de insectos con Luna** como actividad repetible tras Luna 2: sin hacer, solo está la de la misión.
 - [ ] **Rampas a la Colina de flores y la Montaña Mirador:** son cajas provisionales. Decidir su aspecto final.
 - [ ] Probar Luna 1 en un teléfono, con la casa remodelada, y guardando a media misión con la partida real.

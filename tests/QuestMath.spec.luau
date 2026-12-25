@@ -177,8 +177,22 @@ return {
 				)
 			end
 		end
+		local ids: { [string]: boolean } = {}
 		for _, prop in ipairs(QuestConfig.Props) do
+			assert(not ids[prop.Id], `{prop.Id}: Id repetido`)
+			ids[prop.Id] = true
 			local quest = assert(QuestConfig.Get(prop.Quest), prop.Id)
+			local choice = prop.Choice
+			if choice then
+				local found = false
+				for _, step in ipairs(quest.Steps) do
+					local scene = step.Scene
+					if scene and scene.Choice == choice.Name then
+						found = scene.Replies[choice.Reply] ~= nil
+					end
+				end
+				assert(found, `{prop.Id}: nadie elige {choice.Name} {choice.Reply}`)
+			end
 			local step = assert(prop.AfterStep or prop.Step, prop.Id)
 			assert(step >= 1 and step <= #quest.Steps, prop.Id)
 			assert((prop.Position ~= nil) ~= (prop.Anchor ~= nil), prop.Id)
@@ -210,6 +224,52 @@ return {
 		assert(#QuestMath.ScenePages(scene, state) == #scene.Pages + 1)
 		assert(QuestMath.CompleteTalk(quest, state, 3) and state.Done)
 		assert(not QuestMath.CompleteTalk(quest, state, 3), "no se cobra dos veces")
+	end,
+
+	["Claudia 1 needs one full basket and paints the chosen sign"] = function()
+		local quest, state = assert(QuestConfig.Get("Claudia_1")), QuestMath.NewState()
+		QuestMath.Settle(quest, state, snapshot({ Turnip = 20 }, { Turnip = 9 }))
+		assert(state.Step == 1, "cuenta la canasta, no el inventario")
+		QuestMath.Settle(quest, state, snapshot({}, { Turnip = 6, Apple = 4 }))
+		assert(state.Step == 2)
+		state.Counts.Sell = 10
+		QuestMath.Settle(quest, state, snapshot())
+		assert(QuestMath.TalkTarget(quest, state, snapshot()) == "Claudia")
+		QuestMath.CompleteTalk(quest, state, 2)
+		local signs: { string } = {}
+		for _, prop in ipairs(QuestConfig.Props) do
+			if prop.Choice and prop.Quest == quest.Id and QuestConfig.IsPropLeft(prop, state) then
+				table.insert(signs, prop.Id)
+			end
+		end
+		assert(#signs == 1 and signs[1] == "CartelGranja_2", table.concat(signs, " "))
+	end,
+
+	["Alfred's flower stays in sight between days and then leaves"] = function()
+		local quest, state = assert(QuestConfig.Get("Alfred_1")), QuestMath.NewState(9)
+		local function left(id: string): boolean
+			for _, prop in ipairs(QuestConfig.Props) do
+				if prop.Id == id then
+					return QuestConfig.IsPropLeft(prop, state)
+				end
+			end
+			error(id)
+		end
+		state.Step, state.StepDay = 3, 9
+		assert(not left("HuecoTierra_2"))
+		state.Counts.Plantar = 1
+		QuestMath.Settle(quest, state, at(9, 10))
+		assert(state.Step == 4 and left("HuecoTierra_2"), "la tierra se ve mientras espera")
+		assert(not QuestMath.IsOpen(quest.Steps[4], state, at(9, 20)))
+		assert(QuestMath.IsOpen(quest.Steps[4], state, at(10, 7)))
+		state.Counts.Regar = 1
+		QuestMath.Settle(quest, state, at(10, 7))
+		assert(left("BroteValiente_2"))
+		state.Counts.Florecer = 1
+		QuestMath.Settle(quest, state, at(11, 7))
+		assert(state.Step == 6 and not left("HuecoTierra_2") and not left("BroteValiente_2"))
+		assert(QuestMath.CompleteTalk(quest, state, 2, 11))
+		assert(left("SillaAlfred_1") and left("SillaAlfred_2"), "dos sillas para siempre")
 	end,
 
 	["Luna 1 spreads her encounters over days and nights"] = function()

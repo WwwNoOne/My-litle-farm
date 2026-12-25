@@ -231,5 +231,45 @@ Cajas simples con la medida final, sin modelar por decisión del autor (25 de di
 | `BancoMerienda_1` | 7 × 1.8 × 2.2 | Granja (Mia 2) | Como las piezas de construcción | Tabla sobre dos piedras. |
 | `BancoFlorido_1` | 6 × 1.8 × 2 | Granja (Lucas 4) | Como las piezas de construcción | Banco con una flor de luz. |
 | `NenufarRunico_1` | 3 × 1.2 × 3 | Granja (Flora 3) | Como las piezas de construcción | Piedra baja con la marca encendida. |
+| `MesaVieja_1` | 2 × 1.6 × 2 | Mercado, junto a la caja 3 (Claudia 1) | `ReplicatedStorage.Assets.Quests` | Mesita gastada con dos cajas viejas. |
+| `CartelGranja_1`, `_2`, `_3` | 3.8 × 1.4 × 0.3 | Sobre la caja 3, se queda (Claudia 1) | `ReplicatedStorage.Assets.Quests` | Cartel pintado: nabos, fresas o manzanas de tu granja, según la respuesta. |
+| `FrutaGolpeada_1` | 3 × 2 × 2.4 | Delante del Mercado (Claudia 2) | `ReplicatedStorage.Assets.Quests` | Caja de fruta con golpes. |
+| `BotonFlor_1`, `_2` | 0.6 × 1.6 × 0.6 | Vivero (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Botones de flor cerrados. |
+| `HuecoTierra_1`, `_2` | 1.6 × 0.3 × 1.6 | Junto a la puerta de la casa (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Montoncito de tierra; el segundo, ya sembrado. |
+| `BroteValiente_1`, `_2` | 0.4 × 0.8 (y 1.2) × 0.4 | Sobre esa tierra (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Brote torcido, y más alto al día siguiente. |
+| `FlorValiente_1` | 1 × 0.6 × 1 | Sobre el brote (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Flor blanca con un pétalo torcido. |
+| `SillaAlfred_1`, `_2` | 2 × 3 × 2 | Vivero, se quedan (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Dos sillas de madera juntas. |
+| `MacetaValiente_1` | 1.4 × 2 × 1.4 | Delante de las sillas, se queda (Alfred 1) | `ReplicatedStorage.Assets.Quests` | Maceta con la flor blanca. |
+| `FloresMirador_1`, `_2` | 4 × 1 × 3 | Montaña Mirador; el segundo se queda (Alfred 2) | `ReplicatedStorage.Assets.Quests` | Corro de flores blancas silvestres. |
+| `BancoMirador_1` | 2 × 1.8 × 5 | Montaña Mirador, se queda (Alfred 2) | `ReplicatedStorage.Assets.Quests` | Banco mirando al valle. |
+| `LetreroVivero_1` | 2.4 × 2.6 × 0.4 | Vivero (Alfred 3) | `ReplicatedStorage.Assets.Quests` | Letrero «Vuelvo en 5 minutos». |
+| `Gallina_1`, `_2`, `_3` | 1 × 1.2 × 1.4 | Tienda de Animales (Alfred 3) | `ReplicatedStorage.Assets.Quests` | Tres gallinas: crema, marrón y blanca. |
+| `Ramona_2` a `Ramona_5` | 3 × 2.6 × 5 | Mercado y camino; la quinta se queda (Trío 1 y 2) | `ReplicatedStorage.Assets.Quests` | La misma carretilla que `Ramona_1`. |
+| `PeraFreno_1` | 0.8 × 1 × 0.8 | Bajo la rueda (Trío 1) | `ReplicatedStorage.Assets.Quests` | Pera golpeada. |
+| `TacoRueda_1` | 1 × 0.8 × 0.8 | Bajo la rueda (Trío 1) | `ReplicatedStorage.Assets.Quests` | Taco de madera con cara de pera. |
+| `FrutaRodada_1`, `_2`, `_3` | 1.6 × 0.8 × 1.6 | Plaza, puente y entrada (Trío 2) | `ReplicatedStorage.Assets.Quests` | Manzanas, peras y una calabaza en el suelo. |
+| `CartelOfertas_1` | 5 × 3 × 0.4 | Mercado (Trío 3) | `ReplicatedStorage.Assets.Quests` | Cartel amarillo «OFERTAS LOCAS». |
+| `CercaFloja_1`, `_2`, `CercaFirme_1` | 9 × 2.4 (y 2.8) × 0.6 | Borde oeste de la plaza; la firme se queda (Juan 3) | `ReplicatedStorage.Assets.Quests` | Tramo de cerca, suelto y arreglado. |
+| `MataColina_1`, `_2`, `_3` | 2 × 1.8 × 2; la tercera 1.2 × 1 × 1.2 | Colina de flores (Sofía 1) | `ReplicatedStorage.Assets.Quests` | Mata áspera, mata lisa y mata pequeña rosa. |
+| `EtiquetaJabon_1` | 2.6 × 2 × 0.3 | Vivero, se queda (Sofía 1) | `ReplicatedStorage.Assets.Quests` | Etiqueta «Jabón común. Florece en los baños». |
+| `CartelAmelia_1`, `_2`, `_3` | 3.6 × 2.8 × 0.4 | Cafetería, se queda (Sofía 2) | `ReplicatedStorage.Assets.Quests` | Pizarra con el nombre que eligió el jugador. |
+| `RamoVivero_1` | 1.2 × 1.6 × 1.2 | Vivero (Sofía 3) | `ReplicatedStorage.Assets.Quests` | Ramo de lavanda y romero. |
+| `HojaCuaderno_1`, `_2`, `_3` | 1.2 × 0.1 × 1.6 | Dos puentes y la orilla del lago (Madeline 3) | `ReplicatedStorage.Assets.Quests` | Hoja de cuaderno escrita a mano. |
+| `CuadernoMadeline_1`, `_2`, `_3` | 1.4 × 2.4 × 1.4 | Cafetería, se queda (Madeline 3) | `ReplicatedStorage.Assets.Quests` | Cuaderno abierto en un atril, con la nota del jugador. |
+| `TacoPera_1` | 1.2 × 1 × 1 | Mesa (Trío 1) | `ReplicatedStorage.Assets.House` | Taco con cara de pera sonriente. |
+| `EstanteHerramientas_1` | 3.4 × 2.4 × 0.4 | Pared (Juan 1) | `ReplicatedStorage.Assets.House` | Estante con herramientas en orden. |
+| `JarronAromatico_1` | 0.9 × 1.7 × 0.9 | Mesa (Sofía 1) | `ReplicatedStorage.Assets.House` | Jarrón con flores de la Colina. |
+| `TarroGalletas_1` | 1.1 × 1.4 × 1.1 | Mesa (Sofía 3) | `ReplicatedStorage.Assets.House` | Tarro de galletas con tapa de tela. |
+| `OllaMadeline_1` | 1.6 × 1.1 × 1.6 | Mesa (Madeline 1) | `ReplicatedStorage.Assets.House` | Olla roja pequeña. |
+| `CestaMadeline_1` | 1.8 × 1.2 × 1.2 | Mesa (Madeline 2) | `ReplicatedStorage.Assets.House` | Cesta de mimbre con comida. |
+| `EstanteRecetas_1` | 3.4 × 5.6 × 1.6 | Suelo de la casa (Madeline 3) | `ReplicatedStorage.Assets.House` | Estante con libros de cocina. |
+| `CajaRustica_1` | 3.2 × 2.2 × 2.6 | Granja (Claudia 1) | Como las piezas de construcción | Caja de fruta de madera. |
+| `PizarraPrecios_1` | 3 × 4 × 0.6 | Granja (Claudia 2) | Como las piezas de construcción | Pizarra de pie. |
+| `ToldoMercado_1` | 7.6 × 6.9 × 6 | Granja (Claudia 3) | Como las piezas de construcción | Mostrador con toldo rojo. |
+| `SillaJardin_1` | 2.2 × 3.4 × 2.2 | Granja (Alfred 1) | Como las piezas de construcción | Silla como las de Alfred. |
+| `MaceteroRustico_1` | 7 × 2.8 × 2.4 | Granja (Alfred 3) | Como las piezas de construcción | Macetero largo con flores. |
+| `BanderinesMercado_1` | 7.7 × 10 × 0.5 | Granja (Trío 3) | Como las piezas de construcción | Dos postes con banderines. |
+| `PilaMadera_1` | 7.4 × 2.4 × 3 | Granja (Juan 2) | Como las piezas de construcción | Tablones rectos apilados. |
+| `FarolRustico_1` | 1.4 × 7 × 1.4 | Granja (Juan 3) | Como las piezas de construcción | Farol de madera, muy recto. |
 | `RampaColina_1` | 10 de ancho, sube 20 en 47 | Colina de flores del pueblo | `ReplicatedStorage.Assets.Town` | Camino en cuesta. Antes no había forma de subir. |
 | `RampaMirador_1`, `_2` | 10 de ancho, suben 20 en 48 y en 46 | Montaña Mirador del pueblo | `ReplicatedStorage.Assets.Town` | Dos tramos de camino en cuesta. Antes no había forma de subir. |

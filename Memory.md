@@ -577,3 +577,15 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Pruebas en Play, sin guardar:** cabaña en la partida real, quitarla dos veces sin ganar gemas, compra y reembolso, compra sin gemas suficientes, farol pagado con monedas, y ventas en dos días. `155/155` tests.
 - **Sin probar:** teléfono (el indicador de gemas es nuevo) y guardar y volver a entrar con gemas en la partida real.
 - Archivos: `src/shared/Core/{HouseCabin,RepairMath,SaveSchema,PlacementGrid,QuestMath}.luau`, `src/shared/Config/{HouseCatalogConfig,GameConfig,Quests/Mia,Quests/Lucas,Quests/Luna,Quests/Flora}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/server/Services/{HouseService,EconomyService,DataService,QuestService}.luau`, `src/server/Modules/PlacementHandler.luau`, `src/client/Controllers/{UIController,PlacementController}.luau`, `src/client/UI/CatalogPanel.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-25 — Tanda 2 de misiones completa: el pueblo
+
+- **Dieciocho misiones nuevas** (32 en total): Claudia, Alfred, el trío del Mercado, Juan, Sofía y Madeline, 1 a 3, en los días de la [línea de tiempo](docs/NPC_TIMELINE.md). Objetos en cajas simples y 15 recuerdos (7 de casa y 8 de granja).
+- **El pueblo cambia con las misiones:** cartel de tu granja en el Mercado, dos sillas en el Vivero, banco y flores en el mirador, cerca arreglada, cartel de Amelia y cuaderno de Madeline con lo que eligió el jugador.
+- **La flor de Alfred** crece en dos días junto a la puerta de la casa, como objeto de misión. No es un cultivo nuevo.
+- **Sistema:** un objeto puede depender de una respuesta (`Choice`), verse solo un rato (`ToStep` con `AfterStep`) y girarse (`Yaw`). Los vecinos tienen 17 frases nuevas que solo salen al terminar una misión.
+- **Cambios respecto al guion:** los premios que piden sistemas sin hacer (recetas, bebidas, descuentos, bonos y flor exclusiva) se cambiaron por monedas, gemas, semillas, materiales y recuerdos. Alfred y Víctor cuentan gallinas de pie, no sentados.
+- **Corregido al probar:** un sitio de la Cafetería caía dentro de una jardinera, la cerca cortaba el camino y dos carteles miraban al lado contrario.
+- **Pruebas en Play, sin guardar:** las 18 recorridas por el jugador automático. En Claudia 1 empezó tras la venta: cargar y vender solo lo cubren las pruebas automáticas. `157/157` tests.
+- **Sin probar:** teléfono, ritmo y caminos a pie con una persona, colocar los recuerdos nuevos en la casa y la granja, y guardar a media misión con la partida real.
+- Archivos: `src/shared/Config/{Quests/Claudia,Quests/Alfred,Quests/Trio,Quests/Juan,Quests/Sofia,Quests/Madeline,Quests/TownProps,QuestConfig,NPCConfig,NPCDialogueConfig,HouseCatalogConfig,BuildConfig,PieceRecipes,GameConfig}.luau`, `src/shared/Core/QuestMath.luau`, `src/shared/ValleyPlaces.luau`, `src/shared/Dev/QuestBot.luau`, `src/server/Services/{QuestService,NPCService}.luau`, `src/client/Controllers/QuestController.luau`, `tests/{QuestMath,NPCConfig}.spec.luau`, `docs/`, `pending_task.md`.

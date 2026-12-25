@@ -103,7 +103,8 @@ My-litle-farm/
 │       │                        # RepairConfig, GridConfig, BuildConfig, HouseCatalogConfig,
 │       │                        # ShopConfig, TransportConfig, PlotLayoutConfig,
 │       │                        # MeasureConfig (lista maestra de medidas), PieceRecipes,
-│       │                        # QuestConfig y Quests/<Personaje> (misiones como datos)
+│       │                        # QuestConfig, Quests/<Personaje> (misiones como datos)
+│       │                        # y Quests/TownProps (objetos de las misiones del pueblo)
 │       ├── Placement/           # PlacementRules (reglas comunes cliente/servidor) y PieceBuilder
 │       ├── Dev/QuestBot.luau    # Jugador automático para probar misiones (solo Studio)
 │       └── Core/                # Lógica pura sin APIs de Roblox: CropMath, ResourceMath,

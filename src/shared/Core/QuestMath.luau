@@ -94,6 +94,27 @@ export type Quest = {
 	Reward: Reward,
 }
 
+-- Objeto del mapa que solo ve quien tiene la misión. Están en QuestConfig.Props.
+export type Prop = {
+	Id: string, -- modelo final opcional en ReplicatedStorage.Assets.Quests/<Id>
+	Quest: string,
+	AfterStep: number?, -- aparece al superar este paso y se queda (con ToStep, hasta ese paso)
+	Step: number?, -- solo se ve durante este paso y en su horario; si se mira, hasta mirarlo
+	ToStep: number?, -- con Step: sigue a la vista hasta este paso
+	Choice: { Name: string, Reply: number }?, -- solo si el jugador eligió esa respuesta
+	Position: { number }?, -- centro de la base
+	Yaw: number?, -- con Position: giro en grados
+	Anchor: string?, -- en lugar de Position: marco que publica el servidor (Ancla_<Lugar>)
+	Offset: { number }?, -- respecto al ancla: derecha, arriba, hacia fuera
+	Event: string?, -- se puede mirar: anota esto y muestra Note (con AfterStep, solo la muestra)
+	Action: string?,
+	Note: { Title: string, Pages: { string } }?,
+	Size: { number },
+	Color: { number },
+	Label: string?,
+	Glow: boolean?, -- con luz propia
+}
+
 export type State = {
 	Step: number,
 	Done: boolean,

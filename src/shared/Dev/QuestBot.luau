@@ -19,8 +19,8 @@ local ValleyPlaces = require(Shared.ValleyPlaces)
 
 local STUCK_SECONDS = 80
 local TOOLS = { "Rake", "Axe", "Pickaxe" }
--- Empiezan por el final: piden cultivar u horas de espera y ya se probaron a mano
-local FROM_LAST_STEP = { Mia_1 = true, Luna_1 = true }
+-- Empiezan más adelante: antes piden cultivar y vender, u horas de espera
+local START_AT = { Mia_1 = 6, Luna_1 = 12, Claudia_1 = 3 }
 
 local QuestBot = {}
 
@@ -124,8 +124,13 @@ local function talkTo(id: string, place: string?, quest)
 end
 
 local function inspect(prop)
-	goTo(ValleyPlaces.PropFrame(prop).Position + Vector3.new(3, 1, 0))
-	task.wait(1)
+	local target = ValleyPlaces.PropFrame(prop).Position
+	goTo(target + Vector3.new(3, 1, 0))
+	task.wait(0.3)
+	-- Bajo un tejado la cámara se acerca a la cabeza: si mira al otro lado, el aviso no sale
+	local camera = Workspace.CurrentCamera
+	camera.CFrame = CFrame.lookAt(camera.CFrame.Position, target)
+	task.wait(0.7)
 	local box = Workspace.Misiones:FindFirstChild(prop.Id)
 	local prompt = if box then box:FindFirstChildWhichIsA("ProximityPrompt", true) else nil
 	if not prompt then
@@ -210,11 +215,12 @@ local function work(quest, step, goal)
 end
 
 local function accept(quest): boolean
-	if FROM_LAST_STEP[quest.Id] then
+	local startAt = START_AT[quest.Id]
+	if startAt then
 		order("Materiales", true)
 		order("Dia", math.max(quest.Day, profile.Day))
 		task.wait(1)
-		order("Mision", `{quest.Id}:{#quest.Steps}`)
+		order("Mision", `{quest.Id}:{startAt}`)
 		task.wait(1.5)
 		return true
 	end
@@ -224,7 +230,9 @@ local function accept(quest): boolean
 	for day = first, first + 6 do
 		order("Dia", day)
 		task.wait(1.5)
-		if profile.QuestOffers[quest.Id] then
+		if profile.Quests[quest.Id] then
+			return true -- empieza sola, sin propuesta
+		elseif profile.QuestOffers[quest.Id] then
 			for _ = 1, 10 do
 				if profile.Quests[quest.Id] then
 					return true

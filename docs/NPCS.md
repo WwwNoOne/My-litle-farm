@@ -164,7 +164,7 @@ Gabriel, Santiago y Manolín están definidos con `Enabled = false` hasta que ex
 
 - **Rutinas y lugares:** `src/shared/Config/NPCConfig.luau`. `Places` son puntos del mapa y `Routine` indica desde qué hora se usa cada grupo. `Inside = true` lo hace entrar en un edificio.
 - **Entre granja y pueblo:** van a pie por el camino, por los puntos de `NPCConfig.Road`, de este a oeste.
-- **Diálogos:** `src/shared/Config/NPCDialogueConfig.luau`. Cada personaje recorre todo su repertorio antes de repetir. Una línea puede depender de la parte del día (`Period`), de las conversaciones previas (`MinTalks`) o del estado del juego (`Flag`).
+- **Diálogos:** `src/shared/Config/NPCDialogueConfig.luau`. Cada personaje recorre todo su repertorio antes de repetir. Una línea puede depender de la parte del día (`Period`), de las conversaciones previas (`MinTalks`) o del estado del juego (`Flag`). El id de una misión también vale como `Flag`: la línea aparece al terminarla.
 - **Anécdotas:** una línea con `Once = "Mia_Columpio"` tiene prioridad, se cuenta una sola vez y queda guardada en la partida.
 - **Hora del valle:** 24 minutos reales por día (`WorldClockConfig`), igual en todos los servidores. También mueve el cielo: atardece sobre las 17:30 y los faroles se encienden a las 17:48.
 - **Animación de reposo:** el campo `Idle` de cada personaje elige una de `NPCConfig.Idles`. Estilosa: Claudia y Sara. Burbujeante: Mia y Sofía. Natural: Luna, Amelia, Madeline y Flora. Hay una comparación en `docs/references/ReposoChicas.jpg`.
@@ -200,11 +200,11 @@ Una misión es una lista de pasos en `src/shared/Config/Quests/<Personaje>.luau`
 - **Calendario:** `Core/StoryCalendar` reparte las misiones según la [línea de tiempo](NPC_TIMELINE.md). El día del jugador sube a las 6:00 mientras juega; tras una ausencia, solo uno.
 - **Antes y después:** `Before` en `NPCConfig` da otra rutina y otros diálogos hasta terminar una misión. `Evening` pone el segundo atuendo por horas.
 - **Recompensas:** monedas, materiales, semillas y recuerdos (de casa o de exterior). Un recuerdo es una pieza del catálogo con `Keepsake = true`: no cuesta nada, solo aparece al ganarla y se coloca tantas veces como se ganó.
-- **Objetos del mapa:** `QuestConfig.Props` los muestra al superar un paso (`AfterStep`) o solo durante él (`Step`). `Anchor` los pone en la ventana o junto a la puerta reales de la casa. Son cajas con la medida del modelo final, que las sustituye si existe en `ReplicatedStorage.Assets.Quests/<Id>`.
+- **Objetos del mapa:** `QuestConfig.Props` los muestra al superar un paso (`AfterStep`) o solo durante él (`Step`). `Anchor` los pone en la ventana o junto a la puerta reales de la casa. `ToStep` limita hasta qué paso se ven, `Choice` los muestra solo si el jugador eligió esa respuesta y `Yaw` los gira. Son cajas con la medida del modelo final, que las sustituye si existe en `ReplicatedStorage.Assets.Quests/<Id>`.
 - **Guardado:** `Quests` y `Keepsakes` en el perfil. Si el jugador se aleja a mitad de una escena, vuelve a empezar al hablar otra vez.
 - **Piezas:** `Core/QuestMath` (reglas), `QuestService` (servidor), `QuestController` y `QuestPanel` (resumen, diario, marcador y avisos).
 - `tests/QuestMath.spec.luau` revisa los textos, productos, lugares y recompensas de todas las misiones.
 
 - **El claro dormido:** en partidas nuevas, el Árbol Mágico, su esencia y Flora no aparecen hasta que Mia 3 los despierta (`Core/ForestStory`). Quien ya tenía mejoras lo encuentra despierto.
 
-**Hechas:** Mia 1 a 3, Lucas 1 a 4, Luna 1 a 3 y Flora 1 a 4 (14 de 57). Para probarlas sin esperar días: [DEV_SETUP.md](DEV_SETUP.md#probar-misiones-sin-esperar).
+**Hechas:** Mia 1 a 3, Lucas 1 a 4, Luna 1 a 3 y Flora 1 a 4 (Tanda 1); Claudia, Alfred, el trío, Juan, Sofía y Madeline, 1 a 3 (Tanda 2). Son 32 de 57. Para probarlas sin esperar días: [DEV_SETUP.md](DEV_SETUP.md#probar-misiones-sin-esperar).

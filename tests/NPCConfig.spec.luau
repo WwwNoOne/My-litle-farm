@@ -90,7 +90,10 @@ return {
 					for _, line in ipairs(list) do
 						checkPages(id, line.Pages)
 						assert(line.Period == nil or PERIODS[line.Period], id)
-						assert(line.Flag == nil or FLAGS[line.Flag], id)
+						assert(
+							line.Flag == nil or FLAGS[line.Flag] or QuestConfig.Get(line.Flag),
+							id
+						)
 						if line.Once then
 							assert(not once[line.Once], `Once repetido: {line.Once}`)
 							once[line.Once] = true

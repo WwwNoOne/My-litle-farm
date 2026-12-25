@@ -81,8 +81,8 @@ Qué hace `start-dev.sh`:
 ### Paso 3 — Conectar Rojo en Studio (UNA sola conexión)
 1. En Roblox Studio, abre el plugin **Rojo** y haz clic en **Connect** (`localhost:34872`).
 2. Verifica en la ventana **Output** de Studio que aparezcan las líneas del **build stamp**:
-   - `[MyLittleFarm][Server] Boot v0.1.4-gemas`
-   - `[MyLittleFarm][Client] Boot v0.1.4-gemas`
+   - `[MyLittleFarm][Server] Boot v0.1.5-pueblo`
+   - `[MyLittleFarm][Client] Boot v0.1.5-pueblo`
 3. ⚠️ **Nunca conectes dos servidores Rojo a la vez** (duplica ModuleScripts y rompe Knit).
 
 ### Probar misiones sin esperar
@@ -92,12 +92,12 @@ Durante Play, en la barra de comandos con la vista **Servidor**. Solo funcionan 
 workspace:SetAttribute("PruebaSinGuardar", true)   -- primero: no toca la partida guardada
 workspace:SetAttribute("PruebaMision", "Luna_1:1") -- salta a ese paso (0 borra la misión)
 workspace:SetAttribute("PruebaHecha", "Luna_1")    -- la da por terminada, sin recompensa
-workspace:SetAttribute("PruebaMateriales", true)   -- monedas, gemas, madera, piedra, manzanas y esencia
+workspace:SetAttribute("PruebaMateriales", true)   -- monedas, gemas, madera, piedra, cosechas y esencia
 workspace:SetAttribute("PruebaDia", 13)            -- día del jugador
 workspace:SetAttribute("PruebaAdelanto", 6)        -- adelanta el reloj 6 horas del valle en total
 ```
 
-**Jugador automático.** Recorre las misiones con los avisos y diálogos reales, en su día y su hora. Va a saltos, así que no comprueba caminos ni ritmo. Vista **Cliente**; no guarda la partida. Las 14 primeras tardan unos 6 minutos y el resultado queda en `workspace.PruebaRegistro`:
+**Jugador automático.** Recorre las misiones con los avisos y diálogos reales, en su día y su hora. Va a saltos, así que no comprueba caminos ni ritmo. Vista **Cliente**; no guarda la partida. Las 14 primeras tardan unos 6 minutos y las 18 del pueblo, unos 8. El resultado queda en `workspace.PruebaRegistro`:
 
 ```lua
 require(game.ReplicatedStorage.Shared.Dev.QuestBot).Run()            -- todas

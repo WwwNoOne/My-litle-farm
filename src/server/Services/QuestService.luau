@@ -461,7 +461,9 @@ local function setupStudioTests()
 				profile.Coins, profile.Wood, profile.Stone = 5000, 200, 200
 				profile.Gems = 500
 				profile.Inventory.Apple = 30
-				profile.Inventory.AppleTree = 5
+				for _, id in ipairs({ "AppleTree", "Turnip", "Carrot", "Strawberry", "Tomato" }) do
+					profile.Inventory[id] = 9
+				end
 				profile.Inventory.MagicEssence = 10
 			end)
 			Workspace:SetAttribute("PruebaMateriales", nil)

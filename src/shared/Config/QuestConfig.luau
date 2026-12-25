@@ -2,28 +2,19 @@
 -- Reúne las misiones de cada habitante y los objetos del mapa que aparecen con ellas.
 
 local QuestMath = require("../Core/QuestMath")
+local Alfred = require("./Quests/Alfred")
+local Claudia = require("./Quests/Claudia")
 local Flora = require("./Quests/Flora")
+local Juan = require("./Quests/Juan")
 local Lucas = require("./Quests/Lucas")
 local Luna = require("./Quests/Luna")
+local Madeline = require("./Quests/Madeline")
 local Mia = require("./Quests/Mia")
+local Sofia = require("./Quests/Sofia")
+local TownProps = require("./Quests/TownProps")
+local Trio = require("./Quests/Trio")
 
-export type Prop = {
-	Id: string, -- modelo final opcional en ReplicatedStorage.Assets.Quests/<Id>
-	Quest: string,
-	AfterStep: number?, -- aparece al superar este paso y se queda
-	Step: number?, -- solo se ve durante este paso y en su horario; si se mira, hasta mirarlo
-	ToStep: number?, -- con Step: sigue a la vista hasta este paso
-	Position: { number }?, -- centro de la base
-	Anchor: string?, -- en lugar de Position: marco que publica el servidor (Ancla_<Lugar>)
-	Offset: { number }?, -- respecto al ancla: derecha, arriba, hacia fuera
-	Event: string?, -- se puede mirar: anota esto y muestra Note
-	Action: string?,
-	Note: { Title: string, Pages: { string } }?,
-	Size: { number },
-	Color: { number },
-	Label: string?,
-	Glow: boolean?, -- con luz propia
-}
+export type Prop = QuestMath.Prop
 
 local QuestConfig = {
 	Quests = {} :: { QuestMath.Quest },
@@ -441,8 +432,23 @@ local QuestConfig = {
 	} :: { Prop },
 }
 
+for _, prop in ipairs(TownProps) do
+	table.insert(QuestConfig.Props, prop)
+end
+
 local byId: { [string]: QuestMath.Quest } = {}
-for _, list in ipairs({ Mia, Lucas, Luna, Flora }) do
+for _, list in ipairs({
+	Mia,
+	Lucas,
+	Luna,
+	Flora,
+	Claudia,
+	Alfred,
+	Trio,
+	Juan,
+	Sofia,
+	Madeline,
+}) do
 	for _, quest in ipairs(list) do
 		table.insert(QuestConfig.Quests, quest)
 		byId[quest.Id] = quest
@@ -453,10 +459,28 @@ table.sort(QuestConfig.Quests, function(a, b)
 	return a.Day < b.Day
 end)
 
+local function matchesChoice(prop: Prop, state: QuestMath.State): boolean
+	local choice = prop.Choice
+	return not choice or state.Choices[choice.Name] == choice.Reply
+end
+
+-- El objeto queda a la vista porque el jugador ya superó su paso.
+function QuestConfig.IsPropLeft(prop: Prop, state: QuestMath.State): boolean
+	local after = prop.AfterStep
+	if not after or not matchesChoice(prop, state) then
+		return false
+	end
+	local last = prop.ToStep
+	return if last
+		then not state.Done and state.Step > after and state.Step <= last
+		else state.Done or state.Step > after
+end
+
 -- El objeto toca en el paso actual y nadie lo ha mirado aún (el horario lo comprueba quien pregunta).
 function QuestConfig.IsPropStep(prop: Prop, state: QuestMath.State): boolean
 	local first = prop.Step
 	return first ~= nil
+		and matchesChoice(prop, state)
 		and not state.Done
 		and state.Step >= first
 		and state.Step <= (prop.ToStep or first)

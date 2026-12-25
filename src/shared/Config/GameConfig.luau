@@ -1,7 +1,7 @@
 --!strict
 
 local GameConfig = {
-	BuildVersion = "0.1.4-gemas",
+	BuildVersion = "0.1.5-pueblo",
 	MaxPlotsPerServer = 10,
 	PrototypePlotCount = 1,
 

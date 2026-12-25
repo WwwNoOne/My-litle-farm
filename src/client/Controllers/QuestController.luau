@@ -188,7 +188,7 @@ local function isPropVisible(prop: QuestConfig.Prop): boolean
 	if not quest or not state then
 		return false
 	elseif prop.AfterStep then
-		return state.Done or state.Step > prop.AfterStep
+		return QuestConfig.IsPropLeft(prop, state)
 	end
 	return QuestConfig.IsPropStep(prop, state)
 		and QuestMath.IsOpen(quest.Steps[state.Step], state, snapshot)
@@ -241,7 +241,7 @@ local function syncProps()
 				box.Material = if prop.Glow then Enum.Material.Neon else Enum.Material.SmoothPlastic
 				box.Anchored = true
 				box.CanQuery = false -- no tapa el toque sobre el puesto
-				box.CanCollide = prop.AfterStep ~= nil
+				box.CanCollide = prop.AfterStep ~= nil and prop.ToStep == nil
 				box.Parent = folder
 				addInspectPrompt(box, prop)
 				if prop.Glow then
@@ -258,6 +258,7 @@ local function syncProps()
 					surface.Parent = box
 					local label = Theme.Label(surface, prop.Label, 48, Theme.WoodDark)
 					label.Size = UDim2.fromScale(1, 1)
+					label.TextScaled = true
 				end
 			end
 		end

@@ -797,5 +797,59 @@ R.NenufarRunico = {
 	box("Caja", { 3, 1, 3 }, { 0, 0, 0 }, "Stone", "SmoothPlastic"),
 	box("Marca", { 1.4, 0.2, 1.4 }, { 0, 1, 0 }, "Glow", "Neon", { Solid = false, Light = 12 }),
 }
+-- Recuerdos de la Tanda 2 (pueblo)
+R.TacoPera = {
+	box("Caja", { 1.2, 1, 1 }, { 0, 0, 0 }, "Yellow", "SmoothPlastic", DECOR),
+}
+R.EstanteHerramientas = {
+	box("Caja", { 3.4, 2.4, 0.4 }, { 0, 0.8, 0 }, "WoodDark", "SmoothPlastic", DECOR),
+}
+R.JarronAromatico = {
+	box("Caja", { 0.9, 1.7, 0.9 }, { 0, 0, 0 }, "Pink", "SmoothPlastic", DECOR),
+}
+R.TarroGalletas = {
+	box("Caja", { 1.1, 1.4, 1.1 }, { 0, 0, 0 }, "Fabric", "SmoothPlastic", DECOR),
+}
+R.OllaMadeline = {
+	box("Caja", { 1.6, 1.1, 1.6 }, { 0, 0, 0 }, "Red", "SmoothPlastic", DECOR),
+}
+R.CestaMadeline = {
+	box("Caja", { 1.8, 1.2, 1.2 }, { 0, 0, 0 }, "WoodLight", "SmoothPlastic", DECOR),
+}
+R.EstanteRecetas = {
+	box("Caja", { 3.4, 5.6, 1.6 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+}
+R.CajaRustica = {
+	box("Caja", { 3.2, 2.2, 2.6 }, { 0, 0, 0 }, "WoodLight", "SmoothPlastic"),
+}
+R.PizarraPrecios = {
+	box("Pizarra", { 3, 4, 0.6 }, { 0, 0, 0 }, "Black", "SmoothPlastic"),
+}
+R.ToldoMercado = {
+	box("Mostrador", { 7, 3, 2.4 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+	box("PosteIzq", { 0.5, 6.4, 0.5 }, { -3.4, 0, 2 }, "WoodDark", "SmoothPlastic"),
+	box("PosteDer", { 0.5, 6.4, 0.5 }, { 3.4, 0, 2 }, "WoodDark", "SmoothPlastic"),
+	box("Toldo", { 7.6, 0.5, 6 }, { 0, 6.4, 0 }, "Red", "SmoothPlastic", DECOR),
+}
+R.SillaJardin = {
+	box("Asiento", { 2.2, 1.6, 2.2 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+	box("Respaldo", { 2.2, 1.8, 0.4 }, { 0, 1.6, 0.9 }, "Wood", "SmoothPlastic"),
+}
+R.MaceteroRustico = {
+	box("Caja", { 7, 1.6, 2.4 }, { 0, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Flores", { 6.4, 1.2, 1.8 }, { 0, 1.6, 0 }, "Pink", "SmoothPlastic", DECOR),
+}
+R.BanderinesMercado = {
+	box("PosteIzq", { 0.5, 10, 0.5 }, { -3.6, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("PosteDer", { 0.5, 10, 0.5 }, { 3.6, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Banderines", { 6.7, 1.4, 0.2 }, { 0, 8.4, 0 }, "Yellow", "SmoothPlastic", DECOR),
+}
+R.PilaMadera = {
+	box("Tablones", { 7.4, 2.4, 3 }, { 0, 0, 0 }, "WoodLight", "SmoothPlastic"),
+}
+R.FarolRustico = {
+	box("Poste", { 0.7, 5.6, 0.7 }, { 0, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Luz", { 1.4, 1.4, 1.4 }, { 0, 5.6, 0 }, "Glow", "Neon", { Solid = false, Light = 16 }),
+}
 
 return table.freeze(PieceRecipes)
