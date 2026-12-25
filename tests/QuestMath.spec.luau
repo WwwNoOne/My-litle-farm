@@ -1,5 +1,6 @@
 --!strict
 
+local ForestStory = require("../src/shared/Core/ForestStory")
 local HouseCatalogConfig = require("../src/shared/Config/HouseCatalogConfig")
 local BuildConfig = require("../src/shared/Config/BuildConfig")
 local CropConfig = require("../src/shared/Config/CropConfig")
@@ -7,10 +8,19 @@ local Keepsakes = require("../src/shared/Core/Keepsakes")
 local NPCConfig = require("../src/shared/Config/NPCConfig")
 local QuestConfig = require("../src/shared/Config/QuestConfig")
 local QuestMath = require("../src/shared/Core/QuestMath")
+local RepairConfig = require("../src/shared/Config/RepairConfig")
 local ShopConfig = require("../src/shared/Config/ShopConfig")
 
 local function snapshot(inventory: any?, cargo: any?, cleared: number?): QuestMath.Snapshot
-	return { Inventory = inventory or {}, Cargo = cargo or {}, Cleared = cleared or 0 }
+	local result = QuestMath.SnapshotOf({ Inventory = inventory, Cargo = cargo }, 12)
+	result.Cleared = cleared or 0
+	return result
+end
+
+local function at(day: number, hour: number): QuestMath.Snapshot
+	local result = snapshot()
+	result.Day, result.Hour = day, hour
+	return result
 end
 
 local function mia(): QuestMath.Quest
@@ -19,7 +29,10 @@ end
 
 local function checkPages(where: string, pages: { string })
 	assert(#pages > 0 and #pages <= 3, `{where}: {#pages} páginas`)
-	for _, page in ipairs(pages) do
+	for _, raw in ipairs(pages) do
+		local speaker, page = QuestMath.SplitPage(raw)
+		assert(string.sub(page, 1, 1) ~= "@", `{where}: hablante mal escrito: {raw}`)
+		assert(not speaker or NPCConfig.Get(speaker), `{where}: no existe {speaker}`)
 		assert(page ~= "" and (utf8.len(page) or 999) <= 130, `{where}: página larga: {page}`)
 	end
 end
@@ -56,7 +69,16 @@ return {
 			local giver = NPCConfig.Get(quest.Giver)
 			assert(giver and giver.Enabled, `{quest.Id}: {quest.Giver}`)
 			local known: { [string]: boolean } = {}
-			checkScene(quest.Id, quest.Offer, known)
+			assert(quest.Day >= 1, quest.Id)
+			if quest.Offer then
+				checkScene(quest.Id, quest.Offer, known)
+			end
+			local events: { [string]: boolean } = {}
+			for _, prop in ipairs(QuestConfig.Props) do
+				if prop.Quest == quest.Id and prop.Event then
+					events[`{prop.Step}:{prop.Event}`] = true
+				end
+			end
 			for index, step in ipairs(quest.Steps) do
 				local where = `{quest.Id} paso {index}`
 				local talks = 0
@@ -66,14 +88,56 @@ return {
 					assert(not goal.Place or NPCConfig.Places[goal.Place], `{where}: lugar`)
 					for _, item in ipairs(goal.Items or {}) do
 						assert(
-							CropConfig.Crops[item] or ShopConfig.ExtraSellPrices[item],
+							goal.Kind == "Clear"
+								or item == "Wood"
+								or item == "Stone"
+								or CropConfig.Crops[item]
+								or ShopConfig.ExtraSellPrices[item],
 							`{where}: {item}`
 						)
+					end
+					if goal.Kind == "Event" then
+						local stage = step.Stage
+						assert(
+							events[`{index}:{goal.Event}`] or (stage and stage.Event == goal.Event),
+							`{where}: nadie anota {goal.Event}`
+						)
+					elseif goal.Kind == "Visit" then
+						assert(goal.Event and goal.Place, where)
+					elseif goal.Kind == "Clear" then
+						assert(#(goal.Items or {}) >= goal.Amount, where)
+					elseif goal.Kind == "Repair" then
+						for _, id in ipairs(goal.Structures or { goal.Structure or "" }) do
+							assert(RepairConfig.Structures[id], where)
+						end
 					end
 					if goal.Kind == "Talk" then
 						talks += 1
 						local npc = NPCConfig.Get(goal.NPC or "")
 						assert(npc and npc.Enabled, where)
+					end
+				end
+				assert(not step.WaitDays or step.RestHint, `{where}: falta RestHint`)
+				for _, hint in ipairs({ step.Hint, step.RestHint or step.Hint }) do
+					assert((utf8.len(hint) or 999) <= 100, `{where}: pista larga`)
+				end
+				local stages = table.clone(step.With or {})
+				for _, other in ipairs(stages) do
+					assert(other.Kind == "Wait", `{where}: los acompañantes solo esperan`)
+				end
+				if step.Stage then
+					table.insert(stages, step.Stage)
+				end
+				local onStage: { [string]: boolean } = {}
+				for _, stage in ipairs(stages) do
+					assert(not onStage[stage.NPC], `{where}: {stage.NPC} dos veces`)
+					onStage[stage.NPC] = true
+					local npc = NPCConfig.Get(stage.NPC)
+					assert(npc and npc.Enabled, where)
+					assert(NPCConfig.Places[stage.Place], where)
+					assert(not stage.From or NPCConfig.Places[stage.From], where)
+					for _, beat in ipairs(stage.Beats or {}) do
+						assert(not beat.To or NPCConfig.Places[beat.To], where)
 					end
 				end
 				assert(talks == (if step.Scene then 1 else 0), `{where}: escena y Talk van juntos`)
@@ -82,16 +146,45 @@ return {
 				end
 				assert(not step.Follow or (NPCConfig.Get(step.Follow) :: any).Kind == "Companion")
 				assert(not step.GiftSeed or CropConfig.Crops[step.GiftSeed], where)
+				if step.Chain then
+					local nextStep = assert(quest.Steps[index + 1], where)
+					assert(
+						nextStep.Scene
+							and not nextStep.WaitDays
+							and #nextStep.Goals == 1
+							and nextStep.Goals[1].NPC == step.Goals[#step.Goals].NPC,
+						`{where}: la escena encadenada es con la misma persona`
+					)
+				end
 			end
 			assert(quest.Steps[#quest.Steps].Scene, `{quest.Id}: debe acabar con una conversación`)
+			assert(
+				string.find(quest.Reward.Text, `{quest.Reward.Gems} gemas`, 1, true),
+				`{quest.Id}: el texto no dice sus gemas`
+			)
 			for itemId in pairs(quest.Reward.Keepsakes) do
 				local def: any = HouseCatalogConfig.GetById(itemId) or BuildConfig.GetById(itemId)
-				assert(def and def.Keepsake and def.CostCoins == 0, `{quest.Id}: {itemId}`)
+				assert(def and def.Keepsake, `{quest.Id}: {itemId}`)
+				assert((def.CostGems or def.CostCoins) == 0, `{quest.Id}: {itemId} tiene precio`)
+			end
+			for seedId in pairs(quest.Reward.Seeds or {}) do
+				assert(CropConfig.Crops[seedId], `{quest.Id}: {seedId}`)
+			end
+			for itemId in pairs(quest.Reward.Items or {}) do
+				assert(
+					itemId == "Wood" or itemId == "Stone" or ShopConfig.ExtraSellPrices[itemId],
+					`{quest.Id}: {itemId}`
+				)
 			end
 		end
 		for _, prop in ipairs(QuestConfig.Props) do
 			local quest = assert(QuestConfig.Get(prop.Quest), prop.Id)
-			assert(prop.AfterStep >= 1 and prop.AfterStep <= #quest.Steps, prop.Id)
+			local step = assert(prop.AfterStep or prop.Step, prop.Id)
+			assert(step >= 1 and step <= #quest.Steps, prop.Id)
+			assert((prop.Position ~= nil) ~= (prop.Anchor ~= nil), prop.Id)
+			if prop.Event then
+				checkPages(prop.Id, assert(prop.Note, prop.Id).Pages)
+			end
 		end
 	end,
 
@@ -117,6 +210,99 @@ return {
 		assert(#QuestMath.ScenePages(scene, state) == #scene.Pages + 1)
 		assert(QuestMath.CompleteTalk(quest, state, 3) and state.Done)
 		assert(not QuestMath.CompleteTalk(quest, state, 3), "no se cobra dos veces")
+	end,
+
+	["Luna 1 spreads her encounters over days and nights"] = function()
+		local quest, state = assert(QuestConfig.Get("Luna_1")), QuestMath.NewState(5)
+		local step = quest.Steps[1]
+		assert(QuestMath.Visibility(step, state, at(5, 19)) == "Hidden")
+		assert(QuestMath.Visibility(step, state, at(6, 12)) == "Quiet")
+		assert(not QuestMath.IsOpen(step, state, at(5, 12)))
+		assert(QuestMath.IsOpen(step, state, at(5, 19)))
+		state.Counts.Huida1 = 1
+		QuestMath.Settle(quest, state, at(5, 19))
+		assert(state.Step == 2 and state.StepDay == 5)
+		state.Counts.Servilleta = 1
+		QuestMath.Settle(quest, state, at(5, 19))
+		assert(state.Step == 3)
+		assert(not QuestMath.IsOpen(quest.Steps[3], state, at(7, 21)), "descansa 3 días")
+		assert(QuestMath.IsOpen(quest.Steps[3], state, at(8, 2)), "la madrugada también es noche")
+		state.Counts.Huida2 = 1
+		state.Counts.Huella = 1
+		QuestMath.Settle(quest, state, at(8, 21))
+		assert(state.Step == 5)
+		assert(QuestMath.Visibility(quest.Steps[5], state, at(12, 21)) == "Quiet")
+		assert(QuestMath.Visibility(quest.Steps[5], state, at(13, 12)) == "Active")
+		state.Counts.Cortina = 1
+		QuestMath.Settle(quest, state, at(13, 21))
+		assert(QuestMath.TalkTarget(quest, state, at(13, 12)) == nil, "de día no está")
+		assert(QuestMath.TalkTarget(quest, state, at(13, 21)) == "Luna")
+		QuestMath.CompleteTalk(quest, state, 1, 13)
+		assert(state.Step == 7)
+		QuestMath.Settle(quest, state, at(13, 21))
+		assert(state.Step == 7, "la rampa sigue rota")
+		local repaired = at(13, 21)
+		repaired.Repaired = { Escalera_6 = true }
+		QuestMath.Settle(quest, state, repaired)
+		assert(state.Step == 8)
+		QuestMath.CompleteTalk(quest, state, 1, 13)
+		state.Counts.Orilla = 1
+		QuestMath.Settle(quest, state, repaired)
+		QuestMath.CompleteTalk(quest, state, 2, 13)
+		QuestMath.CompleteTalk(quest, state, 1, 13)
+		assert(state.Step == 12 and QuestMath.TalkTarget(quest, state, at(13, 12)) == nil)
+		assert(QuestMath.TalkTarget(quest, state, at(14, 12)) == "Luna")
+		assert(QuestMath.CompleteTalk(quest, state, 1, 14) and state.DoneDay == 14)
+	end,
+
+	["Wood, repairs, clearing and upgrades come from the profile"] = function()
+		local world = QuestMath.SnapshotOf({
+			Wood = 9,
+			Inventory = { Apple = 2 },
+			ClearedDebris = { Ramas_3 = true, Piedra_4 = true, Otra = true },
+			RepairedStructures = { Puente_2 = true },
+			MagicUpgrades = { CropGrowthSpeed = 2 },
+			Day = 4,
+		}, 9)
+		local state = QuestMath.NewState()
+		local function progress(goal: any): number
+			goal.Label = ""
+			return QuestMath.Progress(goal, state, world)
+		end
+		assert(progress({ Kind = "Own", Amount = 8, Items = { "Wood" } }) == 8)
+		assert(progress({ Kind = "Own", Amount = 4, Items = { "Stone" } }) == 0)
+		local ids = { "Ramas_3", "Piedra_4", "Hojas_4" }
+		assert(progress({ Kind = "Clear", Amount = 3, Items = ids }) == 2)
+		assert(
+			progress({ Kind = "Repair", Amount = 1, Structures = { "Puente_1", "Puente_2" } }) == 1
+		)
+		assert(progress({ Kind = "Repair", Amount = 1, Structure = "Puente_3" }) == 0)
+		assert(progress({ Kind = "Upgrade", Amount = 1 }) == 1)
+	end,
+
+	["The forest wakes exactly when Flora first speaks"] = function()
+		local quest = assert(QuestConfig.Get(ForestStory.Quest))
+		local step = assert(quest.Steps[ForestStory.WakeStep])
+		assert(step.Goals[1].NPC == "Flora")
+		for index = 1, ForestStory.WakeStep - 1 do
+			for _, goal in ipairs(quest.Steps[index].Goals) do
+				assert(goal.NPC ~= "Flora", "Flora habla antes de despertar el claro")
+			end
+		end
+		local state = QuestMath.NewState()
+		assert(not ForestStory.IsAwake({}, {}))
+		state.Step = ForestStory.WakeStep - 1
+		assert(not ForestStory.IsAwake({ Mia_3 = state }, {}))
+		state.Step = ForestStory.WakeStep
+		assert(ForestStory.IsAwake({ Mia_3 = state }, {}))
+		assert(ForestStory.IsAwake({}, { CropGrowthSpeed = 1 }), "partidas con mejoras")
+	end,
+
+	["A page can be said by someone else"] = function()
+		local speaker, text = QuestMath.SplitPage("@Mia ¡Hola!")
+		assert(speaker == "Mia" and text == "¡Hola!")
+		speaker, text = QuestMath.SplitPage("Escríbeme a esto@aquello")
+		assert(speaker == nil and text == "Escríbeme a esto@aquello")
 	end,
 
 	["What the player already gathered or sold counts"] = function()
@@ -157,6 +343,7 @@ return {
 			Mala = 7,
 		})
 		assert(clean.Mia_1.Step == 1 and clean.Mia_1.Done == false)
+		assert(clean.Mia_1.Opened == 0 and clean.Mia_1.StepDay == 0)
 		assert(clean.Mia_1.Counts.Sell == nil and clean.Mia_1.Counts.Otro == 3)
 		assert(clean.Futura.Step == 4 and clean.Futura.Done and clean.Futura.Choices.Nombre == 2)
 		assert(clean.Mala == nil)

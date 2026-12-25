@@ -275,19 +275,4 @@ return {
 		local pruned = HouseLayout.PruneStyles(h.Walls, h.Styles)
 		assert(pruned["3:V:9,9"] == nil and count(pruned) > 0)
 	end,
-
-	["The starter cabin loads without conflicts and has a door"] = function()
-		local h = newHouse()
-		local list = {}
-		for uid, item in pairs(HouseCatalogConfig.CreateStarterHouseItems()) do
-			table.insert(list, { Uid = uid, Item = item })
-		end
-		table.sort(list, function(a, b)
-			return a.Uid < b.Uid
-		end)
-		for _, entry in ipairs(list) do
-			put(h, piece(entry.Item.ItemId, entry.Item.Gx, entry.Item.Gz))
-		end
-		assert(count(h.Walls, style("Puerta")) == 1 and count(h.Walls) == 14)
-	end,
 }

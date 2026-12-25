@@ -5,6 +5,7 @@
 
 [Mapa general de misiones](#mapa-general-de-misiones) · [Casa y granja](#casa-y-granja) · [Vivero y plaza](#vivero-y-plaza) · [Teatro, sastrería y café](#teatro-sastrería-y-café) · [Bosque, mina y costa](#bosque-mina-y-costa) · [Mercado y oficios](#mercado-y-oficios) · [Encuentros entre vecinos](#encuentros-entre-vecinos) · [Producción y notas técnicas](#producción-y-notas-técnicas)
 
+**Cuándo aparece cada misión:** [Línea de tiempo](NPC_TIMELINE.md).  
 **Referencias base:** [Introducción e historia v2](GDD.md#1-historia-e-introducción-historia-v2) · [Elenco de 22 NPC](NPCS.md) · [Vestuario A/B](NPC_VISUAL_DESIGN.md) · [Mecánicas](MECHANICS.md).  
 **Reserva del autor:** El origen de la pérdida de visión de **Sofía** queda reservado exclusivamente para cuando el autor decida desarrollarlo.
 

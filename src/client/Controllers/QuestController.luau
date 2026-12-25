@@ -14,6 +14,8 @@ local Net = require(Shared:WaitForChild("Net"))
 local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local QuestMath = require(Shared:WaitForChild("Core"):WaitForChild("QuestMath"))
+local ValleyClock = require(Shared:WaitForChild("ValleyClock"))
+local ValleyPlaces = require(Shared:WaitForChild("ValleyPlaces"))
 local UI = script.Parent.Parent:WaitForChild("UI")
 local QuestPanel = require(UI:WaitForChild("QuestPanel"))
 local Theme = require(UI:WaitForChild("Theme"))
@@ -31,10 +33,12 @@ local HEAD_HEIGHT = 7.5
 local panel: any
 local folder: Folder
 local states: QuestMath.States = {}
-local snapshot: QuestMath.Snapshot = { Inventory = {}, Cargo = {}, Cleared = 0 }
+local snapshot: QuestMath.Snapshot = QuestMath.SnapshotOf({}, 12)
+local lastProfile: any = nil
 local known: { [string]: string }? = nil -- paso conocido de cada misión, para avisar de cambios
 local target: Target? = nil
 local offers: { [string]: boolean } = {}
+local talkTargets: { [string]: boolean } = {} -- con quién toca hablar en alguna misión
 local talking = false
 local pendingBanner: { Title: string, Text: string }? = nil
 local objective: Marker
@@ -97,7 +101,7 @@ end
 -- Datos del panel
 ----------------------------------------------------------------
 local function goalText(goal: QuestMath.Goal, state: QuestMath.State): string
-	if goal.Kind == "Talk" then
+	if goal.Amount == 1 and goal.Kind ~= "Own" then
 		return goal.Label
 	end
 	return `{goal.Label} ({QuestMath.Progress(goal, state, snapshot)}/{goal.Amount})`
@@ -107,9 +111,12 @@ local function buildEntry(quest: QuestMath.Quest, state: QuestMath.State): any
 	local step = quest.Steps[state.Step]
 	local lines = {}
 	local hint: string? = nil
+	local quiet = false
 	if not state.Done and step then
-		hint = step.Hint
-		for _, goal in ipairs(step.Goals) do
+		quiet = QuestMath.Visibility(step, state, snapshot) == "Quiet"
+		local resting = snapshot.Day < state.StepDay + (step.WaitDays or 0)
+		hint = if resting then step.RestHint or step.Hint else step.Hint
+		for _, goal in ipairs(if quiet then {} else step.Goals) do
 			table.insert(lines, {
 				Text = goalText(goal, state),
 				Done = QuestMath.IsMet(goal, state, snapshot),
@@ -124,6 +131,7 @@ local function buildEntry(quest: QuestMath.Quest, state: QuestMath.State): any
 		Lines = lines,
 		Reward = quest.Reward.Text,
 		Done = state.Done,
+		Quiet = quiet,
 	}
 end
 
@@ -134,8 +142,12 @@ local function findTarget(quest: QuestMath.Quest, state: QuestMath.State): Targe
 		return { NPC = talk }
 	end
 	for _, goal in ipairs(quest.Steps[state.Step].Goals) do
-		if goal.Place and not QuestMath.IsMet(goal, state, snapshot) then
-			return { Place = goal.Place }
+		if not QuestMath.IsMet(goal, state, snapshot) then
+			if goal.Kind ~= "Talk" and goal.NPC then
+				return { NPC = goal.NPC, Place = goal.Place }
+			elseif goal.Place then
+				return { Place = goal.Place }
+			end
 		end
 	end
 	return nil
@@ -153,11 +165,15 @@ local function announceChanges()
 	end
 	for id, value in pairs(now) do
 		local quest = QuestConfig.Get(id)
-		if quest and before[id] ~= value then
+		local step = if quest then quest.Steps[states[id].Step] else nil
+		if quest and step and before[id] ~= value then
+			local visibility = QuestMath.Visibility(step, states[id], snapshot)
 			if value == "Fin" then
 				pendingBanner = { Title = `¡{quest.Title}!`, Text = quest.Reward.Text }
-			else
-				local goal = quest.Steps[states[id].Step].Goals[1]
+			elseif visibility == "Quiet" then
+				pendingBanner = { Title = quest.Title, Text = "Hay una nota nueva en tu diario" }
+			elseif visibility == "Active" then
+				local goal = step.Goals[1]
 				pendingBanner = {
 					Title = if before[id] then "Nuevo objetivo" else quest.Title,
 					Text = goal.Label,
@@ -167,30 +183,73 @@ local function announceChanges()
 	end
 end
 
+local function isPropVisible(prop: QuestConfig.Prop): boolean
+	local quest, state = QuestConfig.Get(prop.Quest), states[prop.Quest]
+	if not quest or not state then
+		return false
+	elseif prop.AfterStep then
+		return state.Done or state.Step > prop.AfterStep
+	end
+	return QuestConfig.IsPropStep(prop, state)
+		and QuestMath.IsOpen(quest.Steps[state.Step], state, snapshot)
+end
+
+local function addInspectPrompt(parent: Instance, prop: QuestConfig.Prop)
+	local note = prop.Note
+	if not prop.Event or not note then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = prop.Action or "Mirar"
+	prompt.ObjectText = note.Title
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = parent
+	prompt.Triggered:Connect(function()
+		prompt.Enabled = false
+		Knit.GetController("NPCController"):ShowNote(note.Title, note.Pages)
+		Net.Get("QuestInspect"):FireServer(prop.Id)
+		task.delay(3, function()
+			prompt.Enabled = true -- por si el servidor no lo aceptó
+		end)
+	end)
+end
+
 local function syncProps()
 	for _, prop in ipairs(QuestConfig.Props) do
-		local state = states[prop.Quest]
-		local unlocked = state ~= nil and (state.Done or state.Step > prop.AfterStep)
-		if unlocked and not folder:FindFirstChild(prop.Id) then
+		local existing = folder:FindFirstChild(prop.Id)
+		local visible = isPropVisible(prop)
+		if existing and not visible then
+			existing:Destroy()
+		elseif visible and not existing then
 			local size = Vector3.new(prop.Size[1], prop.Size[2], prop.Size[3])
-			local base = Vector3.new(prop.Position[1], prop.Position[2], prop.Position[3])
+			local base = ValleyPlaces.PropFrame(prop)
 			local assets = ReplicatedStorage:FindFirstChild("Assets")
 			local quests = if assets then assets:FindFirstChild("Quests") else nil
 			local art = if quests then quests:FindFirstChild(prop.Id) else nil
 			if art and art:IsA("Model") then
 				local clone = art:Clone()
-				clone:PivotTo(CFrame.new(base))
+				clone:PivotTo(base)
 				clone.Parent = folder
+				addInspectPrompt(clone.PrimaryPart or clone, prop)
 			else
 				local box = Instance.new("Part")
 				box.Name = prop.Id
 				box.Size = size
-				box.Position = base + Vector3.new(0, size.Y / 2, 0)
+				box.CFrame = base * CFrame.new(0, size.Y / 2, 0)
 				box.Color = Color3.fromRGB(prop.Color[1], prop.Color[2], prop.Color[3])
-				box.Material = Enum.Material.SmoothPlastic
+				box.Material = if prop.Glow then Enum.Material.Neon else Enum.Material.SmoothPlastic
 				box.Anchored = true
 				box.CanQuery = false -- no tapa el toque sobre el puesto
+				box.CanCollide = prop.AfterStep ~= nil
 				box.Parent = folder
+				addInspectPrompt(box, prop)
+				if prop.Glow then
+					local glow = Instance.new("PointLight")
+					glow.Color = box.Color
+					glow.Range = 10
+					glow.Parent = box
+				end
 				if prop.Label then
 					local surface = Instance.new("SurfaceGui")
 					surface.Face = Enum.NormalId.Back
@@ -206,30 +265,45 @@ local function syncProps()
 end
 
 local function onProfile(profile: any)
+	lastProfile = profile
 	states = if typeof(profile.Quests) == "table" then profile.Quests else {}
-	snapshot = {
-		Inventory = profile.Inventory or {},
-		Cargo = profile.Cargo or {},
-		Cleared = QuestMath.CountTrue(profile.ClearedDebris or {}),
-	}
+	snapshot = QuestMath.SnapshotOf(profile, ValleyClock.Hour())
 
-	local active, done = {}, {}
+	local active, quiet, done = {}, {}, {}
+	local openOffers = profile.QuestOffers or {}
 	target = nil
 	offers = {}
+	talkTargets = {}
 	local idle: string? = nil
 	for _, quest in ipairs(QuestConfig.Quests) do
 		local state = states[quest.Id]
 		if not state then
-			if QuestMath.IsAvailable(quest, states, snapshot) and not offers[quest.Giver] then
+			if
+				openOffers[quest.Id]
+				and QuestMath.IsAvailable(quest, states, snapshot)
+				and not offers[quest.Giver]
+			then
 				offers[quest.Giver] = true
 				idle = idle or `{displayName(quest.Giver)} quiere contarte algo`
 			end
 		elseif state.Done then
 			table.insert(done, 1, buildEntry(quest, state))
 		elseif quest.Steps[state.Step] then
-			table.insert(active, buildEntry(quest, state))
-			target = target or findTarget(quest, state)
+			local visibility = QuestMath.Visibility(quest.Steps[state.Step], state, snapshot)
+			if visibility == "Active" then
+				table.insert(active, buildEntry(quest, state))
+				target = target or findTarget(quest, state)
+				local talk = QuestMath.TalkTarget(quest, state, snapshot)
+				if talk then
+					talkTargets[talk] = true
+				end
+			elseif visibility == "Quiet" then
+				table.insert(quiet, buildEntry(quest, state))
+			end
 		end
+	end
+	for _, entry in ipairs(quiet) do
+		table.insert(active, entry)
 	end
 	for _, entry in ipairs(done) do
 		table.insert(active, entry)
@@ -260,9 +334,10 @@ local function updateMarkers()
 	if target and not talking then
 		if target.NPC then
 			goal = npcPosition(target.NPC)
-		elseif target.Place then
-			local place = NPCConfig.Places[target.Place]
-			goal = Vector3.new(place.X, place.Y + HEAD_HEIGHT + 2, place.Z)
+		end
+		if not goal and target.Place then
+			local spot = ValleyPlaces.Spot(target.Place)
+			goal = spot + Vector3.new(0, HEAD_HEIGHT + 2, 0)
 		end
 	end
 	placeMarker(objective, goal, true)
@@ -277,6 +352,11 @@ local function updateMarkers()
 		local show = offers[id] and hasBody and not talking
 		placeMarker(marker, if show then position else nil, false)
 	end
+end
+
+-- ¿Tiene esta persona algo de una misión para el jugador?
+function QuestController:IsExpectedBy(npcId: string): boolean
+	return talkTargets[npcId] == true or offers[npcId] == true
 end
 
 function QuestController:KnitStart()
@@ -303,11 +383,33 @@ function QuestController:KnitStart()
 			onProfile(profile)
 		end
 	end)
+	-- Los horarios de las misiones van por horas en punto
+	local shownHour = -1
+	Workspace:GetAttributeChangedSignal("HoraValle"):Connect(function()
+		local whole = math.floor(ValleyClock.Hour())
+		if whole ~= shownHour and lastProfile then
+			shownHour = whole
+			onProfile(lastProfile)
+		end
+	end)
+	local function onHouseChanged()
+		for _, prop in ipairs(QuestConfig.Props) do
+			local existing = if prop.Anchor then folder:FindFirstChild(prop.Id) else nil
+			if existing then
+				existing:Destroy()
+			end
+		end
+		syncProps()
+	end
+	Workspace:GetAttributeChangedSignal("Ancla_VentanaCasa"):Connect(onHouseChanged)
+	Workspace:GetAttributeChangedSignal("Ancla_PorcheCasa"):Connect(onHouseChanged)
+	local people = Knit.GetController("NPCController")
 	task.spawn(function()
 		while true do
 			-- El catálogo y el editor necesitan la pantalla despejada
 			local mode = ui:GetActiveMode()
 			local clear = not talking
+				and not people:IsNoteOpen()
 				and not ui:IsModalOpen()
 				and mode ~= "Build"
 				and mode ~= "House"

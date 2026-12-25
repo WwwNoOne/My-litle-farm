@@ -100,6 +100,7 @@ function DialoguePanel.new(onChoice: (string) -> ())
 		_more = more,
 		_options = options,
 		_onChoice = onChoice,
+		_names = {} :: { string },
 		_pages = {} :: { string },
 		_page = 0,
 		_optionsHeight = 0,
@@ -165,6 +166,7 @@ function DialoguePanel:_write(page: number)
 	-- Solo la última página reserva sitio para las opciones
 	local extra = if page >= #self._pages then self._optionsHeight else 0
 	self._frame.Size = UDim2.fromOffset(WIDTH, TEXT_HEIGHT + extra + 6)
+	self._tag.Text = self._names[page] or self._names[1] or ""
 	local content = self._pages[page] or ""
 	self._text.Text = content
 	self._text.MaxVisibleGraphemes = 0
@@ -192,14 +194,20 @@ function DialoguePanel:Advance()
 	end
 end
 
-function DialoguePanel:Show(name: string, pages: { string }, choices: { Option }, isScene: boolean?)
+-- names: quién dice cada página; con uno solo vale para todas.
+function DialoguePanel:Show(
+	names: { string },
+	pages: { string },
+	choices: { Option },
+	isScene: boolean?
+)
 	local columns = if isScene then 1 else math.min(COLUMNS, #choices)
 	local rows = math.ceil(#choices / columns)
 	local height = rows * (OPTION_HEIGHT + OPTION_GAP)
 	self._optionsHeight = height
 	self._options.Size = UDim2.new(1, -36, 0, height - OPTION_GAP)
 	self._grid.CellSize = UDim2.new(1 / columns, -OPTION_GAP, 0, OPTION_HEIGHT)
-	self._tag.Text = name
+	self._names = names
 	self._pages = pages
 	self._choices = choices
 	self.Gui.Enabled = true

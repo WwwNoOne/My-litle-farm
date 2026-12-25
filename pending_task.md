@@ -6,9 +6,17 @@
 
 ## Para retomar en la próxima sesión · anotado el 25 de diciembre de 2026
 - [x] **Sistema de misiones y Mia 1** (*La revancha de la inspectora*), con objetos en graybox. Falta que el autor la juegue y revise el tono.
-- [ ] **Siguiente: Luna 1.** Necesita escenas nocturnas, red de insectos y luciérnagas. Después, Mia 2-3, Lucas, Flora y Luna 2-3.
-- [ ] **Flora y el Árbol Mágico ocultos en partidas nuevas** hasta Mia 3, manteniendo el acceso a quien ya compró mejoras. Se hará con Mia 3: es propuesta de Claude, el autor puede cambiarla.
-- [ ] **Piloto de Luna:** probar [La luz que faltaba](docs/NPC_STORIES.md#03--luna--la-noche-de-las-luciérnagas) con los dos primeros encuentros, ventana/umbral, reparación previa o durante la misión, subida por `Escalera_6`, liberación y reencuentro (Misiones 2 y 3 ya aprobadas). Continuar después con Tanda 1 (Mia, Lucas y Flora). Reservar el pasado de Sofía para el autor.
+- [x] **[Línea de tiempo de las misiones](docs/NPC_TIMELINE.md)** aprobada y calendario por días programado. El autor lo jugará para ajustar el ritmo.
+- [x] **Luna 1** (*La luz que faltaba*), con objetos en graybox. Falta que el autor la juegue y revise el tono y el ritmo.
+- [ ] **Revisión del autor, al final:** jugará las misiones cuando estén todas, para ver los errores que salen al juntarlas (decisión del 25 de diciembre de 2026). Entonces se ajustan ritmo y tono. No parar a pedirle revisión entre misiones.
+- [x] **Tanda 1 completa:** Mia 1-3, Lucas 1-4, Luna 1-3 y Flora 1-4 (14 misiones), recorridas en Studio por un jugador automático.
+- [x] **Casa siempre en pie y gemas aparte** (`v0.1.4-gemas`): cabaña plantilla automática y casa pagada con gemas. Probado en Studio.
+- [ ] **Revisar los números de las gemas** al jugar: 10 al empezar, 3 por la primera venta de cada día y 10 o 15 por misión. Los precios son los antiguos divididos entre 10. Son propuesta de Claude.
+- [ ] **Siguiente: Tanda 2 de misiones** (Claudia, trío, Alfred, Juan, Sofía y Madeline), por decisión del autor. Las mejoras de herramientas y la cocina quedan para después.
+- [ ] **Captura nocturna de insectos con Luna** como actividad repetible tras Luna 2: sin hacer, solo está la de la misión.
+- [ ] **Rampas a la Colina de flores y la Montaña Mirador:** son cajas provisionales. Decidir su aspecto final.
+- [ ] Probar Luna 1 en un teléfono, con la casa remodelada, y guardando a media misión con la partida real.
+- [x] **El claro del Árbol Mágico duerme en partidas nuevas** hasta Mia 3 (día 19), y quien ya compró mejoras lo encuentra despierto. Es propuesta de Claude: el autor puede cambiarla.
 - [ ] **Animaciones de reposo:** Estilosa, Burbujeante y Natural ya están puestas, pero el reparto entre las chicas es una propuesta. Confirmarlo con el autor. Falta ver quietas a Sofía, Madeline y Luna.
 - [ ] **Camino granja ↔ pueblo:** hecho directo y corto, como pidió el autor. Decidir más adelante si lleva paisaje o cosas que encontrar. Falta medirlo en móvil.
 
@@ -36,8 +44,10 @@
 - [x] Replantear el guion de los 22 habitantes con pistas visibles, acciones del jugador y diálogos cortos. Incorporar la historia de Luna y las luciérnagas e investigar Genshin Impact.
 - [x] Revisar y aprobar con el autor el guion definitivo de los 22 habitantes en [docs/NPC_STORIES.md](docs/NPC_STORIES.md) (18 fichas, **57 misiones** de 3–4 por personaje/grupo, diálogos interactivos, recompensas, uso de zonas de exploración, trasfondo actualizado de los abuelos de Mia/Flora en [docs/GDD.md](docs/GDD.md) y [docs/NPCS.md](docs/NPCS.md), Flora disfrazada con `NPC_Flora_B` y el **Gran Aniversario del Pueblo**).
 - [x] Sistema de misiones, diálogos con respuestas y recompensas (`Bloque J`).
-- [ ] Escribir las misiones de la Tanda 1 (Luna, Mia, Lucas y Flora). Hecha: Mia 1.
-- [ ] Verificar en Studio el acceso a la ventana y la ruta hasta la orilla alta por Escalera_6. Probar la reanudación de la misión al amanecer o reconectar. Pendientes los regalos y actuaciones del pueblo.
+- [x] Escribir las misiones de la Tanda 1 (Luna, Mia, Lucas y Flora). Hechas: todas, 14.
+- [x] Ventana, ruta a la orilla por `Escalera_6` y reintento tras el amanecer comprobados en Studio.
+- [ ] Regalos y actuaciones del pueblo.
+- [ ] Pasado de Sofía: reservado al autor.
 - [ ] Encargos 5/2/3 completos. Hoy Mia y Lucas solo saben regar y acompañar.
 - [x] Día y noche visibles según la hora del valle, con faroles que se encienden al anochecer.
 - [x] Animación de reposo de las chicas: Estilosa, Burbujeante y Natural, repartidas por personalidad.

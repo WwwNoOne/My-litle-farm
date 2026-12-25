@@ -6,7 +6,7 @@ El objetivo es una interfaz cozy, limpia y cómoda en PC y teléfono. El jugador
 
 ## 1. HUD y mano libre
 
-- Indicador compacto de monedas y acceso a la mochila/inventario en la parte superior de la pantalla.
+- Indicadores compactos de monedas y de gemas (solo para la casa) y acceso a la mochila/inventario en la parte superior de la pantalla.
 - Barra inferior con los accesos a mano libre, herramientas, bolsa de semillas, construcción y editor de casa.
 - Resaltar la herramienta o modo activo de manera discreta y mantener los iconos reconocibles.
 - La mano libre permite recoger frutos, plantas silvestres, recursos y escombros pequeños mediante clic o toque directo.
@@ -91,7 +91,8 @@ Las tiendas del pueblo, la venta de productos, el árbol mágico, los productos 
 ### Misiones y conversaciones
 
 - **Resumen:** debajo del estado, arriba a la izquierda, con la misión actual y sus objetivos. Al tocarlo se abre el diario. Se oculta al conversar, construir o abrir un panel.
-- **Diario:** una misión por página, las activas primero. Sin desplazamiento.
+- **Diario:** una misión por página, las activas primero. Sin desplazamiento. Una misión en espera deja solo una nota y no aparece en el resumen.
+- **Notas:** lo que el jugador mira (una servilleta, una huella) usa el cuadro de conversación, con un botón «Cerrar».
 - **Marcadores:** `!` sobre quien tiene una misión nueva y `▼` con la distancia sobre el objetivo.
 - **Respuestas de una escena:** una debajo de otra, a todo el ancho. Las opciones normales van en filas de tres.
 

@@ -17,7 +17,10 @@ local MagicForestController = Knit.CreateController({
 	Name = "MagicForestController",
 })
 
+local ASLEEP_WEIGHT = 0.35 -- dormido: algo de penumbra, sin su luz
+
 local weight = 0
+local awake = false
 
 local function getGoalWeight(): number
 	local char = Players.LocalPlayer.Character
@@ -77,7 +80,12 @@ end
 
 -- Cuánto domina la luz del claro (0 a 1). La aplica ValleyLightController.
 function MagicForestController:GetWeight(): number
-	return weight
+	return if awake then weight else weight * ASLEEP_WEIGHT
+end
+
+-- Lo decide MagicGlowController según la historia.
+function MagicForestController:SetAwake(value: boolean)
+	awake = value
 end
 
 function MagicForestController:KnitStart()
@@ -91,7 +99,7 @@ function MagicForestController:KnitStart()
 		end
 
 		weight = MagicForestMath.Approach(weight, goal, Config.BlendPerSecond * dt)
-		local parent = if weight > 0 then Workspace else nil
+		local parent = if weight > 0 and awake then Workspace else nil
 		if swirl.Parent ~= parent then
 			swirl.Parent = parent
 		end

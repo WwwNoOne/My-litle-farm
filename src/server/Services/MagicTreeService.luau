@@ -235,6 +235,16 @@ function MagicTreeService:OpenForPlayer(player: Player)
 		})
 		return
 	end
+	if not Knit.GetService("QuestService"):IsForestAwake(player) then
+		Net.Get("ResourceFeedback"):FireClient(player, {
+			ItemId = "Hint",
+			Amount = 0,
+			VisualKind = "None",
+			Origin = Vector3.zero,
+			Message = "Un árbol inmenso. Parece dormido",
+		})
+		return
+	end
 	DataService:PushProfile(player)
 	Net.Get("OpenMagicTree"):FireClient(player)
 end
@@ -244,7 +254,10 @@ function MagicTreeService:_handlePurchase(player: Player, rawNodeId: unknown)
 		return
 	end
 	local DataService = Knit.GetService("DataService")
-	if DataService:IsCarryingCargo(player) then
+	if
+		DataService:IsCarryingCargo(player)
+		or not Knit.GetService("QuestService"):IsForestAwake(player)
+	then
 		return
 	end
 	if not isPlayerNearTree(player) then
@@ -331,7 +344,7 @@ function MagicTreeService:_awardEssence(
 	reasonText: string,
 	origin: Vector3
 )
-	if amount <= 0 then
+	if amount <= 0 or not Knit.GetService("QuestService"):IsForestAwake(player) then
 		return
 	end
 	local DataService = Knit.GetService("DataService")

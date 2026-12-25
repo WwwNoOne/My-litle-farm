@@ -3,7 +3,8 @@
 --   { Pages = { "Primera página.", "Segunda página." }, Once = "Mia_Columpio", MinTalks = 3 }
 -- Period = "Morning" | "Afternoon" | "Night" la limita a una parte del día.
 -- MinTalks = conversaciones previas. Once = se cuenta una sola vez en la partida (id único).
--- Flag = estado del juego: "HasCrops", "Carrying", "MagicStarted", "BridgeRepaired", "Following".
+-- Flag = estado del juego: "HasCrops", "Carrying", "MagicStarted", "BridgeRepaired", "Following",
+-- "Servilleta" (encontró el dibujo de Luna y aún no la conoce bien).
 
 local DialogueMath = require("../Core/DialogueMath")
 
@@ -416,6 +417,14 @@ local Dialogue: { [string]: Repertoire } = {
 		},
 		Hello = { "Hola…", "Huele a miel.", "Pasa, pasa." },
 		Talk = {
+			{
+				Pages = {
+					"¿Buscas a quien dibuja polillas en mis servilletas? Yo no digo nada.",
+					"Solo digo que los menús no suelen tener ojos por encima.",
+				},
+				Flag = "Servilleta",
+				Once = "Amelia_Menu",
+			},
 			l("Una cucharada de miel arregla casi todo. Dos arreglan el resto."),
 			l("Luna llega con sueño y con historias de polillas. Me gustan las dos cosas."),
 			l("Si el café se enfría, no pasa nada. Lo llamamos «café tranquilo»."),
@@ -429,6 +438,36 @@ local Dialogue: { [string]: Repertoire } = {
 			later(7, "Me gusta cuando vienes. No hace falta hablar todo el tiempo."),
 		},
 		Bye = { "Ve despacio…", "Hasta luego.", "Dulce día." },
+	},
+	-- Luna hasta terminar «La luz que faltaba»
+	Luna_Timida = {
+		First = {
+			"¡Ah! Perdona. No te oí llegar. ¿Café?",
+			"Soy Luna. Atiendo la caja. Es… más fácil hablar con la caja.",
+		},
+		Greetings = {
+			l("Hola. …¿Café?"),
+			at("Afternoon", "Hola… perdona, anoche dormí poco."),
+		},
+		Hello = { "¡Ah!", "Hola…", "…" },
+		Talk = {
+			{
+				Pages = {
+					"¿Esa servilleta? No es mía. Las alas tampoco.",
+					"(Se tapa la cara con el menú. Lo tiene del revés.)",
+				},
+				Flag = "Servilleta",
+				Once = "Luna_Menu",
+			},
+			l("El café está caliente. El té también. Yo… un poco."),
+			l("Si no dices nada un rato, no me molesta. Al contrario."),
+			l("¿Esto? Un dibujo. No. Una lista. De… azúcar."),
+			l("Amelia habla con los clientes. Yo cuento el cambio."),
+			l("Hay una polilla en el toldo. No la mires fijo, que se va."),
+			l("Me gustan los sitios sin faroles. Y sin preguntas."),
+			l("Trabajo hasta las seis. Después… después nada. Me voy a casa. Sí."),
+		},
+		Bye = { "Adiós. …Gracias.", "Hasta luego.", "(Vuelve a su cuaderno.)" },
 	},
 	Luna = {
 		First = {

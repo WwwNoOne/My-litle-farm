@@ -16,6 +16,7 @@ local DebrisConfig = require(Shared:WaitForChild("Config"):WaitForChild("DebrisC
 local RepairConfig = require(Shared:WaitForChild("Config"):WaitForChild("RepairConfig"))
 local InteractionRules = require(Shared:WaitForChild("Core"):WaitForChild("InteractionRules"))
 local RepairMath = require(Shared:WaitForChild("Core"):WaitForChild("RepairMath"))
+local TownRamps = require(script.Parent.Parent:WaitForChild("Modules"):WaitForChild("TownRamps"))
 
 type DebrisRecord = {
 	Model: Model,
@@ -649,7 +650,17 @@ function PlotService:_handleRepairStructure(player: Player, rawTarget: unknown)
 	})
 end
 
+-- Muestra reparado todo lo que el perfil ya tiene reparado.
+function PlotService:ShowRepaired(profile: any)
+	for _, rec in pairs(repairByModel) do
+		if profile.RepairedStructures[rec.Def.Id] == true and not rec.IsRepaired then
+			applyRepairedState(rec)
+		end
+	end
+end
+
 function PlotService:KnitStart()
+	TownRamps.Build()
 	-- Registrar Capa 4 (escombros permanentes)
 	local debrisFolder = Workspace:FindFirstChild("Parcela_Capa4_Escombros")
 	if debrisFolder then
@@ -720,11 +731,7 @@ function PlotService:KnitStart()
 		end
 
 		if typeof(profile.RepairedStructures) == "table" then
-			for _, rec in pairs(repairByModel) do
-				if profile.RepairedStructures[rec.Def.Id] == true and not rec.IsRepaired then
-					applyRepairedState(rec)
-				end
-			end
+			self:ShowRepaired(profile)
 		end
 	end)
 end

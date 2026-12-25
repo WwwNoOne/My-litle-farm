@@ -11,6 +11,7 @@ export type BuildItemDef = {
 	CostCoins: number,
 	CostWood: number,
 	CostStone: number,
+	Keepsake: boolean?, -- se gana en una misión: no se compra
 	ModelName: string, -- arte final opcional en ReplicatedStorage.Assets.Buildings/<ModelName>
 	ShortIcon: string,
 	Description: string,
@@ -418,6 +419,44 @@ local BuildConfig = {
 			ModelName = "FuenteExterior_1",
 			ShortIcon = "FU",
 			Description = "Fuente de piedra para el centro de tu granja.",
+		},
+
+		-- Recuerdos de misiones
+		{
+			Id = "BancoMerienda",
+			DisplayName = "Banco de Merienda",
+			SizeId = "Deco_P_Largo",
+			CostCoins = 0,
+			CostWood = 0,
+			CostStone = 0,
+			Keepsake = true,
+			ModelName = "BancoMerienda_1",
+			ShortIcon = "BE",
+			Description = "Una tabla sobre dos piedras planas, como el de la isla.",
+		},
+		{
+			Id = "BancoFlorido",
+			DisplayName = "Banquito Florido",
+			SizeId = "Deco_P_Largo",
+			CostCoins = 0,
+			CostWood = 0,
+			CostStone = 0,
+			Keepsake = true,
+			ModelName = "BancoFlorido_1",
+			ShortIcon = "BF",
+			Description = "Un banco de Lucas al que le salió una flor de luz.",
+		},
+		{
+			Id = "NenufarRunico",
+			DisplayName = "Nenúfar Rúnico",
+			SizeId = "Deco_P_Cubo",
+			CostCoins = 0,
+			CostWood = 0,
+			CostStone = 0,
+			Keepsake = true,
+			ModelName = "NenufarRunico_1",
+			ShortIcon = "NR",
+			Description = "Una piedra con la marca de Flora, que brilla de noche.",
 		},
 	} :: { BuildItemDef },
 }

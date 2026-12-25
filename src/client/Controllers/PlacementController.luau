@@ -554,11 +554,11 @@ local function updatePreview(session: Session)
 			problem = "Quita primero lo que está encima o colgado"
 		end
 	elseif not problem then
-		local wood, stone, coins = uiController:GetResources()
+		local wood, stone, coins = uiController:GetResources(domain.Currency)
 		local affordable, missing =
 			RepairMath.CanAfford(wood, stone, coins, PlacementRules.GetCost(def))
 		if not affordable then
-			problem = `Te falta: {RepairMath.FormatMissingSummary(missing)}`
+			problem = `Te falta: {RepairMath.FormatMissingSummary(missing, domain.Currency)}`
 		end
 		problem = PlacementRules.FindKeepsakeProblem(def, uiController:GetProfile()) or problem
 	end

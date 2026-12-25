@@ -44,7 +44,10 @@ export type SavedHouseItem = {
 	RotDeg: number,
 	Level: number,
 	Finish: string?,
+	Free: boolean?,
 }
+
+local COINS_PER_GEM = 10 -- las piezas de casa antiguas se pagaban con monedas
 
 local SaveSchema = {
 	CURRENT_VERSION = 3,
@@ -182,6 +185,7 @@ local function sanitizeHouseItems(raw: unknown): { [string]: SavedHouseItem }
 					RotDeg = sanitizeNumber(v.RotDeg, 0, -math.huge),
 					Level = math.clamp(sanitizeNumber(v.Level, 1, 1), 1, 4),
 					Finish = if table.find(HouseLayout.Finishes, v.Finish) then v.Finish else nil,
+					Free = if v.Free == true then true else nil,
 				}
 			end
 		end
@@ -300,10 +304,13 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 
 	return {
 		SchemaVersion = SaveSchema.CURRENT_VERSION,
-		Coins = sanitizeNumber(src.Coins, defaults.Coins or 25, 0) + refund,
+		Coins = sanitizeNumber(src.Coins, defaults.Coins or 25, 0),
+		Gems = sanitizeNumber(src.Gems, defaults.Gems or 0, 0) + math.ceil(refund / COINS_PER_GEM),
+		GemDay = sanitizeNumber(src.GemDay, 0, 0),
 		Wood = sanitizeNumber(src.Wood, defaults.Wood or 0, 0),
 		Stone = sanitizeNumber(src.Stone, defaults.Stone or 0, 0),
 		Day = sanitizeNumber(src.Day, defaults.Day or 1, 1),
+		DayStamp = sanitizeNumber(src.DayStamp, 0, 0),
 		Level = sanitizeNumber(src.Level, defaults.Level or 1, 1),
 		EquippedTool = "Fist",
 		ToolLevels = mergedToolLevels,
@@ -322,13 +329,13 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		PlacedStructures = structures,
 		HouseItems = houseItems,
 		HouseWalls = houseWalls,
-		HouseInitialized = src.HouseInitialized == true,
 		TilledSoils = sanitizeSoils(src.TilledSoils),
 		PlantedCrops = sanitizeCrops(src.PlantedCrops),
 		MagicUpgrades = MagicTreeMath.SanitizeUpgrades(src.MagicUpgrades, MagicTreeConfig.Nodes),
 		NPCTalks = sanitizeCountMap(src.NPCTalks),
 		NPCSeen = sanitizeBoolMap(src.NPCSeen),
 		Quests = QuestMath.Sanitize(src.Quests),
+		QuestOffers = sanitizeCountMap(src.QuestOffers),
 		Keepsakes = sanitizeCountMap(src.Keepsakes),
 	}
 end

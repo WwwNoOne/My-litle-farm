@@ -90,6 +90,7 @@ local loadPriceSort: string = "PriceDesc" -- "PriceDesc" | "PriceAsc"
 -- Snapshot de perfil recibido del servidor
 local profileState: { [string]: any } = {
 	Coins = 25,
+	Gems = 0,
 	Wood = 0,
 	Stone = 0,
 	Day = 1,
@@ -107,6 +108,7 @@ local profileState: { [string]: any } = {
 -- Referencias de nodos UI para refresco reactivo
 local statusLabel: TextLabel? = nil
 local coinsLabel: TextLabel? = nil
+local gemsLabel: TextLabel? = nil
 local cargoHudButton: TextButton? = nil
 local inventoryHudButton: TextButton? = nil
 local toastLabel: TextLabel? = nil
@@ -500,6 +502,9 @@ local function refreshTopHud()
 	end
 	if coinsLabel then
 		coinsLabel.Text = `{profileState.Coins or 0} M`
+	end
+	if gemsLabel then
+		gemsLabel.Text = `{profileState.Gems or 0} gemas`
 	end
 	if cargoHudButton then
 		local tierId = if typeof(profileState.TransportTier) == "string"
@@ -1435,6 +1440,21 @@ local function buildUI()
 	cLbl.Parent = coinsPill
 	coinsLabel = cLbl
 
+	local gemsPill = Instance.new("Frame")
+	gemsPill.Name = "Gemas"
+	gemsPill.AnchorPoint = Vector2.new(1, 0)
+	gemsPill.Position = UDim2.new(1, -154, 0, 10)
+	gemsPill.Size = UDim2.new(0, 104, 0, 36)
+	gemsPill.BackgroundColor3 = C_CREAM
+	gemsPill.Parent = gui
+	addCorner(gemsPill, 12)
+	addStroke(gemsPill, C_WOOD, 2)
+	local gLbl = cLbl:Clone()
+	gLbl.TextSize = 14
+	gLbl.Text = "0 gemas"
+	gLbl.Parent = gemsPill
+	gemsLabel = gLbl
+
 	local invBtn = Instance.new("TextButton")
 	invBtn.Name = "OpenInventoryBtn"
 	invBtn.AnchorPoint = Vector2.new(1, 0)
@@ -1972,7 +1992,7 @@ local function buildUI()
 			Name = name,
 			Domain = domain,
 			GetResources = function()
-				return profileState.Wood or 0, profileState.Stone or 0, profileState.Coins or 0
+				return UIController:GetResources(domain.Currency)
 			end,
 			GetProfile = function()
 				return profileState
@@ -2773,9 +2793,9 @@ function UIController:GetProfile(): any
 	return profileState
 end
 
--- Madera, piedra y monedas disponibles
-function UIController:GetResources(): (number, number, number)
-	return profileState.Wood or 0, profileState.Stone or 0, profileState.Coins or 0
+-- Madera, piedra y dinero disponible: monedas en la granja, gemas en la casa
+function UIController:GetResources(currency: "Coins" | "Gems"): (number, number, number)
+	return profileState.Wood or 0, profileState.Stone or 0, profileState[currency] or 0
 end
 
 -- El botón Casa se ve apagado mientras el personaje está lejos de su casa.

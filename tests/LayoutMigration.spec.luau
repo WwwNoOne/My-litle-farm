@@ -228,7 +228,6 @@ return {
 		local raw = {
 			SchemaVersion = 1,
 			Coins = 10,
-			HouseInitialized = true,
 			PlacedStructures = { ["7"] = { BuildId = "Silo", Gx = 3, Gz = 4, RotDeg = 0 } },
 			HouseItems = oldStarterHouse(),
 		}

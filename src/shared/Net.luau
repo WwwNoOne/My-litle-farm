@@ -41,6 +41,7 @@ export type RemoteName =
 	| "NPCDialogue"
 	| "NPCChoice"
 	| "NPCSpeak"
+	| "QuestInspect"
 
 local REMOTE_NAMES: { RemoteName } = {
 	"CleanDebris",
@@ -78,6 +79,7 @@ local REMOTE_NAMES: { RemoteName } = {
 	"NPCDialogue",
 	"NPCChoice",
 	"NPCSpeak",
+	"QuestInspect",
 }
 
 local Net = {}

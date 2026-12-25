@@ -750,5 +750,52 @@ R.CuadroPaisaje = {
 R.InsigniaInspectora = {
 	box("Caja", { 1.4, 1.4, 0.4 }, { 0, 0, 0 }, "Yellow", "SmoothPlastic", DECOR),
 }
+R.RedInsectos = {
+	box("Mango", { 0.25, 2.4, 0.25 }, { 0, 0, 0 }, "Wood", "SmoothPlastic", DECOR),
+	box("Aro", { 1.4, 1.4, 0.25 }, { 0, 2.4, 0 }, "Cream", "SmoothPlastic", DECOR),
+}
+R.CuadernoLuna = {
+	box("Caja", { 1.2, 0.3, 1.6 }, { 0, 0, 0 }, "Pink", "SmoothPlastic", DECOR),
+}
+R.FotoAbuelos = {
+	box("Caja", { 2.4, 1.9, 0.25 }, { 0, 0.8, 0.1 }, "Cream", "SmoothPlastic", DECOR),
+}
+R.BancoTrabajo = {
+	box("Caja", { 7, 3.4, 3.2 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+}
+R.CampanillaPuerta = {
+	box("Caja", { 0.9, 1.4, 0.4 }, { 0, 1, 0 }, "Yellow", "SmoothPlastic", DECOR),
+}
+R.CajaHerramientas = {
+	box("Caja", { 1.8, 1, 1 }, { 0, 0, 0 }, "Red", "SmoothPlastic", DECOR),
+}
+R.CuadroPolilla = {
+	box("Caja", { 2.2, 2.8, 0.25 }, { 0, 0.6, 0.1 }, "White", "SmoothPlastic", DECOR),
+}
+R.ProyectorEstrellas = {
+	box("Caja", { 1.2, 1.2, 1.2 }, { 0, 0, 0 }, "Blue", "Neon", { Solid = false, Light = 20 }),
+}
+R.HongoLuminosoMesa = {
+	box("Caja", { 1.2, 1.4, 1.2 }, { 0, 0, 0 }, "Sage", "Neon", { Solid = false, Light = 14 }),
+}
+R.FarolEsporas = {
+	box("Caja", { 1, 1.8, 1 }, { 0, 0, 0 }, "Glow", "Neon", { Solid = false, Light = 18 }),
+}
+R.SombreroFlora = {
+	box("Caja", { 2.4, 2.4, 0.4 }, { 0, 0.8, 0 }, "Leaf", "SmoothPlastic", DECOR),
+}
+R.BancoMerienda = {
+	box("Tabla", { 7, 0.4, 2.2 }, { 0, 1.4, 0 }, "Wood", "SmoothPlastic"),
+	box("PiedraIzq", { 1.8, 1.4, 2 }, { -2.4, 0, 0 }, "Stone", "SmoothPlastic"),
+	box("PiedraDer", { 1.8, 1.4, 2 }, { 2.4, 0, 0 }, "Stone", "SmoothPlastic"),
+}
+R.BancoFlorido = {
+	box("Caja", { 6, 1.8, 2 }, { 0, 0, 0 }, "WoodLight", "SmoothPlastic"),
+	box("Flor", { 0.6, 0.9, 0.6 }, { 2.2, 1.8, 0 }, "Pink", "Neon", { Solid = false, Light = 8 }),
+}
+R.NenufarRunico = {
+	box("Caja", { 3, 1, 3 }, { 0, 0, 0 }, "Stone", "SmoothPlastic"),
+	box("Marca", { 1.4, 0.2, 1.4 }, { 0, 1, 0 }, "Glow", "Neon", { Solid = false, Light = 12 }),
+}
 
 return table.freeze(PieceRecipes)

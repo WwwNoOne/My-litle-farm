@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
 local CropConfig = require(Shared:WaitForChild("Config"):WaitForChild("CropConfig"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local TransportConfig = require(Shared:WaitForChild("Config"):WaitForChild("TransportConfig"))
 local WorldAreaConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldAreaConfig"))
@@ -482,6 +483,13 @@ function EconomyService:_handleSellProduce(player: Player, specificItemId: unkno
 		profile.Cargo[itemId] = nil
 	end
 	profile.Coins += earnedCoins
+	-- Una vez por día del valle, se venda lo que se venda
+	local gemText = ""
+	if profile.Day > profile.GemDay then
+		profile.GemDay = profile.Day
+		profile.Gems += GameConfig.DailySaleGems
+		gemText = ` · +{GameConfig.DailySaleGems} gemas por la venta del día`
+	end
 	Knit.GetService("QuestService"):RecordSale(player, soldItems)
 
 	-- Si ya se vendió toda la carga, se libera la mano automáticamente
@@ -501,7 +509,7 @@ function EconomyService:_handleSellProduce(player: Player, specificItemId: unkno
 		Amount = math.min(6, soldItems),
 		VisualKind = "Repair",
 		Origin = origin + Vector3.new(0, 2, 0),
-		Message = `¡Vendiste {soldItems} productos por +{earnedCoins} monedas!`,
+		Message = `¡Vendiste {soldItems} productos por +{earnedCoins} monedas!{gemText}`,
 	})
 end
 

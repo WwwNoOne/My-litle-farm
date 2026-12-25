@@ -5,13 +5,16 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Packages = ReplicatedStorage:WaitForChild("Packages")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 
 local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
+local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
 local HouseCatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("HouseCatalogConfig"))
+local HouseCabin = require(Shared:WaitForChild("Core"):WaitForChild("HouseCabin"))
 local HouseLayout = require(Shared:WaitForChild("Core"):WaitForChild("HouseLayout"))
 local PlacementRules = require(Shared:WaitForChild("Placement"):WaitForChild("PlacementRules"))
 local Modules = script.Parent.Parent:WaitForChild("Modules")
@@ -28,7 +31,41 @@ local handler: PlacementHandler.Handler
 local styles: HouseLayout.Styles = {}
 local walls: { [string]: HouseLayout.Wall } = {}
 local floorSignatures: { [string]: string } = {}
-local isNewHouse = false
+local owner: Player? = nil -- de quien es la casa cargada
+
+local CABIN_CHECK_SECONDS = 1
+local PORCH_OFFSET = 5 -- al lado de la puerta, sin taparla
+
+-- Las misiones usan una ventana y una puerta reales de la casa: marco a ras de suelo que mira hacia
+-- fuera. Si no hay, vale cualquier tramo exterior; sin casa se usa el lugar de NPCConfig.
+local function findWall(placeId: string, style: string): CFrame?
+	local default = NPCConfig.Places[placeId]
+	local best: CFrame? = nil
+	local bestScore = math.huge
+	for _, wall in pairs(walls) do
+		if wall.Level == 1 and wall.Kind == "Muro" and (wall.OutX ~= 0 or wall.OutZ ~= 0) then
+			local position = PlacementRules.GetCFrame(domain, HouseLayout.WallPiece(wall)).Position
+			local spot =
+				Vector3.new(position.X, PlacementRules.GetGroundY(domain, 0, 0), position.Z)
+			local score = (spot - Vector3.new(default.X, default.Y, default.Z)).Magnitude
+				+ (if wall.Style == style then 0 else 1000)
+			if score < bestScore then
+				bestScore = score
+				best = CFrame.lookAt(spot, spot + Vector3.new(wall.OutX, 0, wall.OutZ))
+			end
+		end
+	end
+	return best
+end
+
+local function publishAnchors()
+	Workspace:SetAttribute("Ancla_VentanaCasa", findWall("VentanaCasa", "Ventana"))
+	local door = findWall("PorcheCasa", "Puerta")
+	Workspace:SetAttribute(
+		"Ancla_PorcheCasa",
+		if door then door * CFrame.new(PORCH_OFFSET, 0, 0) else nil
+	)
+end
 
 -- Pone al día muros, huecos de piso y techo tras cualquier cambio.
 local function refresh()
@@ -42,6 +79,7 @@ local function refresh()
 		end
 	end
 	HouseShell.Sync(handler.Index, walls, PlacementRules.GetGroundY(domain, 0, 0))
+	publishAnchors()
 end
 
 local function saveStyles(player: Player)
@@ -53,6 +91,40 @@ end
 
 local function commit(player: Player)
 	handler:_commit(player)
+end
+
+-- La historia necesita una casa: si no queda ningún cuarto, vuelve la cabaña plantilla.
+-- Devuelve false si el patio está tan lleno que no cabe.
+local function ensureCabin(): boolean
+	local plan = HouseCabin.Plan(handler.Index, function(room)
+		return PlacementRules.IsSiteFree(domain, handler.Index, room)
+	end)
+	if not plan then
+		return false
+	end
+	for _, entry in ipairs(plan) do
+		handler:PlaceGift(entry)
+	end
+	return true
+end
+
+-- Mientras el jugador siga en su parcela puede estar rehaciendo la casa: se espera a que se aleje.
+local function watchEmptyHouse()
+	while task.wait(CABIN_CHECK_SECONDS) do
+		local player = owner
+		if player and player.Parent and not HouseCabin.HasRoom(handler.Index) then
+			local root = PlacementHandler.GetRootPosition(player)
+			if root and not PlacementRules.IsInRange(domain, root, 0, 0) and ensureCabin() then
+				commit(player)
+				PlacementHandler.Notify(
+					player,
+					"HouseCabin",
+					"Tu parcela se quedó sin casa: te pusimos una cabaña",
+					root
+				)
+			end
+		end
+	end
 end
 
 local function moveRoom(player: Player, record: PlacementHandler.Record, target: any)
@@ -150,6 +222,7 @@ function HouseService:KnitStart()
 				RotDeg = piece.RotDeg,
 				Level = piece.Level,
 				Finish = piece.Finish,
+				Free = piece.Free,
 			}
 		end,
 		FromSaved = function(raw)
@@ -164,17 +237,17 @@ function HouseService:KnitStart()
 			end
 		end,
 		OnFloorsLoaded = function()
-			if isNewHouse then
-				for _, room in ipairs(HouseLayout.GetRooms(handler.Index)) do
-					HouseLayout.Connect(handler.Index, styles, room, true)
-				end
-			end
 			walls = HouseLayout.RebuildWalls(handler.Index, styles)
 		end,
 		OnRemoved = function(record)
 			floorSignatures[record.Piece.Uid] = nil
 		end,
 		BeforeCommit = refresh,
+		RemoveNote = function()
+			return if HouseCabin.HasRoom(handler.Index)
+				then nil
+				else "Si te alejas sin construir otro cuarto, aparecerá una cabaña"
+		end,
 		PlanRemove = function(room)
 			return HouseLayout.PlanRemove(handler.Index, styles, room)
 		end,
@@ -206,14 +279,13 @@ function HouseService:KnitStart()
 		if typeof(profile.HouseWalls) == "table" then
 			styles = table.clone(profile.HouseWalls)
 		end
-		isNewHouse = profile.HouseInitialized ~= true
-		if isNewHouse then
-			handler:Load(player, HouseCatalogConfig.CreateStarterHouseItems(), true)
-			profile.HouseInitialized = true
-		else
-			handler:Load(player, profile.HouseItems)
+		owner = player
+		handler:Load(player, profile.HouseItems)
+		if not HouseCabin.HasRoom(handler.Index) then
+			ensureCabin()
 		end
 		refresh()
+		handler:Sync(player)
 		saveStyles(player)
 	end)
 	DataService:RegisterBeforeSave(function(player: Player)
@@ -222,6 +294,7 @@ function HouseService:KnitStart()
 			saveStyles(player)
 		end
 	end)
+	task.spawn(watchEmptyHouse)
 end
 
 return HouseService

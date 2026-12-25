@@ -179,7 +179,7 @@ Ubicado en `X = -1120..-480, Z = 80..720` (unido a `Valle de la Estrella` por `C
 
 ## Editor de Casa (`ZonaCasa_1`)
 
-- **Casa inicial:** en una partida nueva (`HouseInitialized = false`), `HouseService` coloca un `Cuarto_M_Largo` (`32 × 24`) con puerta, ventanas, cama, mesa y lámpara en `Workspace.Parcela_Casa_Interior`. Las paredes, barandas, techos y tejado se generan en `Workspace.Parcela_Casa_Estructura`.
+- **Casa inicial:** cuando no hay ningún cuarto (partida nueva, o al alejarse tras quitarlos), `HouseService` coloca un `Cuarto_M_Largo` (`32 × 24`) con puerta, ventanas, cama, mesa, cocina, tablero y lámpara en `Workspace.Parcela_Casa_Interior`. Las paredes, barandas, techos y tejado se generan en `Workspace.Parcela_Casa_Estructura`.
 - **Artículos del Editor de Casa (hook automático `ReplicatedStorage.Assets.House/<ModelName>`):** 33 piezas (12 cuartos y terrazas, y 21 muebles y adornos), con medidas en [MEASURES.md](MEASURES.md). Plantas de `12 studs` (hasta 4). Los tramos automáticos también admiten arte: `Muro_Lisa`, `Muro_Ventana`, `Muro_Puerta`, `Muro_Arco`, `Baranda_Baranda` y `Baranda_Abierto`. `HouseStation`: `CocinaCasa_1` (`Kitchen`), `MesaComedor_1` (`DiningTable`), `CamaCasa_1` (`Bed`), `TableroCasa_1` (`TaskBoard`).
   - *Nota para el agente de NPCs (Mia y Lucas):* los objetos funcionales colocados dentro de `Workspace.Parcela_Casa_Interior` exponen el atributo `HouseStation` (`"Kitchen"`, `"TaskBoard"`, `"Bed"`, `"DiningTable"`).
 - **Barricadas de Reparación (`RepairOverlay` en runtime sobre `Puente_1..6` y `Escalera_1..6`)**: Caballetes de obra + travesaños + `BillboardGui` de coste generados por `PlotService` mientras el acceso esté bloqueado | Requisitos: desaparecen al reparar con materiales | Descripción visual: caballetes de madera rústica con cartel de obra cozy (detallar en fase de Arte).
@@ -194,3 +194,42 @@ Cajas simples con la medida final, sin modelar por decisión del autor (25 de di
 |---|---|---|---|---|
 | `CajaMercado_3` | 4 × 2.4 × 3 | Mercado, a la izquierda de Claudia, en X −821, Z 331 (Mia 1) | `ReplicatedStorage.Assets.Quests` | Cajón de fruta como los tres del puesto, con el número 3. |
 | `InsigniaInspectora_1` | 1.4 × 1.4 × 0.4 | Encima de una mesa de la casa (recompensa de Mia 1) | `ReplicatedStorage.Assets.House` | Insignia casera de cartón o madera con una manzana mordida. |
+| `Servilleta_1` | 1.4 × 0.15 × 1.4 | Plaza oeste (Luna 1) | `ReplicatedStorage.Assets.Quests` | Servilleta de la cafetería con unas alas de polilla dibujadas. |
+| `Escarabajo_1` | 0.8 × 0.5 × 1.1 | Detrás de la granja, de noche (Luna 1) | `ReplicatedStorage.Assets.Quests` | Escarabajo verde oscuro. |
+| `Huella_1` | 1 × 0.12 × 1.8 | Detrás de la granja (Luna 1) | `ReplicatedStorage.Assets.Quests` | Huella de botín en barro. |
+| `CintaLuna_1` | 0.5 × 2.4 × 0.3 | Ventana trasera de la casa (Luna 1) | `ReplicatedStorage.Assets.Quests` | Cinta violeta enganchada. |
+| Red de Luna | Mango 0.15 × 3.6 × 0.15, aro 1.3 × 1.3 × 0.15 | A su espalda (Luna 1) | Sin carpeta: `NPCRig.Carry` | Red de insectos de mango largo. |
+| Frasco de Luna | 0.6 × 0.8 × 0.6 | En su mano (Luna 1) | Sin carpeta: `NPCRig.Carry` | Frasco con agujeros en la tapa y una luz dentro. |
+| `RedInsectos_1` | 1.4 × 3.8 × 0.25 | Pared de la casa (recompensa de Luna 1) | `ReplicatedStorage.Assets.House` | Red pequeña de mango de madera. |
+| `CuadernoLuna_1` | 1.2 × 0.3 × 1.6 | Encima de una mesa (recompensa de Luna 1) | `ReplicatedStorage.Assets.House` | Cuaderno compartido con dibujos de insectos. |
+| `PiedraMerienda_1`, `_2` | 2 × 1.4 × 2 | Isla del río (Mia 2) | `ReplicatedStorage.Assets.Quests` | Piedras planas que hacían de silla. |
+| `BancoIsla_1` | 7 × 1.8 × 2.2 | Isla del río, se queda (Mia 2) | `ReplicatedStorage.Assets.Quests` | Tabla sobre las dos piedras. |
+| `MarcaMapa_1` | 1.6 × 2.4 × 1.6 | Detrás de la casa (Mia 3) | `ReplicatedStorage.Assets.Quests` | Tocón con una flecha y una vaca mal dibujada. |
+| `MarcaMapa_2` | 1.8 × 2.6 × 1.2 | Sendero del bosque (Mia 3) | `ReplicatedStorage.Assets.Quests` | Piedra con dos iniciales y una flecha. |
+| `GanchoBolsa_1` | 1.6 × 4.4 × 1 | Junto a la puerta de la casa, se queda (Lucas 1) | `ReplicatedStorage.Assets.Quests` | Gancho de hierro con la bolsa vacía de Lucas. |
+| `TablaFloja_1` | 3 × 0.3 × 1 | Delante de la puerta (Lucas 2) | `ReplicatedStorage.Assets.Quests` | Tabla suelta. |
+| `RastroErizo_1` | 2.4 × 0.12 × 1 | Orilla del río (Lucas 2) | `ReplicatedStorage.Assets.Quests` | Huellas diminutas y una marca de arrastre. |
+| `Erizo_1`, `ErizoClavo_1` | 1.2 × 0.9 × 1.5 | Detrás de la casa; el segundo se queda (Lucas 2) | `ReplicatedStorage.Assets.Quests` | Erizo con una manzana en la espalda. |
+| `VigaMina_1`, `_2` | 1.6 × 12 × 1.6 | A los lados de la mina, se quedan (Lucas 3) | `ReplicatedStorage.Assets.Quests` | Vigas de refuerzo con pernos. |
+| `CajaAbuelo_1` | 2.4 × 1.4 × 1.4 | Detrás de la vagoneta (Lucas 3) | `ReplicatedStorage.Assets.Quests` | Caja de herramientas roja con polvo e iniciales. |
+| `BancoEstanque_1` | 5 × 1.8 × 2 | Estanque del claro, se queda (Lucas 4) | `ReplicatedStorage.Assets.Quests` | Banco recto y sencillo. |
+| `FlorTablon_1` | 0.6 × 0.9 × 0.6 | Sobre ese banco, se queda (Lucas 4) | `ReplicatedStorage.Assets.Quests` | Florecita con luz. |
+| `Ramona_1` | 3 × 2.6 × 5 | Plaza (Luna 2) | `ReplicatedStorage.Assets.Quests` | La carretilla de Curly. |
+| `PolillaNoche_1`, `_2`, `_3` | hasta 0.9 × 0.2 × 0.8 | Plaza, colina y granja (Luna 2) | `ReplicatedStorage.Assets.Quests` | Polillas claras; la tercera, con dos manchas como lunas. |
+| `RaizLuz_1`, `_2`, `_3` | 3 × 0.6 × 1.2 | Del claro al campo del sur (Flora 1) | `ReplicatedStorage.Assets.Quests` | Raíz que late con luz. |
+| `MarcaRuna_1`, `_2`, `_3` | 2.4 × 2.6 × 1.4 | Sendero, isla y lago (Flora 3) | `ReplicatedStorage.Assets.Quests` | Piedra tallada: tres trazos y una raya. |
+| Sombrero de Flora | Ala 2.8 × 0.2 × 2.8, copa 1.5 × 0.7 × 1.5 | En su cabeza (Flora 4) | Sin carpeta: `NPCRig.Carry` | Sombrero de paja. |
+| `FotoAbuelos_1` | 2.4 × 1.9 × 0.25 | Pared (recompensa de Mia 3) | `ReplicatedStorage.Assets.House` | Foto antigua de los abuelos con manzanas. |
+| `BancoTrabajo_1` | 7 × 3.4 × 3.2 | Suelo de la casa (Lucas 1) | `ReplicatedStorage.Assets.House` | Banco de carpintero. |
+| `CampanillaPuerta_1` | 0.9 × 1.4 × 0.4 | Pared (Lucas 2) | `ReplicatedStorage.Assets.House` | Campanilla de latón. |
+| `CajaHerramientas_1` | 1.8 × 1 × 1 | Mesa (Lucas 3) | `ReplicatedStorage.Assets.House` | La caja del abuelo, limpia. |
+| `CuadroPolilla_1` | 2.2 × 2.8 × 0.25 | Pared (Luna 2) | `ReplicatedStorage.Assets.House` | Dibujo enmarcado de la polilla. |
+| `ProyectorEstrellas_1` | 1.2 × 1.2 × 1.2 | Mesa (Luna 3) | `ReplicatedStorage.Assets.House` | Caja con agujeros y luz dentro. |
+| `HongoLuminosoMesa_1` | 1.2 × 1.4 × 1.2 | Mesa (Flora 1) | `ReplicatedStorage.Assets.House` | Hongo pequeño que brilla. |
+| `FarolEsporas_1` | 1 × 1.8 × 1 | Mesa (Flora 2) | `ReplicatedStorage.Assets.House` | Farol con esporas de luz. |
+| `SombreroFlora_1` | 2.4 × 2.4 × 0.4 | Pared (Flora 4) | `ReplicatedStorage.Assets.House` | El sombrero del disfraz. |
+| `BancoMerienda_1` | 7 × 1.8 × 2.2 | Granja (Mia 2) | Como las piezas de construcción | Tabla sobre dos piedras. |
+| `BancoFlorido_1` | 6 × 1.8 × 2 | Granja (Lucas 4) | Como las piezas de construcción | Banco con una flor de luz. |
+| `NenufarRunico_1` | 3 × 1.2 × 3 | Granja (Flora 3) | Como las piezas de construcción | Piedra baja con la marca encendida. |
+| `RampaColina_1` | 10 de ancho, sube 20 en 47 | Colina de flores del pueblo | `ReplicatedStorage.Assets.Town` | Camino en cuesta. Antes no había forma de subir. |
+| `RampaMirador_1`, `_2` | 10 de ancho, suben 20 en 48 y en 46 | Montaña Mirador del pueblo | `ReplicatedStorage.Assets.Town` | Dos tramos de camino en cuesta. Antes no había forma de subir. |

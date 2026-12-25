@@ -91,7 +91,6 @@ return {
 
 	["SanitizeProfile clamps HouseItems floor Level between 1 and 4 with default 1"] = function()
 		local clean = SaveSchema.SanitizeProfile({
-			HouseInitialized = true,
 			HouseItems = {
 				["1"] = { ItemId = "AlfombraTejida", Gx = 20, Gz = 16, RotDeg = 0 },
 				["2"] = { ItemId = "CamaCozy", Gx = 20, Gz = 16, RotDeg = 90, Level = 3 },
@@ -99,11 +98,43 @@ return {
 				["4"] = { ItemId = "LamparaMesa", Gx = 22, Gz = 18, RotDeg = 0, Level = -2 },
 			},
 		}, { Coins = 25 })
-		assert(clean.HouseInitialized == true)
 		assert(clean.HouseItems["1"].Level == 1)
 		assert(clean.HouseItems["2"].Level == 3)
 		assert(clean.HouseItems["3"].Level == 4)
 		assert(clean.HouseItems["4"].Level == 1)
+	end,
+
+	["SanitizeProfile keeps gems apart from coins and remembers gifted pieces"] = function()
+		local defaults = { Coins = 25, Gems = 10 }
+		local old = SaveSchema.SanitizeProfile({ Coins = 1468 }, defaults)
+		assert(old.Coins == 1468 and old.Gems == 10 and old.GemDay == 0)
+		local clean = SaveSchema.SanitizeProfile({
+			SchemaVersion = SaveSchema.CURRENT_VERSION,
+			Coins = 7,
+			Gems = 42,
+			GemDay = 5,
+			HouseItems = {
+				["1"] = {
+					ItemId = "CamaCozy",
+					Gx = 20,
+					Gz = 16,
+					RotDeg = 0,
+					Level = 1,
+					Free = true,
+				},
+				["2"] = {
+					ItemId = "CamaCozy",
+					Gx = 26,
+					Gz = 16,
+					RotDeg = 0,
+					Level = 1,
+					Free = "si",
+				},
+			},
+		}, defaults)
+		assert(clean.Coins == 7 and clean.Gems == 42 and clean.GemDay == 5)
+		assert(clean.HouseItems["1"].Free == true and clean.HouseItems["2"].Free == nil)
+		assert(SaveSchema.SanitizeProfile({ Gems = -8 }, defaults).Gems >= 0)
 	end,
 
 	["SanitizeProfile preserves valid MagicUpgrades and drops unknown or negative ones"] = function()
@@ -137,10 +168,15 @@ return {
 		local clean = SaveSchema.SanitizeProfile({
 			Quests = { Mia_1 = { Step = 4, Counts = { Sell = 3 }, Choices = { Manzana = 2 } } },
 			Keepsakes = { InsigniaInspectora = 1, Rota = -1 },
+			QuestOffers = { Mia_2 = 8 },
+			Day = 9,
+			DayStamp = 1234,
 		}, { Coins = 25 })
+		assert(clean.QuestOffers.Mia_2 == 8 and clean.Day == 9 and clean.DayStamp == 1234)
 		assert(clean.Quests.Mia_1.Step == 4 and clean.Quests.Mia_1.Choices.Manzana == 2)
 		assert(clean.Keepsakes.InsigniaInspectora == 1 and clean.Keepsakes.Rota == nil)
 		local old = SaveSchema.SanitizeProfile({ Coins = 10 }, { Coins = 25 })
 		assert(next(old.Quests) == nil and next(old.Keepsakes) == nil)
+		assert(next(old.QuestOffers) == nil and old.Day == 1 and old.DayStamp == 0)
 	end,
 }

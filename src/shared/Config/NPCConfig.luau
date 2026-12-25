@@ -34,6 +34,20 @@ export type NPCDef = {
 	Idle: string?, -- nombre en NPCConfig.Idles
 	Routine: { NPCRoutine.Block }?,
 	Actions: { Action }?,
+	Evening: { From: number, To: number, Template: string }?, -- segundo atuendo, por horas
+	Before: Before?,
+	Unlocks: { Unlock }?,
+	SleepsWithForest: boolean?, -- no se la ve hasta que despierta el Árbol Mágico (Core/ForestStory)
+}
+
+-- Lugar que se suma al bloque de rutina que empieza a esa hora, al terminar la misión.
+export type Unlock = { Quest: string, From: number, Place: string }
+
+-- Hasta terminar esa misión se comporta de otra forma.
+export type Before = {
+	Quest: string,
+	Routine: { NPCRoutine.Block },
+	Dialogue: string, -- repertorio de NPCDialogueConfig
 }
 
 local NPCConfig = {
@@ -52,6 +66,7 @@ local NPCConfig = {
 	FollowCatchUpDistance = 95, -- más lejos (o si reapareces) vuelve junto al jugador
 
 	WaterTaskCells = 12, -- parcelas por encargo de riego
+	WaterTaskCellsSettled = 20, -- Lucas, desde que cuelga su bolsa (Lucas 1)
 	WaterTaskSeconds = 1.6,
 
 	-- Animaciones de reposo; quien no tiene Idle usa la de su modelo
@@ -73,6 +88,12 @@ local NPCConfig = {
 		CasaFrente = { Area = "Farm", X = 186, Y = 22, Z = 468 },
 		CasaLado = { Area = "Farm", X = 292, Y = 22, Z = 552 },
 		CasaAtras = { Area = "Farm", X = 200, Y = 22, Z = 644 },
+		HuidaGranja = { Area = "Farm", X = 228, Y = 22, Z = 646 },
+		-- Sin casa construida; con casa, el servidor publica la ventana real (Ancla_VentanaCasa)
+		PorcheCasa = { Area = "Farm", X = 186, Y = 22, Z = 480, Yaw = 180 },
+		VentanaCasa = { Area = "Farm", X = 200, Y = 22, Z = 644, Yaw = 0 },
+		RampaPie = { Area = "Farm", X = 110, Y = 22, Z = 393, Yaw = 180 },
+		OrillaLago = { Area = "Farm", X = 300, Y = 42, Z = 226, Yaw = -90 },
 		CasaNoche = { Area = "Farm", X = 200, Y = 22, Z = 474, Inside = true },
 		MesaCarga = { Area = "Farm", X = 84, Y = 22, Z = 404, Yaw = 90 },
 		CampoNorte = { Area = "Farm", X = 130, Y = 22, Z = 402 },
@@ -80,6 +101,17 @@ local NPCConfig = {
 		CampoSur = { Area = "Farm", X = 310, Y = 22, Z = 600 },
 		SenderoBosque = { Area = "Farm", X = 170, Y = 22, Z = 740 },
 		ClaroMagico = { Area = "Farm", X = 64, Y = 9, Z = 800, Yaw = 90 },
+		EstanqueClaro = { Area = "Farm", X = 36, Y = 9, Z = 801, Yaw = 90 },
+		EstanqueLado = { Area = "Farm", X = 38, Y = 9, Z = 792, Yaw = 60 },
+		IslaMerienda = { Area = "Farm", X = 552, Y = 22, Z = 522, Yaw = 90 },
+		IslaPaso = { Area = "Farm", X = 440, Y = 22, Z = 524, Yaw = -90 },
+		PuenteCentral = { Area = "Farm", X = 552, Y = 22, Z = 508, Yaw = -90 },
+		MesaLucas = { Area = "Farm", X = 172, Y = 22, Z = 474, Yaw = 180 },
+		OrillaRio = { Area = "Farm", X = 424, Y = 22, Z = 548, Yaw = -90 },
+		PuenteNorte = { Area = "Farm", X = 500, Y = 22, Z = 398, Yaw = -90 },
+		EscaleraMina = { Area = "Farm", X = 622, Y = 22, Z = 332, Yaw = 0 },
+		VagonetaMina = { Area = "Farm", X = 800, Y = 42, Z = 232, Yaw = -90 },
+		MinaEntrada = { Area = "Farm", X = 730, Y = 42, Z = 202, Yaw = 0 },
 
 		-- Pueblo: puestos
 		Mercado = { Area = "Town", X = -814.5, Y = 22, Z = 331.2, Yaw = 180 },
@@ -94,6 +126,15 @@ local NPCConfig = {
 		ArbolMagico = { Area = "Farm", X = 27.4, Y = 14, Z = 785, Yaw = -112 },
 
 		-- Pueblo: paseos
+		ColinaFlores = { Area = "Town", X = -634, Y = 42, Z = 212, Yaw = 180 },
+		MiradorPueblo = { Area = "Town", X = -948, Y = 62, Z = 156, Yaw = -90 },
+		MiradorLado = { Area = "Town", X = -948, Y = 62, Z = 147, Yaw = -90 },
+		MiradorSubida = { Area = "Town", X = -934, Y = 62, Z = 168, Yaw = 90 },
+		RampaColina = { Area = "Town", X = -636, Y = 22, Z = 290, Yaw = 0 },
+		PlazaRamona = { Area = "Town", X = -826, Y = 23, Z = 420, Yaw = 90 },
+		PanaderiaFrente = { Area = "Town", X = -920, Y = 22, Z = 382, Yaw = 40 },
+		CafeteriaFrente = { Area = "Town", X = -838, Y = 22, Z = 356, Yaw = 40 },
+		ViveroFrente = { Area = "Town", X = -874, Y = 22, Z = 510, Yaw = 60 },
 		PuebloEntrada = { Area = "Town", X = -596, Y = 22, Z = 522 },
 		CafeteriaMesa = { Area = "Town", X = -864, Y = 22, Z = 352, Yaw = 200 },
 		MercadoCajas = { Area = "Town", X = -790, Y = 22, Z = 342, Yaw = 0 },
@@ -153,11 +194,15 @@ local NPCS: { [string]: NPCDef } = {
 			{ From = 10, Places = { "CampoNorte", "CampoCentro", "MesaCarga", "CasaLado" } },
 			{
 				From = 16,
-				Places = { "SenderoBosque", "ClaroMagico", "CasaAtras" },
+				Places = { "SenderoBosque", "CasaAtras" },
 				Stay = { 25, 50 },
 			},
 			{ From = 20, Places = { "CasaFrente", "CasaLado" }, Stay = { 25, 50 } },
 			{ From = 22, Places = { "CasaNoche" } },
+		},
+		Unlocks = {
+			{ Quest = "Mia_2", From = 16, Place = "IslaMerienda" },
+			{ Quest = "Mia_3", From = 16, Place = "ClaroMagico" },
 		},
 	},
 	Lucas = {
@@ -186,6 +231,7 @@ local NPCS: { [string]: NPCDef } = {
 		Template = "NPC_Flora_A",
 		Idle = "Natural",
 		Place = "ArbolMagico",
+		SleepsWithForest = true,
 		Pose = "Sit",
 		Actions = { { Id = "MagicTree", Label = "Ver las mejoras del árbol" } },
 	},
@@ -278,7 +324,22 @@ local NPCS: { [string]: NPCDef } = {
 			{ From = 5, Places = { "CasaLuna" } },
 			{ From = 11, Places = { "CafeteriaMesa", "PlazaNorte" }, Stay = { 25, 45 } },
 			{ From = 18, Places = { "PlazaSur", "PlazaOeste" }, Stay = { 20, 40 } },
-			{ From = 20, Places = { "MiradorLuna", "CasaAtras" }, Stay = { 40, 80 } },
+			{
+				From = 20,
+				Places = { "OrillaLago", "MiradorLuna", "CasaAtras" },
+				Stay = { 60, 110 },
+			},
+		},
+		Evening = { From = 18, To = 5, Template = "NPC_Luna_B" },
+		-- De noche solo se la ve en sus encuentros
+		Before = {
+			Quest = "Luna_1",
+			Dialogue = "Luna_Timida",
+			Routine = {
+				{ From = 5, Places = { "CasaLuna" } },
+				{ From = 11, Places = { "CafeteriaMesa", "PlazaNorte" }, Stay = { 25, 45 } },
+				{ From = 18, Places = { "CasaLuna" } },
+			},
 		},
 	},
 	Sofia = {

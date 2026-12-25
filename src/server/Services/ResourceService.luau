@@ -371,6 +371,20 @@ function ResourceService:_handleInteract(player: Player, rawTarget: unknown)
 		return
 	end
 
+	if
+		rec.RuleKey == "MagicEssence"
+		and not Knit.GetService("QuestService"):IsForestAwake(player)
+	then
+		Net.Get("ResourceFeedback"):FireClient(player, {
+			ItemId = "Hint",
+			Amount = 0,
+			VisualKind = "None",
+			Origin = cf.Position,
+			Message = "Un hongo enorme, y apagado",
+		})
+		return
+	end
+
 	local respawn = getEffectiveRespawnSeconds(rec)
 	local isReady = ResourceMath.IsReady(rec.HarvestedAt, now, respawn)
 	if not InteractionRules.CanInteract(rType, isReady, equippedTool, reqTool) then

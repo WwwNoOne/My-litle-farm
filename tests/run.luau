@@ -17,6 +17,7 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "MeasureConfig", cases = require("./MeasureConfig.spec") },
 	{ name = "PlacementGrid", cases = require("./PlacementGrid.spec") },
 	{ name = "HouseLayout", cases = require("./HouseLayout.spec") },
+	{ name = "HouseCabin", cases = require("./HouseCabin.spec") },
 	{ name = "RoofMath", cases = require("./RoofMath.spec") },
 	{ name = "LayoutMigration", cases = require("./LayoutMigration.spec") },
 	{ name = "MagicTreeMath", cases = require("./MagicTreeMath.spec") },
@@ -28,6 +29,7 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "DialogueMath", cases = require("./DialogueMath.spec") },
 	{ name = "NPCConfig", cases = require("./NPCConfig.spec") },
 	{ name = "QuestMath", cases = require("./QuestMath.spec") },
+	{ name = "StoryCalendar", cases = require("./StoryCalendar.spec") },
 }
 
 local passed = 0

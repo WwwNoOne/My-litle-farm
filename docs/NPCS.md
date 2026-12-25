@@ -182,14 +182,29 @@ Una misión es una lista de pasos en `src/shared/Config/Quests/<Personaje>.luau`
 | `Own` | Tiene esos productos en el inventario o la canasta. Cuenta lo reunido antes de aceptar. |
 | `Cargo` | Están en la canasta. |
 | `Sell` | Los vendió en el Mercado después de aceptar. |
+| `Event` | El servidor lo anota: un encuentro (`Stage`) o un objeto que se mira (`Props` con `Event`). |
+| `Repair` | Esa estructura ya está reparada, aunque lo estuviera antes de la misión. Con `Structures` vale cualquiera de la lista. |
+| `Clear` | Quitó esos obstáculos del mapa. Cuenta los ya quitados. |
+| `Visit` | Llegó a menos de 20 studs de ese lugar. |
+| `Upgrade` | Tiene esas mejoras del Árbol Mágico. |
 | `Talk` | Responde en la escena (`Scene`) de ese paso, con 2 o 3 respuestas. |
 
 - **Escenas:** como máximo 3 páginas de 130 letras. `Choice` guarda la respuesta y `Recall` la recuerda en una escena posterior. `Take` quita productos.
 - **Pasos:** `Follow` hace que un compañero se una, `SkipWhen` salta el paso si el jugador se adelantó y `GiftSeed` regala una semilla si no tiene cómo cumplirlo.
-- **Recompensas:** monedas y recuerdos. Un recuerdo es una pieza del catálogo con `Keepsake = true`: no cuesta nada, solo aparece al ganarla y se coloca tantas veces como se ganó.
-- **Objetos del mapa:** `QuestConfig.Props` los muestra al superar un paso. Son cajas con la medida del modelo final, que las sustituye si existe en `ReplicatedStorage.Assets.Quests/<Id>`.
+- **Días y horas:** `Day` es el día más temprano de la misión. En un paso, `WaitDays` pide días de espera y `Hours` un horario; si se pasa la hora, la cita se repite al día siguiente. `RestHint` es la nota del diario mientras se espera.
+- **Sin agobiar:** `Quiet` deja solo una nota en el diario, sin objetivo ni marcador. `Secret` no enseña nada durante esos días. Una misión sin `Offer` empieza sola.
+- **Varios en escena:** `With` coloca a otros personajes. Una página que empieza por `@Mia` la dice Mia. `Chain` une la escena con la siguiente de la misma persona.
+- **Lugar de la escena:** solo se puede hablar cuando el personaje ha llegado a su sitio. Si hay varios juntos, el aviso que sale es el de la persona de la misión, y junto a un tendero se calla el de su tienda.
+- **Después:** `Unlocks` en `NPCConfig` suma lugares a una rutina al terminar una misión.
+- **Actuaciones (`Stage`):** `Wait` espera en un lugar, `Meet` huye al ver al jugador siguiendo `Beats`, y `Lead` lo guía y lo espera si se queda atrás.
+- **Calendario:** `Core/StoryCalendar` reparte las misiones según la [línea de tiempo](NPC_TIMELINE.md). El día del jugador sube a las 6:00 mientras juega; tras una ausencia, solo uno.
+- **Antes y después:** `Before` en `NPCConfig` da otra rutina y otros diálogos hasta terminar una misión. `Evening` pone el segundo atuendo por horas.
+- **Recompensas:** monedas, materiales, semillas y recuerdos (de casa o de exterior). Un recuerdo es una pieza del catálogo con `Keepsake = true`: no cuesta nada, solo aparece al ganarla y se coloca tantas veces como se ganó.
+- **Objetos del mapa:** `QuestConfig.Props` los muestra al superar un paso (`AfterStep`) o solo durante él (`Step`). `Anchor` los pone en la ventana o junto a la puerta reales de la casa. Son cajas con la medida del modelo final, que las sustituye si existe en `ReplicatedStorage.Assets.Quests/<Id>`.
 - **Guardado:** `Quests` y `Keepsakes` en el perfil. Si el jugador se aleja a mitad de una escena, vuelve a empezar al hablar otra vez.
 - **Piezas:** `Core/QuestMath` (reglas), `QuestService` (servidor), `QuestController` y `QuestPanel` (resumen, diario, marcador y avisos).
 - `tests/QuestMath.spec.luau` revisa los textos, productos, lugares y recompensas de todas las misiones.
 
-**Hechas:** Mia 1, *La revancha de la inspectora*.
+- **El claro dormido:** en partidas nuevas, el Árbol Mágico, su esencia y Flora no aparecen hasta que Mia 3 los despierta (`Core/ForestStory`). Quien ya tenía mejoras lo encuentra despierto.
+
+**Hechas:** Mia 1 a 3, Lucas 1 a 4, Luna 1 a 3 y Flora 1 a 4 (14 de 57). Para probarlas sin esperar días: [DEV_SETUP.md](DEV_SETUP.md#probar-misiones-sin-esperar).

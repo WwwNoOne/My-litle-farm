@@ -148,6 +148,91 @@ function NPCRig.Wave(rig: Rig)
 	end
 end
 
+-- Caja soldada a una parte del cuerpo. Provisional, como el resto de objetos nuevos.
+local function attach(
+	rig: Rig,
+	name: string,
+	limb: string,
+	size: Vector3,
+	offset: CFrame,
+	color: Color3
+)
+	local holder = rig.Model:FindFirstChild(limb)
+	if not holder or not holder:IsA("BasePart") then
+		return nil
+	end
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.Massless = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	local weld = Instance.new("Weld")
+	weld.Part0 = holder
+	weld.Part1 = part
+	weld.C0 = offset
+	weld.Parent = part
+	part.Parent = rig.Model
+	return part
+end
+
+-- Red a la espalda, frasco con luz en la mano y sombrero.
+function NPCRig.Carry(rig: Rig, hasNet: boolean, hasJar: boolean, hasHat: boolean)
+	for _, name in ipairs({ "RedMango", "RedAro", "Frasco", "SombreroAla", "SombreroCopa" }) do
+		local old = rig.Model:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	if hasNet then
+		local tilt = CFrame.new(0, 0.6, 0.75) * CFrame.Angles(0, 0, math.rad(-20))
+		local wood, cloth = Color3.fromRGB(168, 118, 72), Color3.fromRGB(246, 236, 214)
+		attach(rig, "RedMango", "UpperTorso", Vector3.new(0.15, 3.6, 0.15), tilt, wood)
+		attach(
+			rig,
+			"RedAro",
+			"UpperTorso",
+			Vector3.new(1.3, 1.3, 0.15),
+			tilt * CFrame.new(0, 2.4, 0),
+			cloth
+		)
+	end
+	if hasHat then
+		local straw = Color3.fromRGB(232, 200, 130)
+		local top = CFrame.new(0, 0.75, 0)
+		attach(rig, "SombreroAla", "Head", Vector3.new(2.8, 0.2, 2.8), top, straw)
+		attach(
+			rig,
+			"SombreroCopa",
+			"Head",
+			Vector3.new(1.5, 0.7, 1.5),
+			top * CFrame.new(0, 0.4, 0),
+			straw
+		)
+	end
+	if hasJar then
+		local jar = attach(
+			rig,
+			"Frasco",
+			"RightHand",
+			Vector3.new(0.6, 0.8, 0.6),
+			CFrame.new(0, -0.4, -0.3),
+			Color3.fromRGB(226, 255, 130)
+		)
+		if jar then
+			jar.Transparency = 0.35
+			local glow = Instance.new("PointLight")
+			glow.Color = jar.Color
+			glow.Range = 9
+			glow.Brightness = 1
+			glow.Parent = jar
+		end
+	end
+end
+
 -- Altura del centro del cuerpo sobre el suelo.
 function NPCRig.StandHeight(rig: Rig): number
 	return rig.Humanoid.HipHeight + rig.Root.Size.Y / 2

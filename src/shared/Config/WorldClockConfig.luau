@@ -3,6 +3,7 @@
 
 local WorldClockConfig = {
 	DayMinutes = 24, -- minutos reales por día del valle (1 minuto = 1 hora)
+	StoryDayStart = 6, -- hora a la que sube el día del jugador
 
 	-- Luz por horas. La del día (8:00 a 16:30) es la que tiene el mapa en Studio.
 	DayStart = 8,

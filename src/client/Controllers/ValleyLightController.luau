@@ -13,7 +13,7 @@ local Knit = require(Packages:WaitForChild("Knit"))
 local ForestConfig = require(Shared:WaitForChild("Config"):WaitForChild("MagicForestConfig"))
 local ClockConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldClockConfig"))
 local DayLight = require(Shared:WaitForChild("Core"):WaitForChild("DayLight"))
-local WorldClock = require(Shared:WaitForChild("Core"):WaitForChild("WorldClock"))
+local ValleyClock = require(Shared:WaitForChild("ValleyClock"))
 
 local ValleyLightController = Knit.CreateController({
 	Name = "ValleyLightController",
@@ -99,9 +99,7 @@ function ValleyLightController:KnitStart()
 
 		-- PruebaHora fija la hora del cielo en Studio, solo para revisar la luz
 		local forced = if RunService:IsStudio() then Workspace:GetAttribute("PruebaHora") else nil
-		local hour = if typeof(forced) == "number"
-			then forced
-			else WorldClock.HourAt(Workspace:GetServerTimeNow(), ClockConfig.DayMinutes)
+		local hour = if typeof(forced) == "number" then forced else ValleyClock.Hour()
 		local look = DayLight.At(keys, hour)
 		local weight = MagicForestController:GetWeight()
 		if weight > 0 then

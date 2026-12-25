@@ -534,3 +534,46 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Pruebas en Play, sin guardar:** la misión completa con el perfil del autor, rechazar y aceptar después, respuesta repetida sin doble pago, insignia colocada y segunda copia rechazada, y pantalla de un Galaxy A06 simulado. `137/137` tests.
 - **Sin probar:** guardar a media misión y volver a entrar con la partida real (solo cubierto por pruebas automáticas), y teléfono físico.
 - Archivos: `src/shared/Core/{QuestMath,Keepsakes,SaveSchema}.luau`, `src/shared/Config/{QuestConfig,Quests/Mia,NPCConfig,NPCDialogueConfig,HouseCatalogConfig,PieceRecipes,GameConfig}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/server/Services/{QuestService,NPCService,EconomyService,CropService,DataService}.luau`, `src/server/Modules/PlacementHandler.luau`, `src/client/Controllers/{QuestController,NPCController,PlacementController,UIController}.luau`, `src/client/UI/{QuestPanel,DialoguePanel,CatalogPanel}.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-25 — Propuesta de línea de tiempo de las misiones
+
+- El autor pidió repartir las misiones en varios días, no necesariamente seguidos, para no saturar al jugador.
+- [NPC_TIMELINE.md](docs/NPC_TIMELINE.md): 50 misiones en 82 días del valle (24 minutos cada uno), en 5 capítulos, con días libres, máximo una misión nueva por día y dos en marcha. Gabriel, Santiago y Manolín van aparte. Pendiente de aprobación; no hay código nuevo.
+- Las pruebas en Studio pasan a un escritorio virtual (`agent-desktop`), para que el autor use el equipo a la vez.
+- Archivos: `docs/{NPC_TIMELINE,NPC_STORIES}.md`, `pending_task.md`, `Memory.md`.
+
+## 2026-12-25 — Calendario de misiones y Luna 1
+
+- El autor aprobó la [línea de tiempo](docs/NPC_TIMELINE.md); la jugará para ver si necesita ajustes.
+- **Calendario:** el día del jugador sube a las 6:00 mientras juega (tras una ausencia, solo uno). Como máximo aparece una misión nueva por día y hay dos en marcha, con días libres. Las partidas guardadas siguen desde el día 1 y conservan lo hecho.
+- **Luna 1, La luz que faltaba:** dos huidas (días 5 y 8), la ventana, la rampa, la subida y la suelta (día 13), y la red y el cuaderno (día 14). Las luciérnagas vuelven cada noche al Lago Superior. Si amanece a mitad, la cita se repite la noche siguiente.
+- **Luna cambia:** atuendo gótico de 18:00 a 5:00. Hasta terminar la misión es tímida, y de noche solo se la ve en sus encuentros.
+- **Cambio respecto al guion:** tras la ventana, Luna espera al pie de la rampa mientras el jugador la repara, y ya no hay escena de planificación en la cafetería.
+- **Ayudas de prueba en Studio:** `PruebaMision`, `PruebaDia` y `PruebaAdelanto` ([guía](docs/DEV_SETUP.md#probar-misiones-sin-esperar)).
+- **Pruebas en Play** (escritorio virtual, sin guardar): misión completa de principio a fin en partida nueva, reparando la rampa con materiales recogidos, quedarse atrás en la subida, y amanecer a mitad con reintento. `144/144` tests.
+- **Sin probar:** teléfono, casa remodelada, colocar los dos recuerdos en la casa y guardar a media misión con la partida real.
+- Archivos: `src/shared/{ValleyClock,ValleyPlaces,Net}.luau`, `src/shared/Core/{StoryCalendar,QuestMath,WorldClock,SaveSchema}.luau`, `src/shared/Config/{Quests/Luna,Quests/Mia,QuestConfig,NPCConfig,NPCDialogueConfig,FireflyConfig,HouseCatalogConfig,PieceRecipes,WorldClockConfig,GameConfig}.luau`, `src/server/Services/{QuestService,NPCService,HouseService,PlotService,DataService}.luau`, `src/server/Modules/NPCRig.luau`, `src/client/Controllers/{QuestController,NPCController,FireflyController,ValleyLightController}.luau`, `src/client/UI/QuestPanel.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-25 — Tanda 1 de misiones completa: Mia, Lucas, Luna y Flora
+
+- El autor jugará las misiones cuando estén todas; mientras tanto se sigue programando sin parar a revisar.
+- **Doce misiones nuevas** (14 en total): Mia 2 y 3, Lucas 1 a 4, Luna 2 y 3 y Flora 1 a 4, en los días de la [línea de tiempo](docs/NPC_TIMELINE.md). Textos nuevos a partir del guion aprobado, objetos en cajas simples y 12 recuerdos (9 de casa y 3 de exterior).
+- **El claro duerme en partidas nuevas:** sin luz, sin esencia, sin mejoras y sin Flora hasta Mia 3. Quien ya tenía mejoras lo encuentra despierto.
+- **Sistema:** escenas con varios personajes, escenas encadenadas, objetivos `Clear`, `Visit` y `Upgrade`, horario de aparición, premios en materiales y semillas, y rutinas que cambian tras una misión.
+- **Subidas que faltaban:** no se podía llegar a pie a la Colina de flores ni a la Montaña Mirador del pueblo. Ahora tienen rampas provisionales.
+- **Fallos corregidos al probar:** el aviso de la tienda tapaba el de su tendero, y el de un vecino tapaba el de la persona de la misión. Una escena podía empezar a mitad de camino o antes de llegar a su sitio.
+- **Jugador automático** (`src/shared/Dev/QuestBot.luau`, solo Studio) para recorrer las misiones siguiendo el calendario ([guía](docs/DEV_SETUP.md#probar-misiones-sin-esperar)).
+- **Sin hacer:** la captura nocturna de insectos con Luna como actividad repetible.
+- **Sin probar:** teléfono, ritmo y caminos a pie con una persona, y guardar a media misión con la partida real.
+- Archivos: `src/shared/Config/{Quests/Mia,Quests/Lucas,Quests/Luna,Quests/Flora,QuestConfig,NPCConfig,TownRampConfig,HouseCatalogConfig,BuildConfig,PieceRecipes,GameConfig}.luau`, `src/shared/Core/{QuestMath,StoryCalendar,ForestStory}.luau`, `src/shared/Dev/QuestBot.luau`, `src/server/Services/{QuestService,NPCService,HouseService,PlotService,ResourceService,MagicTreeService}.luau`, `src/server/Modules/{NPCRig,TownRamps}.luau`, `src/client/Controllers/{QuestController,NPCController,MagicForestController,MagicGlowController}.luau`, `src/client/UI/DialoguePanel.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-25 — Casa siempre en pie, gemas y rescate tras el apagón
+
+- **Cabaña plantilla:** es la casa inicial, y vuelve a aparecer si el jugador se aleja de su parcela sin dejar ningún cuarto. Trae cama, mesa, cocina, tablero y lámpara. Va en su sitio de siempre o en el hueco libre más cercano, sin tocar lo que haya en el patio. Una terraza no cuenta como casa.
+- **Gemas:** la casa se paga con gemas y la granja con monedas. Se empieza con 10; dan 3 la primera venta de cada día del valle y 10 o 15 cada misión. No dependen de la cantidad vendida.
+- **Sin trucos:** lo que viene con la cabaña no devuelve gemas al quitarlo, y los muebles regalados que se saquen al patio no se repiten.
+- **Partidas guardadas:** conservan sus monedas y reciben las 10 gemas iniciales. Desaparece `HouseInitialized`.
+- **Apagón:** `HouseCabin.luau` quedó en 0 bytes. El original se recuperó del autoguardado de Studio en la nube; el resto de `src/` coincidía. Se corrigieron dos variables sin definir, en `PlacementRules` y `UIController`.
+- **Pruebas en Play, sin guardar:** cabaña en la partida real, quitarla dos veces sin ganar gemas, compra y reembolso, compra sin gemas suficientes, farol pagado con monedas, y ventas en dos días. `155/155` tests.
+- **Sin probar:** teléfono (el indicador de gemas es nuevo) y guardar y volver a entrar con gemas en la partida real.
+- Archivos: `src/shared/Core/{HouseCabin,RepairMath,SaveSchema,PlacementGrid,QuestMath}.luau`, `src/shared/Config/{HouseCatalogConfig,GameConfig,Quests/Mia,Quests/Lucas,Quests/Luna,Quests/Flora}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/server/Services/{HouseService,EconomyService,DataService,QuestService}.luau`, `src/server/Modules/PlacementHandler.luau`, `src/client/Controllers/{UIController,PlacementController}.luau`, `src/client/UI/CatalogPanel.luau`, `tests/`, `docs/`, `pending_task.md`.

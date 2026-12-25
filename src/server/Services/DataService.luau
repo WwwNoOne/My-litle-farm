@@ -25,9 +25,12 @@ local Net = require(Shared:WaitForChild("Net"))
 export type PlayerProfile = {
 	SchemaVersion: number,
 	Coins: number,
+	Gems: number, -- solo para la casa
+	GemDay: number, -- último día del valle en que la venta dio gemas
 	Wood: number,
 	Stone: number,
 	Day: number,
+	DayStamp: number, -- último día del valle ya contado (StoryCalendar)
 	Level: number,
 	EquippedTool: string,
 	ToolLevels: { [string]: number },
@@ -43,13 +46,13 @@ export type PlayerProfile = {
 	PlacedStructures: { [string]: SaveSchema.SavedStructure },
 	HouseItems: { [string]: SaveSchema.SavedHouseItem },
 	HouseWalls: { [string]: string },
-	HouseInitialized: boolean,
 	TilledSoils: { [string]: SaveSchema.SavedSoil },
 	PlantedCrops: { [string]: SaveSchema.SavedCrop },
 	MagicUpgrades: { [string]: number },
 	NPCTalks: { [string]: number }, -- conversaciones con cada NPC
 	NPCSeen: { [string]: boolean }, -- anécdotas ya contadas
 	Quests: QuestMath.States,
+	QuestOffers: { [string]: number }, -- propuestas abiertas y día en que aparecieron
 	Keepsakes: { [string]: number }, -- recuerdos ganados en misiones
 }
 
@@ -108,9 +111,12 @@ local function createDefaultProfile(): PlayerProfile
 	return {
 		SchemaVersion = SaveSchema.CURRENT_VERSION,
 		Coins = GameConfig.StartingCoins,
+		Gems = GameConfig.StartingGems,
+		GemDay = 0,
 		Wood = GameConfig.StartingWood,
 		Stone = 0,
 		Day = 1,
+		DayStamp = 0,
 		Level = 1,
 		EquippedTool = "Fist",
 		ToolLevels = toolLevels,
@@ -135,13 +141,13 @@ local function createDefaultProfile(): PlayerProfile
 		PlacedStructures = {},
 		HouseItems = {},
 		HouseWalls = {},
-		HouseInitialized = false,
 		TilledSoils = {},
 		PlantedCrops = {},
 		MagicUpgrades = {},
 		NPCTalks = {},
 		NPCSeen = {},
 		Quests = {},
+		QuestOffers = {},
 		Keepsakes = {},
 	}
 end
@@ -263,9 +269,12 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 	local payload: { [string]: any } = {
 		SchemaVersion = SaveSchema.CURRENT_VERSION,
 		Coins = profile.Coins,
+		Gems = profile.Gems,
+		GemDay = profile.GemDay,
 		Wood = profile.Wood,
 		Stone = profile.Stone,
 		Day = profile.Day,
+		DayStamp = profile.DayStamp,
 		Level = profile.Level,
 		ToolLevels = profile.ToolLevels,
 		IntroCompleted = profile.IntroCompleted,
@@ -279,13 +288,13 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 		PlacedStructures = profile.PlacedStructures,
 		HouseItems = profile.HouseItems,
 		HouseWalls = profile.HouseWalls,
-		HouseInitialized = profile.HouseInitialized == true,
 		TilledSoils = profile.TilledSoils,
 		PlantedCrops = profile.PlantedCrops,
 		MagicUpgrades = profile.MagicUpgrades,
 		NPCTalks = profile.NPCTalks,
 		NPCSeen = profile.NPCSeen,
 		Quests = profile.Quests,
+		QuestOffers = profile.QuestOffers,
 		Keepsakes = profile.Keepsakes,
 		SavedAtUnix = os.time(),
 		_SessionLock = if releaseLock then nil else { JobId = JOB_ID, UpdatedAt = os.time() },

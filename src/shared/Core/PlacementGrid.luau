@@ -32,6 +32,7 @@ export type Piece = {
 	SurfaceY: number?, -- altura de la superficie si admite adornos encima
 	Hang: boolean?, -- pared lisa que admite adornos colgados
 	Finish: string?, -- acabado del piso (solo cuartos y terrazas)
+	Free: boolean?, -- regalada con la cabaña plantilla: no se reembolsa
 }
 
 export type Index = {

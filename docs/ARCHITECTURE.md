@@ -68,6 +68,7 @@ My-litle-farm/
 │   │   │   ├── HouseShell.luau      # Paredes, barandas, techos y tejado automáticos de la casa
 │   │   │   ├── NPCRig.luau          # Cuerpo de un NPC: animaciones, giro y caminata
 │   │   │   ├── PlacementHandler.luau # Autoridad común de colocar, mover y quitar (granja y casa)
+│   │   │   ├── TownRamps.luau       # Rampas provisionales a las alturas del pueblo
 │   │   │   └── TerrainPaint.luau    # Limpieza/restauración de césped 3D bajo labrado y obras
 │   │   └── Services/
 │   │       ├── DataService.luau     # Persistencia DataStoreService (session lock, autosave, offline)
@@ -90,23 +91,28 @@ My-litle-farm/
 │   │       ├── ValleyLightController.luau # Día y noche, faroles y luz del claro (única dueña de Lighting)
 │   │       ├── NPCController.luau         # Diálogos, burbujas, miradas y cámara de conversación
 │   │       ├── QuestController.luau       # Resumen, diario, marcadores y objetos de misiones
+│   │       ├── FireflyController.luau     # Luciérnagas del Lago Superior (tras Luna 1)
+│   │       ├── MagicGlowController.luau   # Claro dormido o despierto (Mia 3, Flora 1 y 3)
 │   │       ├── InteractionController.luau # Raycast táctil PC/móvil, Highlight filtrado y VFX
 │   │       └── UIController.luau          # UI contextual, carruseles, tiendas y carga
 │   └── shared/
 │       ├── Net.luau             # Registro único de RemoteEvents
+│       ├── ValleyClock.luau     # Hora y día del valle, iguales en servidor y cliente
+│       ├── ValleyPlaces.luau    # Posición real de los lugares y objetos de misión
 │       ├── Config/              # GameConfig, CropConfig, ToolConfig, ResourceConfig, DebrisConfig,
 │       │                        # RepairConfig, GridConfig, BuildConfig, HouseCatalogConfig,
 │       │                        # ShopConfig, TransportConfig, PlotLayoutConfig,
 │       │                        # MeasureConfig (lista maestra de medidas), PieceRecipes,
 │       │                        # QuestConfig y Quests/<Personaje> (misiones como datos)
 │       ├── Placement/           # PlacementRules (reglas comunes cliente/servidor) y PieceBuilder
+│       ├── Dev/QuestBot.luau    # Jugador automático para probar misiones (solo Studio)
 │       └── Core/                # Lógica pura sin APIs de Roblox: CropMath, ResourceMath,
 │                                # InteractionRules, GridMath, UIPagination, RepairMath,
 │                                # BuildMath, LogisticsMath, SaveSchema, HouseMath,
 │                                # PlacementGrid (encaje y ocupación), LayoutMigration,
-│                                # HouseLayout (cuartos → paredes), RoofMath (tejado),
+│                                # HouseLayout (cuartos → paredes), HouseCabin (cabaña plantilla), RoofMath (tejado),
 │                                # WorldClock, DayLight, WorldArea, NPCRoutine y DialogueMath (habitantes),
-│                                # QuestMath y Keepsakes (misiones y recuerdos)
+│                                # QuestMath, StoryCalendar, ForestStory y Keepsakes (misiones, días, claro y recuerdos)
 └── tests/
     ├── run.luau                 # Runner headless para Lune
     └── *.spec.luau              # Suite completa de pruebas unitarias de Core/

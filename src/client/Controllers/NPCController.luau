@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
 local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
+local QuestMath = require(Shared:WaitForChild("Core"):WaitForChild("QuestMath"))
 local DialoguePanel = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("DialoguePanel"))
 
 local NPCController = Knit.CreateController({
@@ -26,6 +27,9 @@ local LOOK_WEIGHT = 0.65
 
 local gazes: { [Model]: IKControl } = {}
 local cameraTween: Tween? = nil
+local NOTE_CLOSE = "NoteClose"
+local panel: any
+local noteOpen = false
 
 -- Plano de tres cuartos del personaje por el hombro del jugador; si algo tapa, se queda la cámara normal.
 local function frameConversation(id: string)
@@ -149,8 +153,79 @@ local function updateGazes(dt: number)
 	end
 end
 
+-- Con varios avisos juntos solo saldría el más cercano. Junto a alguien con quien toca hablar por una
+-- misión se callan los demás habitantes, y junto a cualquiera se calla el aviso de su tienda (él ya
+-- ofrece comprar).
+local muted: { [ProximityPrompt]: number } = {}
+local function updatePrompts()
+	local folder = Workspace:FindFirstChild("HabitantesNPC")
+	local char = Players.LocalPlayer.Character
+	local own = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	if not folder or not own or not own:IsA("BasePart") then
+		return
+	end
+	local quests = Knit.GetController("QuestController")
+	local near: { [ProximityPrompt]: boolean } = {} -- al alcance; true si es de una misión
+	local canTalk, expected = false, false
+	for _, model in ipairs(folder:GetChildren()) do
+		local root = model:FindFirstChild("HumanoidRootPart")
+		local prompt = if root then root:FindFirstChild("HablarPrompt") else nil
+		if root and root:IsA("BasePart") and prompt and prompt:IsA("ProximityPrompt") then
+			local reach = muted[prompt] or prompt.MaxActivationDistance
+			if prompt.Enabled and (root.Position - own.Position).Magnitude <= reach then
+				local isExpected = quests:IsExpectedBy(string.sub(model.Name, 5))
+				near[prompt] = isExpected
+				canTalk = true
+				expected = expected or isExpected
+			end
+		end
+	end
+	for prompt, reach in pairs(muted) do
+		if not expected or near[prompt] ~= false then
+			prompt.MaxActivationDistance = reach
+			muted[prompt] = nil
+		end
+	end
+	if expected then
+		for prompt, isExpected in pairs(near) do
+			if not isExpected and not muted[prompt] then
+				muted[prompt] = prompt.MaxActivationDistance
+				prompt.MaxActivationDistance = 0
+			end
+		end
+	end
+
+	local town = Workspace:FindFirstChild("Pueblo_Central")
+	local shops = if town then town:FindFirstChild("Tiendas") else nil
+	for _, shop in ipairs(if shops then shops:GetChildren() else {}) do
+		local prompt = shop:FindFirstChild("ShopPrompt", true)
+		if prompt and prompt:IsA("ProximityPrompt") then
+			prompt.Enabled = not canTalk
+		end
+	end
+end
+
+-- Texto de algo que el jugador mira (una pista). Usa el mismo cuadro, sin servidor.
+function NPCController:ShowNote(title: string, pages: { string })
+	if panel and not panel.Gui.Enabled then
+		noteOpen = true
+		setConversation(true)
+		panel:Show({ title }, pages, { { Id = NOTE_CLOSE, Label = "Cerrar" } })
+	end
+end
+
+function NPCController:IsNoteOpen(): boolean
+	return noteOpen
+end
+
 function NPCController:KnitStart()
-	local panel = DialoguePanel.new(function(id: string)
+	panel = DialoguePanel.new(function(id: string)
+		if id == NOTE_CLOSE then
+			noteOpen = false
+			panel:Hide()
+			setConversation(false)
+			return
+		end
 		Net.Get("NPCChoice"):FireServer(id)
 	end)
 
@@ -163,11 +238,20 @@ function NPCController:KnitStart()
 			setConversation(false)
 			releaseCamera()
 		else
+			noteOpen = false
 			setConversation(true)
 			if not cameraTween then
 				frameConversation(payload.NPCId)
 			end
-			panel:Show(payload.Name, payload.Pages, payload.Options, payload.IsScene)
+			-- En una escena puede intervenir alguien más
+			local texts: { string }, names: { string } = {}, {}
+			for index, page in ipairs(payload.Pages) do
+				local speaker, text = QuestMath.SplitPage(page)
+				local def = if speaker then NPCConfig.Get(speaker) else nil
+				texts[index] = text
+				names[index] = if def then def.DisplayName else payload.Name
+			end
+			panel:Show(names, texts, payload.Options, payload.IsScene)
 		end
 	end)
 
@@ -181,6 +265,12 @@ function NPCController:KnitStart()
 	end)
 
 	RunService.RenderStepped:Connect(updateGazes)
+	task.spawn(function()
+		while true do
+			updatePrompts()
+			task.wait(0.25)
+		end
+	end)
 end
 
 return NPCController

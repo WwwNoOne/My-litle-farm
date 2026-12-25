@@ -32,6 +32,7 @@ type Entry = {
 	RotDeg: number,
 	Level: number,
 	Finish: string?,
+	Free: boolean?,
 }
 
 export type Options = {
@@ -45,6 +46,7 @@ export type Options = {
 	OnPlaced: ((Record) -> ())?,
 	OnFloorsLoaded: (() -> ())?,
 	BeforeCommit: (() -> ())?,
+	RemoveNote: (() -> string?)?, -- aviso extra al retirar
 	PlanRemove: ((PlacementGrid.Piece) -> ({ PlacementGrid.Piece }?, string?))?,
 	MoveRoom: ((Player, Record, PlacementGrid.Piece) -> ())?,
 }
@@ -225,11 +227,50 @@ function PlacementHandler._commit(self: Handler, player: Player)
 	Knit.GetService("DataService"):PushProfile(player)
 end
 
-function PlacementHandler._refund(_self: Handler, profile: any, def: PlacementRules.ItemDef)
-	local wood, stone, coins = PlacementRules.GetCost(def)
+-- Lo regalado con la cabaña no devuelve nada: si no, quitarla una y otra vez daría gemas.
+function PlacementHandler._refund(
+	self: Handler,
+	profile: any,
+	def: PlacementRules.ItemDef,
+	free: boolean?
+)
+	if free then
+		return
+	end
+	local wood, stone, money = PlacementRules.GetCost(def)
 	profile.Wood += wood
 	profile.Stone += stone
-	profile.Coins += coins
+	profile[self.Domain.Currency] += money
+end
+
+-- Coloca una pieza regalada, ya comprobada por quien llama.
+function PlacementHandler.PlaceGift(self: Handler, entry: Entry)
+	local def = self.Domain.GetItem(entry.ItemId) :: PlacementRules.ItemDef
+	self.NextUid += 1
+	local piece = PlacementRules.MakePiece(
+		self.Domain,
+		def,
+		tostring(self.NextUid),
+		entry.Gx,
+		entry.Gz,
+		entry.RotDeg,
+		entry.Level
+	)
+	piece.Free = true
+	local x, z = PlacementGrid.Center(
+		piece.Size,
+		piece.Gx,
+		piece.Gz,
+		piece.RotDeg,
+		self.Domain.OriginX,
+		self.Domain.OriginZ
+	)
+	local groundY = PlacementRules.GetGroundY(self.Domain, x, z)
+	piece.BaseY = PlacementRules.ComputeBaseY(self.Domain, self.Index, piece, groundY)
+	local record = self:_add(def, piece, groundY)
+	if self.Options.OnPlaced then
+		self.Options.OnPlaced(record)
+	end
 end
 
 function PlacementHandler.Place(
@@ -279,15 +320,19 @@ function PlacementHandler.Place(
 		return
 	end
 
-	local wood, stone, coins = PlacementRules.GetCost(def)
+	local currency = self.Domain.Currency
+	local balance: number = (profile :: any)[currency]
+	local wood, stone, money = PlacementRules.GetCost(def)
 	local affordable, missing =
-		RepairMath.CanAfford(profile.Wood, profile.Stone, profile.Coins, wood, stone, coins)
+		RepairMath.CanAfford(profile.Wood, profile.Stone, balance, wood, stone, money)
 	if not affordable then
-		notify(player, def.Id, `Te falta: {RepairMath.FormatMissingSummary(missing)}`, origin)
+		local text = RepairMath.FormatMissingSummary(missing, currency)
+		notify(player, def.Id, `Te falta: {text}`, origin)
 		return
 	end
-	profile.Wood, profile.Stone, profile.Coins =
-		RepairMath.DeductCost(profile.Wood, profile.Stone, profile.Coins, wood, stone, coins)
+	profile.Wood, profile.Stone, balance =
+		RepairMath.DeductCost(profile.Wood, profile.Stone, balance, wood, stone, money);
+	(profile :: any)[currency] = balance
 
 	self.NextUid += 1
 	piece.BaseY = result.BaseY
@@ -332,17 +377,19 @@ function PlacementHandler.Remove(self: Handler, player: Player, target: unknown)
 	for _, item in ipairs(taken) do
 		self:_take(item)
 		if profile then
-			self:_refund(profile, item.Def)
+			self:_refund(profile, item.Def, item.Piece.Free)
 		end
 	end
 	self:_settle(record.Piece.Level)
 	self:_commit(player)
 
 	local extra = if #dependents > 0 then ` y {#dependents} más con él` else ""
+	local refunded = if record.Piece.Free then "" else " (reembolsado)"
+	local note = if self.Options.RemoveNote then self.Options.RemoveNote() else nil
 	notify(
 		player,
 		record.Def.Id,
-		`Retirado: {record.Def.DisplayName}{extra} (reembolsado)`,
+		`Retirado: {record.Def.DisplayName}{extra}{refunded}{if note then `. {note}` else ""}`,
 		position
 	)
 end
@@ -378,6 +425,7 @@ function PlacementHandler.Move(
 		rotDeg :: number,
 		if level == nil then old.Level else level :: any
 	)
+	piece.Free = old.Free
 	if old.Size.Room and self.Options.MoveRoom then
 		self.Options.MoveRoom(player, record, piece)
 		return
@@ -406,20 +454,13 @@ function PlacementHandler.Move(
 end
 
 -- Reconstruye las piezas guardadas. Lo que ya no quepa se reembolsa en vez de perderse.
-function PlacementHandler.Load(
-	self: Handler,
-	player: Player,
-	saved: { [string]: any },
-	freshUids: boolean?
-)
+function PlacementHandler.Load(self: Handler, player: Player, saved: { [string]: any })
 	local pending: { { Uid: string, Def: PlacementRules.ItemDef, Entry: Entry, Order: number } } =
 		{}
 	for uid, raw in pairs(saved) do
 		local entry = self.Options.FromSaved(raw)
 		local def = self.Domain.GetItem(entry.ItemId)
-		if not freshUids then
-			self.NextUid = math.max(self.NextUid, tonumber(uid) or 0)
-		end
+		self.NextUid = math.max(self.NextUid, tonumber(uid) or 0)
 		if def then
 			local probe = PlacementRules.MakePiece(self.Domain, def, uid, 0, 0, 0, 1)
 			table.insert(pending, {
@@ -457,18 +498,15 @@ function PlacementHandler.Load(
 			finishFloors()
 		end
 		local uid = item.Uid
-		if freshUids then
-			self.NextUid += 1
-			uid = tostring(self.NextUid)
-		end
 		local e = item.Entry
 		local piece =
 			PlacementRules.MakePiece(self.Domain, item.Def, uid, e.Gx, e.Gz, e.RotDeg, e.Level)
 		piece.Finish = e.Finish
+		piece.Free = e.Free
 		if PlacementRules.FindProblem(self.Index, piece) then
 			returned += 1
 			if profile then
-				self:_refund(profile, item.Def)
+				self:_refund(profile, item.Def, e.Free)
 			end
 		else
 			local x, z = PlacementGrid.Center(

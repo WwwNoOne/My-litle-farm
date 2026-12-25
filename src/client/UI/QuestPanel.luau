@@ -16,6 +16,7 @@ export type Entry = {
 	Lines: { Line },
 	Reward: string,
 	Done: boolean,
+	Quiet: boolean?, -- el diario la cuenta, pero el resumen no pide nada
 }
 
 local TRACKER_WIDTH = 290
@@ -172,7 +173,7 @@ end
 function QuestPanel:SetEntries(entries: { Entry }, idleText: string?)
 	self._entries = entries
 	local current: Entry? = entries[1]
-	if current and current.Done then
+	if current and (current.Done or current.Quiet) then
 		current = nil
 	end
 	local lines = if current then current.Lines else {}

@@ -81,9 +81,30 @@ Qué hace `start-dev.sh`:
 ### Paso 3 — Conectar Rojo en Studio (UNA sola conexión)
 1. En Roblox Studio, abre el plugin **Rojo** y haz clic en **Connect** (`localhost:34872`).
 2. Verifica en la ventana **Output** de Studio que aparezcan las líneas del **build stamp**:
-   - `[MyLittleFarm][Server] Boot v0.1.1-misiones`
-   - `[MyLittleFarm][Client] Boot v0.1.1-misiones`
+   - `[MyLittleFarm][Server] Boot v0.1.4-gemas`
+   - `[MyLittleFarm][Client] Boot v0.1.4-gemas`
 3. ⚠️ **Nunca conectes dos servidores Rojo a la vez** (duplica ModuleScripts y rompe Knit).
+
+### Probar misiones sin esperar
+Durante Play, en la barra de comandos con la vista **Servidor**. Solo funcionan en Studio:
+
+```lua
+workspace:SetAttribute("PruebaSinGuardar", true)   -- primero: no toca la partida guardada
+workspace:SetAttribute("PruebaMision", "Luna_1:1") -- salta a ese paso (0 borra la misión)
+workspace:SetAttribute("PruebaHecha", "Luna_1")    -- la da por terminada, sin recompensa
+workspace:SetAttribute("PruebaMateriales", true)   -- monedas, gemas, madera, piedra, manzanas y esencia
+workspace:SetAttribute("PruebaDia", 13)            -- día del jugador
+workspace:SetAttribute("PruebaAdelanto", 6)        -- adelanta el reloj 6 horas del valle en total
+```
+
+**Jugador automático.** Recorre las misiones con los avisos y diálogos reales, en su día y su hora. Va a saltos, así que no comprueba caminos ni ritmo. Vista **Cliente**; no guarda la partida. Las 14 primeras tardan unos 6 minutos y el resultado queda en `workspace.PruebaRegistro`:
+
+```lua
+require(game.ReplicatedStorage.Shared.Dev.QuestBot).Run()            -- todas
+require(game.ReplicatedStorage.Shared.Dev.QuestBot).Run({ "Mia_2" }) -- solo esa, con las anteriores hechas
+```
+
+Tras una prueba sin guardar, espera 3 minutos antes de volver a dar a Play: hasta entonces la partida sigue bloqueada y entras con una vacía, que no se guarda.
 
 ### Paso 4 — Arrancar tu Agente IA (Antigravity / Claude Code / Codex)
 Al iniciar el chat, el agente leerá automáticamente:

@@ -4,6 +4,7 @@
 local DialogueMath = require("../src/shared/Core/DialogueMath")
 local NPCConfig = require("../src/shared/Config/NPCConfig")
 local NPCDialogueConfig = require("../src/shared/Config/NPCDialogueConfig")
+local QuestConfig = require("../src/shared/Config/QuestConfig")
 local WorldArea = require("../src/shared/Core/WorldArea")
 local WorldAreaConfig = require("../src/shared/Config/WorldAreaConfig")
 
@@ -15,7 +16,18 @@ local FLAGS = {
 	BridgeRepaired = true,
 	Following = true,
 	Cleared = true,
+	Servilleta = true,
 }
+
+local function checkRoutine(id: string, routine: any)
+	assert(routine and #routine > 0, id)
+	for _, block in ipairs(routine) do
+		assert(#block.Places > 0 and block.From >= 0 and block.From < 24, id)
+		for _, place in ipairs(block.Places) do
+			assert(NPCConfig.Places[place], `{id}: {place}`)
+		end
+	end
+end
 
 local function checkPages(id: string, pages: { string })
 	assert(#pages > 0, id)
@@ -38,13 +50,11 @@ return {
 				if def.Kind == "Fixed" then
 					assert(def.Place and NPCConfig.Places[def.Place], id)
 				else
-					assert(def.Routine and #def.Routine > 0, id)
-					for _, block in ipairs(def.Routine) do
-						assert(#block.Places > 0 and block.From >= 0 and block.From < 24, id)
-						for _, place in ipairs(block.Places) do
-							assert(NPCConfig.Places[place], `{id}: {place}`)
-						end
-					end
+					checkRoutine(id, def.Routine)
+				end
+				if def.Before then
+					assert(QuestConfig.Get(def.Before.Quest), id)
+					checkRoutine(id, def.Before.Routine)
 				end
 			end
 		end
@@ -60,9 +70,18 @@ return {
 
 	["Every enabled NPC has a complete repertoire"] = function()
 		local once: { [string]: boolean } = {}
+		local names: { string } = {}
 		for _, id in ipairs(NPCConfig.Order) do
 			local def = NPCConfig.Get(id)
 			if def and def.Enabled then
+				table.insert(names, id)
+				if def.Before then
+					table.insert(names, def.Before.Dialogue)
+				end
+			end
+		end
+		for _, id in ipairs(names) do
+			do
 				local rep = NPCDialogueConfig[id]
 				assert(rep, id)
 				checkPages(id, rep.First)

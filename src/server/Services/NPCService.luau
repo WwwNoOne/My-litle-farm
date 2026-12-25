@@ -15,15 +15,19 @@ local Knit = require(Packages:WaitForChild("Knit"))
 local Net = require(Shared:WaitForChild("Net"))
 local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
 local NPCDialogueConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCDialogueConfig"))
-local WorldClockConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldClockConfig"))
 local WorldAreaConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldAreaConfig"))
 local DialogueMath = require(Shared:WaitForChild("Core"):WaitForChild("DialogueMath"))
 local NPCRoutine = require(Shared:WaitForChild("Core"):WaitForChild("NPCRoutine"))
 local WorldArea = require(Shared:WaitForChild("Core"):WaitForChild("WorldArea"))
 local WorldClock = require(Shared:WaitForChild("Core"):WaitForChild("WorldClock"))
+local ValleyClock = require(Shared:WaitForChild("ValleyClock"))
+local ValleyPlaces = require(Shared:WaitForChild("ValleyPlaces"))
+local QuestMath = require(Shared:WaitForChild("Core"):WaitForChild("QuestMath"))
 local NPCRig = require(script.Parent.Parent:WaitForChild("Modules"):WaitForChild("NPCRig"))
 
-type Order = "Routine" | "Follow" | "Water"
+type Order = "Routine" | "Follow" | "Water" | "Stage"
+
+type Cue = { Key: string, Player: Player, Stage: QuestMath.Stage, CanTalk: boolean }
 
 type NPC = {
 	Def: NPCConfig.NPCDef,
@@ -42,6 +46,10 @@ type NPC = {
 	LastLine: { [string]: number },
 	LastHello: number,
 	HelloArmed: boolean,
+	Cue: Cue?, -- lo que una misión le pide ahora
+	Busy: boolean, -- en plena actuación: conserva el cuerpo y no cambia de ropa
+	LingerUntil: number, -- tras una escena se queda un momento antes de seguir su día
+	RigTemplate: string?,
 }
 
 type Option = { Id: string, Label: string }
@@ -50,6 +58,12 @@ local NPCService = Knit.CreateService({
 	Name = "NPCService",
 	Client = {},
 })
+
+local STAGE_NEAR = 70 -- más cerca, el jugador vería aparecer a alguien de la nada
+local MEET_DISTANCE = 20
+local SCENE_DISTANCE = 40 -- una escena con lugar fijo no empieza a medio camino
+local LEAD_WAIT, LEAD_RESUME = 24, 13 -- se para si el jugador se aleja y sigue cuando la alcanza
+local LINGER_SECONDS = 45
 
 local NPC_GROUP = "Habitantes"
 local PLAYER_GROUP = "Jugadores"
@@ -63,7 +77,7 @@ local templates: Instance? = nil
 local rng = Random.new()
 
 local function hour(): number
-	return WorldClock.HourAt(os.time(), WorldClockConfig.DayMinutes)
+	return ValleyClock.Hour()
 end
 
 local function playerRoot(player: Player): BasePart?
@@ -86,10 +100,67 @@ local function placeGround(place: NPCConfig.Place): Vector3
 	return groundAt(place.X, place.Y, place.Z)
 end
 
+local function nearestPlayerDistance(position: Vector3): number
+	local best = math.huge
+	for _, player in ipairs(Players:GetPlayers()) do
+		local root = playerRoot(player)
+		if root then
+			best = math.min(best, (root.Position - position).Magnitude)
+		end
+	end
+	return best
+end
+
+-- Hasta terminar cierta misión, algunos habitantes tienen otra rutina y otros diálogos.
+local function isBefore(npc: NPC, player: Player?): boolean
+	local before = npc.Def.Before
+	if not before then
+		return false
+	end
+	local QuestService = Knit.GetService("QuestService")
+	for _, other in ipairs(if player then { player } else Players:GetPlayers()) do
+		if QuestService:IsDone(other, before.Quest) then
+			return false
+		end
+	end
+	return true
+end
+
+local function isQuestDone(id: string): boolean
+	local QuestService = Knit.GetService("QuestService")
+	for _, player in ipairs(Players:GetPlayers()) do
+		if QuestService:IsDone(player, id) then
+			return true
+		end
+	end
+	return false
+end
+
+local function repertoireId(npc: NPC, player: Player): string
+	local before = npc.Def.Before
+	return if before and isBefore(npc, player) then before.Dialogue else npc.Def.Id
+end
+
+local function templateName(npc: NPC): string
+	local cue = npc.Cue
+	if cue and cue.Stage.Template then
+		return cue.Stage.Template
+	end
+	local evening = npc.Def.Evening
+	return if evening and WorldClock.IsWithin(hour(), evening.From, evening.To)
+		then evening.Template
+		else npc.Def.Template
+end
+
+-- Solo se sienta en su puesto; en una misión lejos de él, está de pie.
+local function isSeated(npc: NPC): boolean
+	return npc.Def.Pose == "Sit" and npc.PlaceId ~= nil and npc.PlaceId == npc.Def.Place
+end
+
 local function currentPosition(npc: NPC): Vector3
 	local rig = npc.Rig
 	if rig and NPCRig.IsAlive(rig) then
-		if npc.Def.Pose ~= "Sit" then
+		if not isSeated(npc) then
 			return rig.Root.Position - Vector3.new(0, NPCRig.StandHeight(rig), 0)
 		end
 	end
@@ -101,7 +172,8 @@ end
 ----------------------------------------------------------------
 local function poseAtRest(npc: NPC, rig: NPCRig.Rig)
 	NPCRig.Place(rig, npc.Position, npc.Yaw)
-	if npc.Def.Pose == "Sit" then
+	rig.Model:SetAttribute("Sentado", nil)
+	if isSeated(npc) then
 		-- Position es la superficie del asiento
 		rig.Root.CFrame += Vector3.new(0, rig.Root.Size.Y / 2 - NPCRig.StandHeight(rig), 0)
 		rig.Model:SetAttribute("Sentado", true)
@@ -120,17 +192,42 @@ local function sleep(npc: NPC)
 	end
 end
 
+local function isNear(npc: NPC, placeId: string): boolean
+	local offset = currentPosition(npc) - ValleyPlaces.Spot(placeId)
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude <= SCENE_DISTANCE
+end
+
+-- ¿Se puede hablar ahora con él? En una misión, solo si le toca y ya está donde ocurre la escena.
+local function canTalk(npc: NPC): boolean
+	local cue = npc.Cue
+	if not cue then
+		return true
+	elseif not cue.CanTalk then
+		return false
+	end
+	return isNear(npc, cue.Stage.Place)
+end
+
 local function updatePrompt(npc: NPC)
 	local rig = npc.Rig
 	if rig then
 		rig.Prompt.MaxActivationDistance = if npc.Order == "Follow"
 			then NPCConfig.FollowTalkDistance
 			else NPCConfig.TalkDistance
+		local cue = npc.Cue
+		rig.Prompt.Enabled = canTalk(npc)
+		NPCRig.Carry(
+			rig,
+			cue ~= nil and cue.Stage.Net == true,
+			cue ~= nil and cue.Stage.Jar == true,
+			cue ~= nil and cue.Stage.Hat == true
+		)
 	end
 end
 
 local function wake(self: any, npc: NPC)
-	local source = if templates then templates:FindFirstChild(npc.Def.Template, true) else nil
+	local template = templateName(npc)
+	local source = if templates then templates:FindFirstChild(template, true) else nil
 	if not source or not source:IsA("Model") then
 		return
 	end
@@ -146,8 +243,9 @@ local function wake(self: any, npc: NPC)
 		return
 	end
 	npc.Rig = rig
+	npc.RigTemplate = template
 	updatePrompt(npc)
-	if npc.Def.Pose ~= "Sit" then
+	if not isSeated(npc) then
 		npc.Position = groundAt(npc.Position.X, npc.Position.Y, npc.Position.Z)
 	end
 	poseAtRest(npc, rig)
@@ -171,6 +269,7 @@ local function setOrder(npc: NPC, order: Order, leader: Player?)
 	npc.Leader = leader
 	npc.PlaceId = nil
 	npc.StayUntil = 0
+	npc.Busy = false
 	updatePrompt(npc)
 end
 
@@ -197,6 +296,8 @@ local function buildContext(player: Player, npc: NPC): DialogueMath.Context
 		flags.MagicStarted = next(profile.MagicUpgrades) ~= nil
 		flags.BridgeRepaired = next(profile.RepairedStructures) ~= nil
 		flags.Cleared = next(profile.ClearedDebris) ~= nil
+		local luna = profile.Quests.Luna_1
+		flags.Servilleta = luna ~= nil and not luna.Done and luna.Counts.Servilleta ~= nil
 	end
 	return {
 		Period = WorldClock.PeriodAt(hour()),
@@ -207,19 +308,21 @@ local function buildContext(player: Player, npc: NPC): DialogueMath.Context
 end
 
 local function nextPages(player: Player, npc: NPC, kind: "Greetings" | "Talk"): { string }
-	local rep = NPCDialogueConfig[npc.Def.Id]
+	local repId = repertoireId(npc, player)
+	local rep = NPCDialogueConfig[repId]
 	local lines = if kind == "Greetings" then rep.Greetings else rep.Talk
-	local used = npc.UsedLines[kind]
+	local key = `{repId}_{kind}`
+	local used = npc.UsedLines[key]
 	if not used then
 		used = {}
-		npc.UsedLines[kind] = used
+		npc.UsedLines[key] = used
 	end
 	local ctx = buildContext(player, npc)
-	local index = DialogueMath.Pick(lines, ctx, used, npc.LastLine[kind], rng:NextNumber())
+	local index = DialogueMath.Pick(lines, ctx, used, npc.LastLine[key], rng:NextNumber())
 	if not index then
 		return { "…" }
 	end
-	npc.LastLine[kind] = index
+	npc.LastLine[key] = index
 	local line = lines[index]
 	if line.Once then
 		local profile = Knit.GetService("DataService"):GetProfile(player)
@@ -268,6 +371,11 @@ local function sendDialogue(player: Player, npc: NPC, pages: { string }, replies
 	})
 end
 
+function NPCService:IsNear(id: string, placeId: string): boolean
+	local npc = npcs[id]
+	return npc ~= nil and isNear(npc, placeId)
+end
+
 function NPCService:_startTalk(player: Player, npc: NPC)
 	local root = playerRoot(player)
 	local rig = npc.Rig
@@ -276,6 +384,7 @@ function NPCService:_startTalk(player: Player, npc: NPC)
 		or not rig
 		or npc.TalkingTo
 		or talking[player]
+		or not canTalk(npc)
 		or (root.Position - rig.Root.Position).Magnitude > NPCConfig.TalkDistance + 4
 	then
 		return
@@ -289,7 +398,7 @@ function NPCService:_startTalk(player: Player, npc: NPC)
 	npc.TalkingTo = player
 	talking[player] = npc
 	npc.LastHello = os.clock()
-	if npc.Def.Pose ~= "Sit" then
+	if not isSeated(npc) then
 		NPCRig.Rest(rig)
 		NPCRig.TurnTo(rig, root.Position - rig.Root.Position)
 	end
@@ -297,8 +406,9 @@ function NPCService:_startTalk(player: Player, npc: NPC)
 	local id = npc.Def.Id
 	local talks = profile.NPCTalks[id] or 0
 	profile.NPCTalks[id] = talks + 1
-	if talks == 0 then
-		sendDialogue(player, npc, NPCDialogueConfig[id].First)
+	-- En una cita de misión ya se conocen: la presentación sobra
+	if talks == 0 and not npc.Cue then
+		sendDialogue(player, npc, NPCDialogueConfig[repertoireId(npc, player)].First)
 		return
 	end
 	local scene = Knit.GetService("QuestService"):OpenPending(player, id)
@@ -325,7 +435,7 @@ function NPCService:_endTalk(player: Player, farewell: string?)
 		speak(player, npc, farewell)
 	end
 	local rig = npc.Rig
-	if rig and npc.Def.Kind == "Fixed" and npc.Def.Pose ~= "Sit" then
+	if rig and npc.Def.Kind == "Fixed" and not isSeated(npc) then
 		task.delay(2, function()
 			if npc.Rig == rig and not npc.TalkingTo then
 				local look = CFrame.Angles(0, math.rad(npc.Yaw), 0).LookVector
@@ -359,12 +469,13 @@ function NPCService:_handleChoice(player: Player, rawId: unknown)
 	if rawId == "Talk" then
 		sendDialogue(player, npc, nextPages(player, npc, "Talk"))
 	elseif rawId == "Bye" then
-		self:_endTalk(
-			player,
-			if npc.Order == "Follow"
-				then "¡Vamos!"
-				else pickText(NPCDialogueConfig[npc.Def.Id].Bye)
-		)
+		local farewell: string? = nil -- en una cita de misión la escena sigue: no se despide
+		if npc.Order == "Follow" then
+			farewell = "¡Vamos!"
+		elseif not npc.Cue then
+			farewell = pickText(NPCDialogueConfig[repertoireId(npc, player)].Bye)
+		end
+		self:_endTalk(player, farewell)
 	elseif rawId == "Follow" then
 		setOrder(npc, "Follow", player)
 		self:_endTalk(player, "¡Voy contigo!")
@@ -392,8 +503,8 @@ end
 ----------------------------------------------------------------
 -- Movimiento
 ----------------------------------------------------------------
--- Devuelve false si la orden cambió o no se pudo llegar.
-local function walk(npc: NPC, target: Vector3, speed: number): boolean
+-- Devuelve false si la orden cambió o no se pudo llegar. hold lo detiene mientras sea cierto.
+local function walk(npc: NPC, target: Vector3, speed: number, hold: (() -> boolean)?): boolean
 	local orderId = npc.OrderId
 	local rig = npc.Rig
 	if not rig then
@@ -403,6 +514,9 @@ local function walk(npc: NPC, target: Vector3, speed: number): boolean
 			local steps = math.max(1, math.ceil((point.Position - previous).Magnitude / 8))
 			for step = 1, steps do
 				task.wait((point.Position - previous).Magnitude / steps / speed)
+				while hold and not npc.Rig and npc.OrderId == orderId and hold() do
+					task.wait(0.3)
+				end
 				if npc.OrderId ~= orderId then
 					return false
 				elseif npc.Rig then
@@ -422,7 +536,7 @@ local function walk(npc: NPC, target: Vector3, speed: number): boolean
 	local arrived = NPCRig.WalkTo(rig, target, speed, function()
 		return npc.OrderId ~= orderId
 	end, function()
-		return npc.TalkingTo ~= nil
+		return npc.TalkingTo ~= nil or (hold ~= nil and hold())
 	end)
 	if npc.OrderId ~= orderId then
 		return false
@@ -454,32 +568,46 @@ local function travelTo(npc: NPC, placeId: string): boolean
 	return walk(npc, placeGround(place), speed)
 end
 
-local function nearestPlayerDistance(position: Vector3): number
-	local best = math.huge
-	for _, player in ipairs(Players:GetPlayers()) do
-		local root = playerRoot(player)
-		if root then
-			best = math.min(best, (root.Position - position).Magnitude)
+-- Lugares que se suman a su rutina al terminar una misión.
+local function withUnlocks(npc: NPC, block: NPCRoutine.Block): { string }
+	local places = block.Places
+	for _, unlock in ipairs(npc.Def.Unlocks or {}) do
+		if unlock.From == block.From and isQuestDone(unlock.Quest) then
+			places = table.clone(places)
+			table.insert(places, unlock.Place)
 		end
 	end
-	return best
+	return places
+end
+
+local function routineOf(npc: NPC): { NPCRoutine.Block }
+	local before = npc.Def.Before
+	return if before and isBefore(npc) then before.Routine else npc.Def.Routine or {}
 end
 
 local function routineStep(npc: NPC)
-	local block = NPCRoutine.BlockAt(npc.Def.Routine or {}, hour())
-	if not block or npc.TalkingTo then
+	local block = NPCRoutine.BlockAt(routineOf(npc), hour())
+	if not block or npc.TalkingTo or os.clock() < npc.LingerUntil then
 		return
 	end
 	local here = npc.PlaceId
-	if here and table.find(block.Places, here) and os.clock() < npc.StayUntil then
+	local places = withUnlocks(npc, block)
+	if here and table.find(places, here) and os.clock() < npc.StayUntil then
 		return
 	end
-	local nextId = NPCRoutine.PickPlace(block.Places, here, rng:NextNumber())
+	local nextId = NPCRoutine.PickPlace(places, here, rng:NextNumber())
 	if not nextId then
 		return
 	end
 	local place = NPCConfig.Places[nextId]
-	if nextId ~= here then
+	if npc.Hidden and not here then
+		-- Se esfumó en una escena: reaparece ya en su sitio
+		npc.Area = place.Area
+		npc.Position = placeGround(place)
+		npc.PlaceId = nextId
+		npc.Yaw = place.Yaw or npc.Yaw
+		npc.Hidden = place.Inside == true
+	elseif nextId ~= here then
 		npc.Hidden = false
 		npc.PlaceId = nil
 		local orderId = npc.OrderId
@@ -612,7 +740,11 @@ local function waterStep(npc: NPC)
 	local CropService = Knit.GetService("CropService")
 	local orderId = npc.OrderId
 	local watered = 0
-	for _, cell in ipairs(CropService:GetThirstyCells(NPCConfig.WaterTaskCells)) do
+	local cells = NPCConfig.WaterTaskCells
+	if npc.Def.Id == "Lucas" and isQuestDone("Lucas_1") then
+		cells = NPCConfig.WaterTaskCellsSettled
+	end
+	for _, cell in ipairs(CropService:GetThirstyCells(cells)) do
 		-- Se acerca por el lado en el que está y riega desde el borde
 		local away = currentPosition(npc) - cell.Position
 		local flat = Vector3.new(away.X, 0, away.Z)
@@ -648,6 +780,232 @@ local function waterStep(npc: NPC)
 	npc.StayUntil = os.clock() + 5
 end
 
+----------------------------------------------------------------
+-- Actuaciones de misión (QuestMath.Stage)
+----------------------------------------------------------------
+local function refreshCue(npc: NPC)
+	local cue: Cue? = Knit.GetService("QuestService"):GetCue(npc.Def.Id)
+	local current = npc.Cue
+	if (if cue then cue.Key else nil) == (if current then current.Key else nil) then
+		if cue and current then
+			npc.Cue = cue
+			if cue.CanTalk ~= current.CanTalk then
+				updatePrompt(npc)
+			end
+		end
+		return
+	end
+	npc.Cue = cue
+	local home = npc.Def.Place
+	local isHome = home ~= nil and npc.PlaceId == home
+	if cue then
+		setOrder(npc, "Stage", cue.Player)
+	elseif npc.Order == "Stage" then -- la misión pudo pedirle ya que acompañe al jugador
+		setOrder(npc, "Routine", nil)
+		npc.LingerUntil = if npc.Hidden then 0 else os.clock() + LINGER_SECONDS
+	else
+		updatePrompt(npc)
+	end
+	if isHome and (not cue or cue.Stage.Place == home) then
+		npc.PlaceId = home -- la escena es en su puesto: ni se levanta
+	end
+end
+
+local function stageSpot(placeId: string): (Vector3, number)
+	local spot, yaw = ValleyPlaces.Spot(placeId)
+	return groundAt(spot.X, spot.Y, spot.Z), yaw or 0
+end
+
+local function appearAt(npc: NPC, placeId: string)
+	local ground, yaw = stageSpot(placeId)
+	npc.Area = NPCConfig.Places[placeId].Area
+	npc.PlaceId = if placeId == npc.Def.Place then placeId else nil
+	moveInstantly(npc, ground, yaw)
+	npc.Hidden = false
+end
+
+-- Los que atienden un puesto vuelven a él al terminar una escena en otro sitio.
+local function homeStep(npc: NPC)
+	local home = npc.Def.Place
+	if not home or npc.PlaceId == home or npc.TalkingTo or os.clock() < npc.LingerUntil then
+		return
+	end
+	local target = stageSpot(home)
+	local here = currentPosition(npc)
+	if nearestPlayerDistance(here) > STAGE_NEAR and nearestPlayerDistance(target) > STAGE_NEAR then
+		sleep(npc)
+		appearAt(npc, home)
+	elseif npc.Def.Pose ~= "Sit" and (here - target).Magnitude < 260 then
+		local orderId = npc.OrderId
+		local arrived = walk(npc, target, npc.Def.WalkSpeed or NPCConfig.DefaultWalkSpeed)
+		if npc.OrderId == orderId and arrived then
+			npc.PlaceId = home
+			npc.Yaw = NPCConfig.Places[home].Yaw or 0
+			local rig = npc.Rig
+			if rig then
+				NPCRig.TurnTo(rig, CFrame.Angles(0, math.rad(npc.Yaw), 0).LookVector)
+			end
+		end
+	end
+end
+
+-- Lleva al habitante a su sitio: andando si alguien puede verlo; si no, aparece allí o cerca.
+local function reachStage(npc: NPC, stage: QuestMath.Stage): boolean
+	local orderId = npc.OrderId
+	local target, yaw = stageSpot(stage.Place)
+	local here = currentPosition(npc)
+	if not npc.Hidden and (npc.PlaceId == stage.Place or (here - target).Magnitude < 4) then
+		return true
+	end
+	local seenLeaving = not npc.Hidden and nearestPlayerDistance(here) <= STAGE_NEAR
+	if not seenLeaving then
+		if nearestPlayerDistance(target) > STAGE_NEAR or not stage.From then
+			appearAt(npc, stage.Place)
+			return true
+		end
+		if npc.Hidden or (here - target).Magnitude > 110 then
+			appearAt(npc, stage.From)
+		end
+	end
+	npc.Area = NPCConfig.Places[stage.Place].Area
+	if seenLeaving and (here - target).Magnitude > 110 then
+		-- Sale andando, pero en cuanto nadie la vea deja de caminar y aparece en su sitio
+		task.spawn(function()
+			while npc.OrderId == orderId and (currentPosition(npc) - target).Magnitude > 20 do
+				if nearestPlayerDistance(currentPosition(npc)) > STAGE_NEAR then
+					npc.OrderId += 1
+					return
+				end
+				task.wait(0.5)
+			end
+		end)
+	end
+	local arrived = walk(npc, target, npc.Def.WalkSpeed or NPCConfig.DefaultWalkSpeed)
+	if npc.OrderId ~= orderId then
+		return false
+	end
+	npc.Yaw = yaw
+	local rig = npc.Rig
+	if not arrived then
+		moveInstantly(npc, target, yaw)
+	elseif rig and not npc.TalkingTo then
+		NPCRig.TurnTo(rig, CFrame.Angles(0, math.rad(yaw), 0).LookVector)
+	end
+	return true
+end
+
+local function meetStep(npc: NPC, cue: Cue)
+	local rig = npc.Rig
+	local root = playerRoot(cue.Player)
+	if
+		not rig
+		or not root
+		or (root.Position - rig.Root.Position).Magnitude > MEET_DISTANCE
+		or talking[cue.Player]
+	then
+		return
+	end
+	local orderId = npc.OrderId
+	npc.Busy = true
+	NPCRig.TurnTo(rig, root.Position - rig.Root.Position)
+	for _, beat in ipairs(cue.Stage.Beats or {}) do
+		if beat.To then
+			walk(npc, (stageSpot(beat.To)), beat.Speed or NPCConfig.DefaultWalkSpeed)
+		end
+		if beat.Say then
+			speak(cue.Player, npc, beat.Say)
+		end
+		task.wait(beat.Wait or 0)
+		if npc.OrderId ~= orderId then
+			return
+		end
+	end
+	npc.Busy = false
+	npc.Hidden = true
+	sleep(npc)
+	Knit.GetService("QuestService"):RecordEvent(cue.Player, cue.Stage.Event or "")
+	refreshCue(npc)
+end
+
+local function leadStep(npc: NPC, cue: Cue)
+	local stage, player = cue.Stage, cue.Player
+	local orderId = npc.OrderId
+	local target, yaw = stageSpot(stage.Place)
+	local function playerDistance(): number
+		local root = playerRoot(player)
+		return if root then (root.Position - currentPosition(npc)).Magnitude else math.huge
+	end
+
+	if (currentPosition(npc) - target).Magnitude < 6 then
+		if playerDistance() < LEAD_WAIT then
+			Knit.GetService("QuestService"):RecordEvent(player, stage.Event or "")
+			refreshCue(npc)
+		end
+		return
+	end
+	local from = stage.From
+	if from and (npc.Hidden or playerDistance() > STAGE_NEAR) then
+		if (currentPosition(npc) - stageSpot(from)).Magnitude > 6 then
+			appearAt(npc, from)
+		end
+		return -- espera al jugador en la salida
+	end
+	if playerDistance() > LEAD_WAIT then
+		return
+	end
+
+	if stage.Say and (not from or (currentPosition(npc) - stageSpot(from)).Magnitude < 12) then
+		speak(player, npc, stage.Say)
+		task.wait(1.5)
+	end
+	local waiting = false
+	local arrived = walk(npc, target, npc.Def.WalkSpeed or NPCConfig.DefaultWalkSpeed, function()
+		local distance = playerDistance()
+		local wait = distance > (if waiting then LEAD_RESUME else LEAD_WAIT)
+		if wait and not waiting then
+			local root = playerRoot(player)
+			local rig = npc.Rig
+			if rig and root then
+				NPCRig.Rest(rig)
+				NPCRig.TurnTo(rig, root.Position - rig.Root.Position)
+			end
+			if stage.WaitSay then
+				speak(player, npc, stage.WaitSay)
+			end
+		end
+		waiting = wait
+		return wait
+	end)
+	if npc.OrderId ~= orderId then
+		return
+	end
+	if not arrived then
+		local root = playerRoot(player)
+		if root and (root.Position - target).Magnitude < 40 then
+			appearAt(npc, stage.Place) -- el jugador llegó por su cuenta y a ella algo le estorba
+		end
+		task.wait(1)
+	else
+		npc.Yaw = yaw
+		local rig = npc.Rig
+		if rig then
+			NPCRig.TurnTo(rig, CFrame.Angles(0, math.rad(yaw), 0).LookVector)
+		end
+	end
+end
+
+local function stageStep(npc: NPC)
+	local cue = npc.Cue
+	if not cue or npc.TalkingTo or not cue.Player.Parent then
+		return
+	end
+	if cue.Stage.Kind == "Lead" then
+		leadStep(npc, cue)
+	elseif reachStage(npc, cue.Stage) and cue.Stage.Kind == "Meet" then
+		meetStep(npc, cue)
+	end
+end
+
 local function think(npc: NPC)
 	while true do
 		local ok, err = pcall(function()
@@ -655,6 +1013,10 @@ local function think(npc: NPC)
 				followStep(npc)
 			elseif npc.Order == "Water" then
 				waterStep(npc)
+			elseif npc.Order == "Stage" then
+				stageStep(npc)
+			elseif npc.Def.Kind == "Fixed" then
+				homeStep(npc)
 			else
 				routineStep(npc)
 			end
@@ -698,10 +1060,23 @@ end
 function NPCService:_review()
 	local near: { { NPC: NPC, Distance: number } } = {}
 	for _, npc in pairs(npcs) do
+		if npc.Def.SleepsWithForest then
+			npc.Hidden = not Knit.GetService("QuestService"):IsForestAwake()
+		end
+		refreshCue(npc)
+		if npc.Rig then
+			npc.Rig.Prompt.Enabled = canTalk(npc)
+		end
 		sharePosition(npc)
 		local distance = nearestPlayerDistance(currentPosition(npc))
-		if npc.Order == "Follow" or npc.TalkingTo then
+		if npc.Order == "Follow" or npc.TalkingTo or npc.Busy then
 			distance = 0
+		elseif
+			npc.Rig
+			and npc.RigTemplate ~= templateName(npc)
+			and (npc.Cue or distance > STAGE_NEAR)
+		then
+			sleep(npc) -- vuelve en este mismo repaso con la otra ropa
 		end
 		local limit = if npc.Rig then NPCConfig.SleepDistance else NPCConfig.WakeDistance
 		if not npc.Hidden and distance <= limit then
@@ -749,7 +1124,11 @@ function NPCService:_review()
 					then
 						npc.HelloArmed = false
 						npc.LastHello = now
-						speak(player, npc, pickText(NPCDialogueConfig[npc.Def.Id].Hello))
+						speak(
+							player,
+							npc,
+							pickText(NPCDialogueConfig[repertoireId(npc, player)].Hello)
+						)
 						NPCRig.Wave(rig)
 						break -- de uno en uno
 					end
@@ -819,7 +1198,8 @@ function NPCService:KnitStart()
 	for _, id in ipairs(NPCConfig.Order) do
 		local def = NPCConfig.Get(id)
 		if def and def.Enabled then
-			local block = if def.Routine then NPCRoutine.BlockAt(def.Routine, now) else nil
+			local routine = if def.Before then def.Before.Routine else def.Routine
+			local block = if routine then NPCRoutine.BlockAt(routine, now) else nil
 			local placeId = def.Place or (if block then block.Places[1] else nil)
 			local place = if placeId then NPCConfig.Places[placeId] else nil
 			if place then
@@ -840,11 +1220,13 @@ function NPCService:KnitStart()
 					LastLine = {},
 					LastHello = -math.huge,
 					HelloArmed = true,
+					Cue = nil,
+					Busy = false,
+					LingerUntil = 0,
+					RigTemplate = nil,
 				}
 				npcs[id] = npc
-				if def.Kind ~= "Fixed" then
-					task.spawn(think, npc)
-				end
+				task.spawn(think, npc)
 			end
 		end
 	end

@@ -2,13 +2,22 @@
 -- Avance de las misiones (lógica pura, testeable en Lune). Los textos y objetivos están en QuestConfig.
 -- "Own" y "Cargo" miran lo que el jugador tiene ahora, así cuenta lo que ya había reunido.
 -- "Sell" suma lo vendido desde que aceptó. "Talk" solo se cumple eligiendo una respuesta.
+-- "Event" lo anota el servidor (un encuentro, una pista). "Repair" mira si la estructura ya está reparada.
+-- "Visit" se anota al llegar a Place. "Clear" cuenta obstáculos ya retirados. "Upgrade", mejoras del árbol.
+-- Una página que empieza por "@Lucas " la dice Lucas, aunque la conversación sea con otra persona.
+-- Un paso puede esperar días (WaitDays) y tener horario (Hours): fuera de él, la cita se repite otra noche.
+
+local WorldClock = require("./WorldClock")
 
 export type Goal = {
-	Kind: string, -- "Own" | "Cargo" | "Sell" | "Talk"
+	Kind: string, -- "Own" | "Cargo" | "Sell" | "Talk" | "Event" | "Repair" | "Visit" | "Clear" | "Upgrade"
 	Label: string,
 	Amount: number,
-	Items: { string }?, -- nil = cualquier producto
-	NPC: string?, -- solo Talk
+	Items: { string }?, -- nil = cualquier producto; en Clear, nombres de obstáculos
+	NPC: string?, -- con quién hablar; en los demás, a quién señala el marcador
+	Event: string?, -- Event y Visit
+	Structure: string?, -- solo Repair
+	Structures: { string }?, -- solo Repair: vale cualquiera de estas
 	Place: string?, -- lugar de NPCConfig.Places que señala el marcador
 }
 
@@ -29,13 +38,47 @@ export type Scene = {
 	Replies: { Reply },
 }
 
+-- Actuación de un habitante durante el paso. Todos los lugares son de NPCConfig.Places.
+export type Beat = { Say: string?, Wait: number?, To: string?, Speed: number? }
+export type Stage = {
+	NPC: string,
+	Kind: string, -- "Wait" espera en Place | "Meet" huye al ver al jugador | "Lead" guía hasta Place
+	Place: string,
+	From: string?, -- de dónde llega si el jugador ya está en Place
+	Event: string?, -- lo que se anota al terminar (Meet y Lead)
+	Net: boolean?, -- lleva su red a la espalda
+	Jar: boolean?, -- lleva el frasco con luz en la mano
+	Hat: boolean?, -- lleva un sombrero de paja
+	Beats: { Beat }?, -- Meet
+	Template: string?, -- otro atuendo durante la actuación
+	Say: string?, -- Lead: al salir
+	WaitSay: string?, -- Lead: si el jugador se queda atrás
+}
+
 export type Step = {
 	Hint: string,
+	RestHint: string?, -- pista mientras corren los días de espera
+	WaitDays: number?, -- días desde el paso anterior
+	Hours: { number }?, -- { desde, hasta }; puede cruzar la medianoche
+	Secret: number?, -- días en los que el diario no dice nada
+	Quiet: boolean?, -- el diario da la pista, sin objetivo ni marcador
+	Stage: Stage?,
+	With: { Stage }?, -- otros habitantes en la misma escena (solo "Wait")
 	Goals: { Goal },
 	Scene: Scene?, -- obligatoria si hay un objetivo Talk
+	Chain: boolean?, -- al responder sigue la escena del paso siguiente, sin cerrar la conversación
 	SkipWhen: Goal?, -- el jugador se adelantó: el paso ya no hace falta
 	Follow: string?, -- compañero que se une al empezar el paso
 	GiftSeed: string?, -- semilla que se regala si no tiene cómo cumplirlo
+}
+
+export type Reward = {
+	Coins: number,
+	Gems: number, -- para la casa
+	Keepsakes: { [string]: number },
+	Items: { [string]: number }?, -- también Wood y Stone
+	Seeds: { [string]: number }?,
+	Text: string,
 }
 
 export type Quest = {
@@ -43,10 +86,12 @@ export type Quest = {
 	Title: string,
 	Giver: string,
 	Summary: string,
+	Day: number, -- día más temprano (docs/NPC_TIMELINE.md)
+	Hours: { number }?, -- la misión aparece dentro de este horario
 	Requires: { Cleared: number?, Quests: { string }? },
-	Offer: Scene,
+	Offer: Scene?, -- sin propuesta, la misión empieza sola con un encuentro
 	Steps: { Step },
-	Reward: { Coins: number, Keepsakes: { [string]: number }, Text: string },
+	Reward: Reward,
 }
 
 export type State = {
@@ -54,6 +99,9 @@ export type State = {
 	Done: boolean,
 	Counts: { [string]: number },
 	Choices: { [string]: number },
+	Opened: number, -- día en que apareció
+	StepDay: number, -- día en que empezó el paso actual
+	DoneDay: number,
 }
 
 export type States = { [string]: State }
@@ -62,12 +110,76 @@ export type Snapshot = {
 	Inventory: { [string]: number },
 	Cargo: { [string]: number },
 	Cleared: number,
+	ClearedIds: { [string]: boolean },
+	Repaired: { [string]: boolean },
+	Upgrades: number,
+	Day: number,
+	Hour: number,
 }
 
 local QuestMath = {}
 
-function QuestMath.NewState(): State
-	return { Step = 1, Done = false, Counts = {}, Choices = {} }
+-- Lo que las misiones miran de una partida. Madera y piedra cuentan como un producto más.
+function QuestMath.SnapshotOf(profile: any, hour: number): Snapshot
+	local inventory = table.clone(profile.Inventory or {})
+	inventory.Wood = profile.Wood or 0
+	inventory.Stone = profile.Stone or 0
+	local upgrades = 0
+	for _, level in pairs(profile.MagicUpgrades or {}) do
+		upgrades += level
+	end
+	return {
+		Inventory = inventory,
+		Cargo = profile.Cargo or {},
+		Cleared = QuestMath.CountTrue(profile.ClearedDebris or {}),
+		ClearedIds = profile.ClearedDebris or {},
+		Repaired = profile.RepairedStructures or {},
+		Upgrades = upgrades,
+		Day = profile.Day or 1,
+		Hour = hour,
+	}
+end
+
+-- Quién dice la página y su texto.
+function QuestMath.SplitPage(page: string): (string?, string)
+	local speaker, text = string.match(page, "^@(%a+) (.+)$")
+	if speaker and text then
+		return speaker, text
+	end
+	return nil, page
+end
+
+function QuestMath.NewState(day: number?, opened: number?): State
+	return {
+		Step = 1,
+		Done = false,
+		Counts = {},
+		Choices = {},
+		Opened = opened or day or 0,
+		StepDay = day or 0,
+		DoneDay = 0,
+	}
+end
+
+local function isResting(step: Step, state: State, snapshot: Snapshot): boolean
+	return snapshot.Day < state.StepDay + (step.WaitDays or 0)
+end
+
+-- Ya pasaron los días de espera y es su hora.
+function QuestMath.IsOpen(step: Step, state: State, snapshot: Snapshot): boolean
+	local hours = step.Hours
+	return not isResting(step, state, snapshot)
+		and (not hours or WorldClock.IsWithin(snapshot.Hour, hours[1], hours[2]))
+end
+
+-- Qué enseña el diario: "Hidden" nada, "Quiet" solo una pista, "Active" los objetivos.
+function QuestMath.Visibility(step: Step, state: State, snapshot: Snapshot): string
+	if step.Secret and snapshot.Day < state.StepDay + step.Secret then
+		return "Hidden"
+	elseif step.Quiet or isResting(step, state, snapshot) then
+		return "Quiet"
+	end
+	return "Active"
 end
 
 local function countItems(bag: { [string]: number }, items: { string }?): number
@@ -92,6 +204,20 @@ function QuestMath.Progress(goal: Goal, state: State, snapshot: Snapshot): numbe
 		value = countItems(snapshot.Cargo, goal.Items)
 	elseif goal.Kind == "Sell" then
 		value = state.Counts.Sell or 0
+	elseif goal.Kind == "Event" or goal.Kind == "Visit" then
+		value = state.Counts[goal.Event or ""] or 0
+	elseif goal.Kind == "Repair" then
+		for _, id in ipairs(goal.Structures or { goal.Structure or "" }) do
+			if snapshot.Repaired[id] then
+				value = goal.Amount
+			end
+		end
+	elseif goal.Kind == "Clear" then
+		for _, id in ipairs(goal.Items or {}) do
+			value += if snapshot.ClearedIds[id] then 1 else 0
+		end
+	elseif goal.Kind == "Upgrade" then
+		value = snapshot.Upgrades
 	end
 	return math.clamp(value, 0, goal.Amount)
 end
@@ -103,7 +229,7 @@ end
 -- Con quién hay que hablar ahora; nil si antes falta cumplir otro objetivo del paso.
 function QuestMath.TalkTarget(quest: Quest, state: State, snapshot: Snapshot): string?
 	local step = quest.Steps[state.Step]
-	if state.Done or not step then
+	if state.Done or not step or not QuestMath.IsOpen(step, state, snapshot) then
 		return nil
 	end
 	local target: string? = nil
@@ -136,13 +262,19 @@ function QuestMath.Settle(quest: Quest, state: State, snapshot: Snapshot): { num
 			break
 		end
 		state.Step += 1
+		state.StepDay = snapshot.Day
 		table.insert(entered, state.Step)
 	end
 	return entered
 end
 
 -- El jugador respondió en la escena del paso actual. Devuelve true si la misión termina.
-function QuestMath.CompleteTalk(quest: Quest, state: State, replyIndex: number): boolean
+function QuestMath.CompleteTalk(
+	quest: Quest,
+	state: State,
+	replyIndex: number,
+	day: number?
+): boolean
 	local step = quest.Steps[state.Step]
 	if state.Done or not step or not step.Scene then
 		return false
@@ -152,8 +284,10 @@ function QuestMath.CompleteTalk(quest: Quest, state: State, replyIndex: number):
 	end
 	if state.Step >= #quest.Steps then
 		state.Done = true
+		state.DoneDay = day or 0
 	else
 		state.Step += 1
+		state.StepDay = day or 0
 	end
 	return state.Done
 end
@@ -237,6 +371,13 @@ function QuestMath.Sanitize(raw: unknown): States
 		end
 		return clean
 	end
+	local function days(value: unknown): number
+		return if typeof(value) == "number"
+				and value > 0
+				and value < 1e9
+			then math.floor(value)
+			else 0
+	end
 	for id, value in pairs(raw :: { [any]: any }) do
 		if typeof(id) == "string" and typeof(value) == "table" then
 			local step = value.Step
@@ -248,6 +389,9 @@ function QuestMath.Sanitize(raw: unknown): States
 				Done = value.Done == true,
 				Counts = counts(value.Counts),
 				Choices = counts(value.Choices),
+				Opened = days(value.Opened),
+				StepDay = days(value.StepDay),
+				DoneDay = days(value.DoneDay),
 			}
 		end
 	end

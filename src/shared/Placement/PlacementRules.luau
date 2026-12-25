@@ -16,6 +16,7 @@ local HouseLayout = require(Shared:WaitForChild("Core"):WaitForChild("HouseLayou
 local HouseMath = require(Shared:WaitForChild("Core"):WaitForChild("HouseMath"))
 local Keepsakes = require(Shared:WaitForChild("Core"):WaitForChild("Keepsakes"))
 local PlacementGrid = require(Shared:WaitForChild("Core"):WaitForChild("PlacementGrid"))
+local RepairMath = require(Shared:WaitForChild("Core"):WaitForChild("RepairMath"))
 
 export type DomainId = "Farm" | "House"
 
@@ -24,7 +25,8 @@ export type ItemDef = {
 	Id: string,
 	DisplayName: string,
 	SizeId: string,
-	CostCoins: number,
+	CostCoins: number?, -- granja
+	CostGems: number?, -- casa
 	CostWood: number?,
 	CostStone: number?,
 	ModelName: string,
@@ -41,6 +43,7 @@ export type Domain = {
 	FolderName: string,
 	AssetFolder: string,
 	ResourceType: string,
+	Currency: RepairMath.Currency, -- campo del perfil con el que se paga
 	ItemAttribute: string,
 	UidAttribute: string,
 	OriginX: number,
@@ -73,6 +76,7 @@ PlacementRules.Farm = {
 	FolderName = "Parcela_Construcciones",
 	AssetFolder = "Buildings",
 	ResourceType = "PlayerStructure",
+	Currency = "Coins",
 	ItemAttribute = "BuildId",
 	UidAttribute = "BuildUid",
 	OriginX = GridConfig.OriginX,
@@ -90,6 +94,7 @@ PlacementRules.House = {
 	FolderName = "Parcela_Casa_Interior",
 	AssetFolder = "House",
 	ResourceType = "HouseItem",
+	Currency = "Gems",
 	ItemAttribute = "HouseItemId",
 	UidAttribute = "HouseUid",
 	OriginX = HouseCatalogConfig.ZoneBounds.MinX,
@@ -136,8 +141,9 @@ function PlacementRules.FindProblem(
 	return PlacementGrid.FindProblem(index, piece, ignoreUid)
 end
 
+-- Madera, piedra y dinero (en la moneda del dominio)
 function PlacementRules.GetCost(def: ItemDef): (number, number, number)
-	return def.CostWood or 0, def.CostStone or 0, def.CostCoins
+	return def.CostWood or 0, def.CostStone or 0, def.CostGems or def.CostCoins or 0
 end
 
 -- Los recuerdos no cuestan nada, pero solo se colocan los ganados en misiones.
@@ -455,6 +461,25 @@ local function hasWorldObstacle(
 		end
 	end
 	return false
+end
+
+-- ¿Admite el sitio un cuarto, sin mirar dónde está el jugador? (cabaña automática)
+function PlacementRules.IsSiteFree(
+	domain: Domain,
+	index: PlacementGrid.Index,
+	piece: PlacementGrid.Piece
+): boolean
+	local cx, cz = PlacementGrid.Center(
+		piece.Size,
+		piece.Gx,
+		piece.Gz,
+		piece.RotDeg,
+		domain.OriginX,
+		domain.OriginZ
+	)
+	local groundY = PlacementRules.GetGroundY(domain, cx, cz)
+	return findTerrainProblem(domain, index, piece, cx, cz, groundY) == nil
+		and PlacementRules.FindProblem(index, piece) == nil
 end
 
 -- Comprobación completa. Devuelve el primer motivo que impide colocar la pieza.

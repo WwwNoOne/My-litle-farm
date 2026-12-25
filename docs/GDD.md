@@ -207,7 +207,7 @@ El jugador realiza directamente las actividades de la granja y utiliza la ayuda 
 4. **Sistema de cultivos básico** (manzano inicial + semillas del Vivero + crecimiento por etapas + cosecha).
 5. **3 tiendas activas en el pueblo:** Mercado, Vivero y Ferretería (las demás marcadas como *"Próximamente"*).
 6. **Camino a pie** entre parcela y pueblo.
-7. **Persistencia** en `DataStoreService` (monedas, inventario, progreso de limpieza, cultivos plantados y estado de la carga de cosechas).
+7. **Persistencia** en `DataStoreService` (monedas, gemas, inventario, progreso de limpieza, cultivos plantados y estado de la carga de cosechas).
 8. **Transporte inicial de productos:** canasta, caja y carrito manual, con carga, desplazamiento y entrega en el Mercado.
 
 ---

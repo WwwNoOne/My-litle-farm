@@ -15,7 +15,7 @@ local Theme = require(script.Parent:WaitForChild("Theme"))
 export type Options = {
 	Name: string,
 	Domain: PlacementRules.Domain,
-	GetResources: () -> (number, number, number), -- madera, piedra, monedas
+	GetResources: () -> (number, number, number), -- madera, piedra y el dinero de Domain
 	GetProfile: () -> any,
 	OnPick: (PlacementRules.ItemDef) -> (),
 	OnMove: () -> (),
@@ -285,7 +285,8 @@ function CatalogPanel.new(parent: Instance, options: Options)
 					RepairMath.CanAfford(wood, stone, coins, costWood, costStone, costCoins)
 				slot.Name.Text = def.DisplayName
 				slot.Measure.Text = MeasureConfig.Describe(def.SizeId)
-				slot.Cost.Text = RepairMath.FormatCostSummary(costWood, costStone, costCoins)
+				slot.Cost.Text =
+					RepairMath.FormatCostSummary(costWood, costStone, costCoins, domain.Currency)
 				if def.Keepsake then
 					affordable = PlacementRules.FindKeepsakeProblem(def, options.GetProfile())
 						== nil

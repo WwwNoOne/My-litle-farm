@@ -1,5 +1,8 @@
 --!strict
 -- Lógica pura (sin APIs de Roblox) para validación de costos de reparación y golpes a escombros.
+-- «Coins» es el dinero de quien cobra: monedas, o gemas si se indica al dar formato al texto.
+
+export type Currency = "Coins" | "Gems"
 
 export type MissingResources = {
 	Wood: number,
@@ -8,6 +11,10 @@ export type MissingResources = {
 }
 
 local RepairMath = {}
+
+local function formatGems(amount: number): string
+	return if amount == 1 then "1 gema" else `{amount} gemas`
+end
 
 function RepairMath.CanAfford(
 	wood: number,
@@ -45,7 +52,8 @@ end
 function RepairMath.FormatCostSummary(
 	costWood: number,
 	costStone: number,
-	costCoins: number
+	costCoins: number,
+	currency: Currency?
 ): string
 	local parts: { string } = {}
 	if costWood > 0 then
@@ -55,12 +63,12 @@ function RepairMath.FormatCostSummary(
 		table.insert(parts, `Piedra x{costStone}`)
 	end
 	if costCoins > 0 then
-		table.insert(parts, `{costCoins} M`)
+		table.insert(parts, if currency == "Gems" then formatGems(costCoins) else `{costCoins} M`)
 	end
 	return if #parts > 0 then table.concat(parts, " · ") else "Gratis"
 end
 
-function RepairMath.FormatMissingSummary(missing: MissingResources): string
+function RepairMath.FormatMissingSummary(missing: MissingResources, currency: Currency?): string
 	local parts: { string } = {}
 	if missing.Wood > 0 then
 		table.insert(parts, `Madera x{missing.Wood}`)
@@ -69,7 +77,10 @@ function RepairMath.FormatMissingSummary(missing: MissingResources): string
 		table.insert(parts, `Piedra x{missing.Stone}`)
 	end
 	if missing.Coins > 0 then
-		table.insert(parts, `{missing.Coins} monedas`)
+		table.insert(
+			parts,
+			if currency == "Gems" then formatGems(missing.Coins) else `{missing.Coins} monedas`
+		)
 	end
 	return table.concat(parts, ", ")
 end
