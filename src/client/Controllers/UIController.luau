@@ -1974,6 +1974,9 @@ local function buildUI()
 			GetResources = function()
 				return profileState.Wood or 0, profileState.Stone or 0, profileState.Coins or 0
 			end,
+			GetProfile = function()
+				return profileState
+			end,
 			OnPick = function(def)
 				placement:SelectItem(mode, def.Id)
 				closeCatalog()
@@ -2764,6 +2767,10 @@ end
 
 function UIController:ExitToHand()
 	selectMode("Hand", false)
+end
+
+function UIController:GetProfile(): any
+	return profileState
 end
 
 -- Madera, piedra y monedas disponibles

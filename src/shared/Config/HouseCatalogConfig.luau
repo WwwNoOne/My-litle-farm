@@ -12,6 +12,7 @@ export type HouseItemDef = {
 	ModelName: string, -- arte final opcional en ReplicatedStorage.Assets.House/<ModelName>
 	HouseStation: string?, -- "Kitchen" | "TaskBoard" | "Bed" | "DiningTable"
 	SurfaceY: number?, -- altura de la superficie si admite adornos de mesa encima
+	Keepsake: boolean?, -- se gana en una misión: no se compra
 	ShortIcon: string,
 	Description: string,
 }
@@ -342,6 +343,18 @@ local HouseCatalogConfig = {
 			ModelName = "CuadroCasa_1",
 			ShortIcon = "CU",
 			Description = "Paisaje enmarcado. Se cuelga en una pared lisa.",
+		},
+
+		-- Recuerdos de misiones
+		{
+			Id = "InsigniaInspectora",
+			DisplayName = "Insignia Inspectora",
+			SizeId = "Adorno_Mesa",
+			CostCoins = 0,
+			Keepsake = true,
+			ModelName = "InsigniaInspectora_1",
+			ShortIcon = "II",
+			Description = "Insignia casera de Mia. Va encima de una mesa.",
 		},
 	} :: { HouseItemDef },
 }

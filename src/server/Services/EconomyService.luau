@@ -166,6 +166,14 @@ local function refreshLoadingTableVisuals(profile: any)
 	end
 end
 
+-- Una misión pudo sacar algo de la canasta que está sobre la mesa.
+function EconomyService:RefreshTable(player: Player)
+	local profile = Knit.GetService("DataService"):GetProfile(player)
+	if profile then
+		refreshLoadingTableVisuals(profile)
+	end
+end
+
 function EconomyService:IsShopEnabled(shopId: string): boolean
 	local shop = ShopConfig.GetShop(shopId)
 	return if shop then shop.EnabledInV1 else false
@@ -474,6 +482,7 @@ function EconomyService:_handleSellProduce(player: Player, specificItemId: unkno
 		profile.Cargo[itemId] = nil
 	end
 	profile.Coins += earnedCoins
+	Knit.GetService("QuestService"):RecordSale(player, soldItems)
 
 	-- Si ya se vendió toda la carga, se libera la mano automáticamente
 	if LogisticsMath.GetCargoCount(profile.Cargo) == 0 then

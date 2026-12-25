@@ -81,8 +81,8 @@ Qué hace `start-dev.sh`:
 ### Paso 3 — Conectar Rojo en Studio (UNA sola conexión)
 1. En Roblox Studio, abre el plugin **Rojo** y haz clic en **Connect** (`localhost:34872`).
 2. Verifica en la ventana **Output** de Studio que aparezcan las líneas del **build stamp**:
-   - `[MyLittleFarm][Server] Boot v0.1.0-mvp`
-   - `[MyLittleFarm][Client] Boot v0.1.0-mvp`
+   - `[MyLittleFarm][Server] Boot v0.1.1-misiones`
+   - `[MyLittleFarm][Client] Boot v0.1.1-misiones`
 3. ⚠️ **Nunca conectes dos servidores Rojo a la vez** (duplica ModuleScripts y rompe Knit).
 
 ### Paso 4 — Arrancar tu Agente IA (Antigravity / Claude Code / Codex)

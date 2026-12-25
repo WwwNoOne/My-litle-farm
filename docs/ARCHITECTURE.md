@@ -77,10 +77,11 @@ My-litle-farm/
 │   │       ├── BuildService.luau    # Granja: usa PlacementHandler + césped y bono de caminos
 │   │       ├── HouseService.luau    # Casa: cuartos (PlacementHandler), estilos (HouseShell) y cabaña inicial
 │   │       ├── NPCService.luau      # Habitantes: rutinas, compañeros, diálogos y encargos
+│   │       ├── QuestService.luau    # Misiones: escenas con respuestas, avance y recompensas
 │   │       └── EconomyService.luau  # Tiendas V1, zona del jugador y logística Zona de Carga
 │   ├── client/
 │   │   ├── init.client.luau     # Arranque cliente + build stamp + Knit.Start()
-│   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar, HouseHud y DialoguePanel
+│   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar, HouseHud, DialoguePanel y QuestPanel
 │   │   └── Controllers/
 │   │       ├── IntroComicController.luau  # Intro cómic 10–15s con botón Saltar
 │   │       ├── FarmController.luau        # Cultivos: vista previa 8×8, labrar, plantar y cosechar
@@ -88,6 +89,7 @@ My-litle-farm/
 │   │       ├── HouseCameraController.luau # Cámara del editor de la casa
 │   │       ├── ValleyLightController.luau # Día y noche, faroles y luz del claro (única dueña de Lighting)
 │   │       ├── NPCController.luau         # Diálogos, burbujas, miradas y cámara de conversación
+│   │       ├── QuestController.luau       # Resumen, diario, marcadores y objetos de misiones
 │   │       ├── InteractionController.luau # Raycast táctil PC/móvil, Highlight filtrado y VFX
 │   │       └── UIController.luau          # UI contextual, carruseles, tiendas y carga
 │   └── shared/
@@ -95,14 +97,16 @@ My-litle-farm/
 │       ├── Config/              # GameConfig, CropConfig, ToolConfig, ResourceConfig, DebrisConfig,
 │       │                        # RepairConfig, GridConfig, BuildConfig, HouseCatalogConfig,
 │       │                        # ShopConfig, TransportConfig, PlotLayoutConfig,
-│       │                        # MeasureConfig (lista maestra de medidas), PieceRecipes
+│       │                        # MeasureConfig (lista maestra de medidas), PieceRecipes,
+│       │                        # QuestConfig y Quests/<Personaje> (misiones como datos)
 │       ├── Placement/           # PlacementRules (reglas comunes cliente/servidor) y PieceBuilder
 │       └── Core/                # Lógica pura sin APIs de Roblox: CropMath, ResourceMath,
 │                                # InteractionRules, GridMath, UIPagination, RepairMath,
 │                                # BuildMath, LogisticsMath, SaveSchema, HouseMath,
 │                                # PlacementGrid (encaje y ocupación), LayoutMigration,
 │                                # HouseLayout (cuartos → paredes), RoofMath (tejado),
-│                                # WorldClock, DayLight, WorldArea, NPCRoutine y DialogueMath (habitantes)
+│                                # WorldClock, DayLight, WorldArea, NPCRoutine y DialogueMath (habitantes),
+│                                # QuestMath y Keepsakes (misiones y recuerdos)
 └── tests/
     ├── run.luau                 # Runner headless para Lune
     └── *.spec.luau              # Suite completa de pruebas unitarias de Core/

@@ -48,6 +48,14 @@ local Dialogue: { [string]: Repertoire } = {
 		},
 		Hello = { "¡Hola!", "¡Por aquí!", "¿Cómo va todo?" },
 		Talk = {
+			{
+				Pages = {
+					"¡Ay! Esa rama casi me da en la frente.",
+					"Antes necesitaba los hombros de mi abuelo para alcanzarla.",
+				},
+				Flag = "Cleared",
+				Once = "Mia_Rama",
+			},
 			l("Mi abuelo decía que la tierra escucha. Yo le hablo a las semillas, por si acaso."),
 			l(
 				"Cuando era pequeña, esta casa me parecía enorme.",

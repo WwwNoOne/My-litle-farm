@@ -8,6 +8,7 @@ local HouseLayout = require("./HouseLayout")
 local LayoutMigration = require("./LayoutMigration")
 local MagicTreeConfig = require("../Config/MagicTreeConfig")
 local MagicTreeMath = require("./MagicTreeMath")
+local QuestMath = require("./QuestMath")
 
 export type SessionLock = {
 	JobId: string,
@@ -327,6 +328,8 @@ function SaveSchema.SanitizeProfile(raw: unknown, defaults: { [string]: any }): 
 		MagicUpgrades = MagicTreeMath.SanitizeUpgrades(src.MagicUpgrades, MagicTreeConfig.Nodes),
 		NPCTalks = sanitizeCountMap(src.NPCTalks),
 		NPCSeen = sanitizeBoolMap(src.NPCSeen),
+		Quests = QuestMath.Sanitize(src.Quests),
+		Keepsakes = sanitizeCountMap(src.Keepsakes),
 	}
 end
 

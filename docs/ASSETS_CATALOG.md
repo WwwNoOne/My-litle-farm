@@ -183,3 +183,14 @@ Ubicado en `X = -1120..-480, Z = 80..720` (unido a `Valle de la Estrella` por `C
 - **Artículos del Editor de Casa (hook automático `ReplicatedStorage.Assets.House/<ModelName>`):** 33 piezas (12 cuartos y terrazas, y 21 muebles y adornos), con medidas en [MEASURES.md](MEASURES.md). Plantas de `12 studs` (hasta 4). Los tramos automáticos también admiten arte: `Muro_Lisa`, `Muro_Ventana`, `Muro_Puerta`, `Muro_Arco`, `Baranda_Baranda` y `Baranda_Abierto`. `HouseStation`: `CocinaCasa_1` (`Kitchen`), `MesaComedor_1` (`DiningTable`), `CamaCasa_1` (`Bed`), `TableroCasa_1` (`TaskBoard`).
   - *Nota para el agente de NPCs (Mia y Lucas):* los objetos funcionales colocados dentro de `Workspace.Parcela_Casa_Interior` exponen el atributo `HouseStation` (`"Kitchen"`, `"TaskBoard"`, `"Bed"`, `"DiningTable"`).
 - **Barricadas de Reparación (`RepairOverlay` en runtime sobre `Puente_1..6` y `Escalera_1..6`)**: Caballetes de obra + travesaños + `BillboardGui` de coste generados por `PlotService` mientras el acceso esté bloqueado | Requisitos: desaparecen al reparar con materiales | Descripción visual: caballetes de madera rústica con cartel de obra cozy (detallar en fase de Arte).
+
+---
+
+## Objetos de misiones (graybox)
+
+Cajas simples con la medida final, sin modelar por decisión del autor (25 de diciembre de 2026). Se sustituyen poniendo un modelo con ese nombre en la carpeta indicada.
+
+| Id | Medida (studs) | Dónde aparece | Carpeta del modelo final | Descripción visual |
+|---|---|---|---|---|
+| `CajaMercado_3` | 4 × 2.4 × 3 | Mercado, a la izquierda de Claudia, en X −821, Z 331 (Mia 1) | `ReplicatedStorage.Assets.Quests` | Cajón de fruta como los tres del puesto, con el número 3. |
+| `InsigniaInspectora_1` | 1.4 × 1.4 × 0.4 | Encima de una mesa de la casa (recompensa de Mia 1) | `ReplicatedStorage.Assets.House` | Insignia casera de cartón o madera con una manzana mordida. |

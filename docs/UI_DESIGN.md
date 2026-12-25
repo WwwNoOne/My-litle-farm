@@ -88,6 +88,13 @@ Las tiendas del pueblo, la venta de productos, el árbol mágico, los productos 
 
 **Pesca, minería y planeador:** las actividades se activan al interactuar con los puntos de pesca, depósitos minerales y zona de salida de la montaña, respectivamente. La pesca utiliza indicaciones contextuales de picada y recogida, la minería muestra el progreso del objetivo seleccionado y el recorrido aéreo presenta aros superados y recompensa obtenida. Sus controles aparecen únicamente durante la actividad correspondiente.
 
+### Misiones y conversaciones
+
+- **Resumen:** debajo del estado, arriba a la izquierda, con la misión actual y sus objetivos. Al tocarlo se abre el diario. Se oculta al conversar, construir o abrir un panel.
+- **Diario:** una misión por página, las activas primero. Sin desplazamiento.
+- **Marcadores:** `!` sobre quien tiene una misión nueva y `▼` con la distancia sobre el objetivo.
+- **Respuestas de una escena:** una debajo de otra, a todo el ancho. Las opciones normales van en filas de tres.
+
 ## 8. Dirección visual y controles
 
 - Estética cozy coordinada con el entorno tipo diorama. La previsualización propone crema, marrón madera, verde salvia y detalles dorados suaves.

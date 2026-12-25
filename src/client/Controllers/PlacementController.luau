@@ -560,6 +560,7 @@ local function updatePreview(session: Session)
 		if not affordable then
 			problem = `Te falta: {RepairMath.FormatMissingSummary(missing)}`
 		end
+		problem = PlacementRules.FindKeepsakeProblem(def, uiController:GetProfile()) or problem
 	end
 	current = { Piece = piece, Result = result, Problem = problem }
 	showGhost(domain, def, PlacementRules.GetCFrame(domain, piece), problem == nil)

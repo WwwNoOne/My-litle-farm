@@ -1,7 +1,7 @@
 --!strict
 
 local GameConfig = {
-	BuildVersion = "0.1.0-mvp",
+	BuildVersion = "0.1.1-misiones",
 	MaxPlotsPerServer = 10,
 	PrototypePlotCount = 1,
 

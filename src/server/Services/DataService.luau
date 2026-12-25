@@ -18,6 +18,7 @@ local CropConfig = require(Shared:WaitForChild("Config"):WaitForChild("CropConfi
 local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local ToolConfig = require(Shared:WaitForChild("Config"):WaitForChild("ToolConfig"))
 local TransportConfig = require(Shared:WaitForChild("Config"):WaitForChild("TransportConfig"))
+local QuestMath = require(Shared:WaitForChild("Core"):WaitForChild("QuestMath"))
 local SaveSchema = require(Shared:WaitForChild("Core"):WaitForChild("SaveSchema"))
 local Net = require(Shared:WaitForChild("Net"))
 
@@ -48,6 +49,8 @@ export type PlayerProfile = {
 	MagicUpgrades: { [string]: number },
 	NPCTalks: { [string]: number }, -- conversaciones con cada NPC
 	NPCSeen: { [string]: boolean }, -- anécdotas ya contadas
+	Quests: QuestMath.States,
+	Keepsakes: { [string]: number }, -- recuerdos ganados en misiones
 }
 
 local DataService = Knit.CreateService({
@@ -70,6 +73,7 @@ local savingPlayer: { [Player]: boolean } = {}
 local autoToolTokenByPlayer: { [Player]: number } = {}
 local profileLoadedCallbacks: { (Player, PlayerProfile) -> () } = {}
 local beforeSaveCallbacks: { (Player, PlayerProfile) -> () } = {}
+local beforePushCallbacks: { (Player, PlayerProfile) -> () } = {}
 
 local function getStore(): DataStore?
 	if store then
@@ -137,6 +141,8 @@ local function createDefaultProfile(): PlayerProfile
 		MagicUpgrades = {},
 		NPCTalks = {},
 		NPCSeen = {},
+		Quests = {},
+		Keepsakes = {},
 	}
 end
 
@@ -279,6 +285,8 @@ local function saveProfileToStore(player: Player, releaseLock: boolean): boolean
 		MagicUpgrades = profile.MagicUpgrades,
 		NPCTalks = profile.NPCTalks,
 		NPCSeen = profile.NPCSeen,
+		Quests = profile.Quests,
+		Keepsakes = profile.Keepsakes,
 		SavedAtUnix = os.time(),
 		_SessionLock = if releaseLock then nil else { JobId = JOB_ID, UpdatedAt = os.time() },
 	}
@@ -411,6 +419,11 @@ end
 
 function DataService:RegisterBeforeSave(callback: (Player, PlayerProfile) -> ())
 	table.insert(beforeSaveCallbacks, callback)
+end
+
+-- Se ejecuta en cada cambio, antes de enviarlo al cliente. No debe esperar ni llamar a PushProfile.
+function DataService:RegisterBeforePush(callback: (Player, PlayerProfile) -> ())
+	table.insert(beforePushCallbacks, callback)
 end
 
 function DataService:GetProfile(player: Player): PlayerProfile?
@@ -609,6 +622,12 @@ function DataService:PushProfile(player: Player)
 	local profile = profiles[player]
 	if not profile then
 		return
+	end
+	for _, callback in ipairs(beforePushCallbacks) do
+		local ok, err = pcall(callback, player, profile)
+		if not ok then
+			warn(`[MyLittleFarm][DataService] BeforePush callback failed: {tostring(err)}`)
+		end
 	end
 	Net.Get("ProfileUpdated"):FireClient(player, profile)
 end

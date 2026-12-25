@@ -50,7 +50,7 @@
   > **Opciones:** `[1] Ni se te ocurra morderla antes de llegar` · `[2] Quédate una, inspectora` · `[3] Si Claudia nos ve, corremos`  
   > *(Si eliges 2, Mia se ríe y se guarda la manzana para compartirla al volver; si eliges 1, jura solemnemente con la mano en el pecho no tocar la canasta).*
 - **Momento de cariño/risa:** Tras venderle a Claudia, le das permiso (o ella te reta) a probar una manzana de un árbol que plantaste tú; vuelve a sonreír como niña y te entrega una pequeña insignia casera de inspector.
-- **Recompensa:** **Monedas extra** + desbloquea la **caja #3** de exhibición en el Mercado + **Insignia de inspectora** (recuerdo en casa).
+- **Recompensa:** **Monedas extra** + desbloquea la **caja #3** de exhibición en el Mercado, a prueba (pasa a ser fija y con el letrero de tu granja en la Misión 1 de Claudia) + **Insignia de inspectora** (recuerdo en casa).
 
 #### Misión 2 · El rincón de los caballos
 - **Gancho:** Mia recuerda el prado/mirador donde jugaba con los caballos de niña y merendaba con su abuelo a las cuatro, pero el acceso está roto y tapado por maleza y troncos. Quiere dejarlo listo para cuando la granja vuelva a tener animales.

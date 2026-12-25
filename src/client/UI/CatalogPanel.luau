@@ -16,6 +16,7 @@ export type Options = {
 	Name: string,
 	Domain: PlacementRules.Domain,
 	GetResources: () -> (number, number, number), -- madera, piedra, monedas
+	GetProfile: () -> any,
 	OnPick: (PlacementRules.ItemDef) -> (),
 	OnMove: () -> (),
 	OnRemove: () -> (),
@@ -149,7 +150,12 @@ function CatalogPanel.new(parent: Instance, options: Options)
 	local function getItems(): { PlacementRules.ItemDef }
 		local out: { PlacementRules.ItemDef } = {}
 		for _, def in ipairs(domain.GetByCategory(activeCategory)) do
-			if activeSize == ALL or MeasureConfig.Get(def.SizeId).Size == activeSize then
+			-- Los recuerdos solo aparecen cuando se han ganado
+			local owned = not def.Keepsake or (options.GetProfile().Keepsakes or {})[def.Id]
+			if
+				owned
+				and (activeSize == ALL or MeasureConfig.Get(def.SizeId).Size == activeSize)
+			then
 				table.insert(out, def)
 			end
 		end
@@ -280,6 +286,11 @@ function CatalogPanel.new(parent: Instance, options: Options)
 				slot.Name.Text = def.DisplayName
 				slot.Measure.Text = MeasureConfig.Describe(def.SizeId)
 				slot.Cost.Text = RepairMath.FormatCostSummary(costWood, costStone, costCoins)
+				if def.Keepsake then
+					affordable = PlacementRules.FindKeepsakeProblem(def, options.GetProfile())
+						== nil
+					slot.Cost.Text = if affordable then "Recuerdo" else "Ya colocado"
+				end
 				slot.Cost.TextSize = if #slot.Cost.Text > 18 then 10 else 11
 				slot.Cost.TextColor3 = if affordable then Theme.SageDark else Theme.RedDark
 				local selected = def.Id == selectedId

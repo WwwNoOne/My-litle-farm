@@ -57,6 +57,7 @@ local PLAYER_GROUP = "Jugadores"
 local npcs: { [string]: NPC } = {}
 local talking: { [Player]: NPC } = {}
 local lastChoice: { [Player]: number } = {}
+local offered: { [Player]: { Option } } = {} -- opciones que el jugador tiene delante
 local folder: Folder
 local templates: Instance? = nil
 local rng = Random.new()
@@ -119,6 +120,15 @@ local function sleep(npc: NPC)
 	end
 end
 
+local function updatePrompt(npc: NPC)
+	local rig = npc.Rig
+	if rig then
+		rig.Prompt.MaxActivationDistance = if npc.Order == "Follow"
+			then NPCConfig.FollowTalkDistance
+			else NPCConfig.TalkDistance
+	end
+end
+
 local function wake(self: any, npc: NPC)
 	local source = if templates then templates:FindFirstChild(npc.Def.Template, true) else nil
 	if not source or not source:IsA("Model") then
@@ -136,6 +146,7 @@ local function wake(self: any, npc: NPC)
 		return
 	end
 	npc.Rig = rig
+	updatePrompt(npc)
 	if npc.Def.Pose ~= "Sit" then
 		npc.Position = groundAt(npc.Position.X, npc.Position.Y, npc.Position.Z)
 	end
@@ -160,6 +171,7 @@ local function setOrder(npc: NPC, order: Order, leader: Player?)
 	npc.Leader = leader
 	npc.PlaceId = nil
 	npc.StayUntil = 0
+	updatePrompt(npc)
 end
 
 local function speak(player: Player, npc: NPC, text: string)
@@ -184,6 +196,7 @@ local function buildContext(player: Player, npc: NPC): DialogueMath.Context
 		flags.Carrying = profile.CarryingCargo == true
 		flags.MagicStarted = next(profile.MagicUpgrades) ~= nil
 		flags.BridgeRepaired = next(profile.RepairedStructures) ~= nil
+		flags.Cleared = next(profile.ClearedDebris) ~= nil
 	end
 	return {
 		Period = WorldClock.PeriodAt(hour()),
@@ -217,8 +230,12 @@ local function nextPages(player: Player, npc: NPC, kind: "Greetings" | "Talk"): 
 	return line.Pages
 end
 
-local function buildOptions(npc: NPC): { Option }
+local function buildOptions(player: Player, npc: NPC): { Option }
 	local options: { Option } = { { Id = "Talk", Label = "Conversar" } }
+	local quest = Knit.GetService("QuestService"):GetOption(player, npc.Def.Id)
+	if quest then
+		table.insert(options, 1, quest)
+	end
 	for _, action in ipairs(npc.Def.Actions or {}) do
 		table.insert(options, { Id = action.Id, Label = action.Label })
 	end
@@ -238,12 +255,16 @@ local function buildOptions(npc: NPC): { Option }
 	return options
 end
 
-local function sendDialogue(player: Player, npc: NPC, pages: { string })
+-- replies: respuestas de una escena de misión; sin ellas, las opciones de siempre.
+local function sendDialogue(player: Player, npc: NPC, pages: { string }, replies: { Option }?)
+	local options = replies or buildOptions(player, npc)
+	offered[player] = options
 	Net.Get("NPCDialogue"):FireClient(player, {
 		NPCId = npc.Def.Id,
 		Name = npc.Def.DisplayName,
 		Pages = pages,
-		Options = buildOptions(npc),
+		Options = options,
+		IsScene = replies ~= nil,
 	})
 end
 
@@ -275,11 +296,17 @@ function NPCService:_startTalk(player: Player, npc: NPC)
 
 	local id = npc.Def.Id
 	local talks = profile.NPCTalks[id] or 0
-	local pages = if talks == 0
-		then NPCDialogueConfig[id].First
-		else nextPages(player, npc, "Greetings")
 	profile.NPCTalks[id] = talks + 1
-	sendDialogue(player, npc, pages)
+	if talks == 0 then
+		sendDialogue(player, npc, NPCDialogueConfig[id].First)
+		return
+	end
+	local scene = Knit.GetService("QuestService"):OpenPending(player, id)
+	if scene then
+		sendDialogue(player, npc, scene.Pages, scene.Replies)
+	else
+		sendDialogue(player, npc, nextPages(player, npc, "Greetings"))
+	end
 end
 
 function NPCService:_endTalk(player: Player, farewell: string?)
@@ -288,6 +315,8 @@ function NPCService:_endTalk(player: Player, farewell: string?)
 		return
 	end
 	talking[player] = nil
+	offered[player] = nil
+	Knit.GetService("QuestService"):Close(player)
 	npc.TalkingTo = nil
 	npc.LastHello = os.clock()
 	npc.StayUntil = math.max(npc.StayUntil, os.clock() + 3)
@@ -313,18 +342,29 @@ function NPCService:_handleChoice(player: Player, rawId: unknown)
 		return
 	end
 	lastChoice[player] = now
-	local offered = false
-	for _, option in ipairs(buildOptions(npc)) do
-		offered = offered or option.Id == rawId
+	local valid = false
+	for _, option in ipairs(offered[player] or {}) do
+		valid = valid or option.Id == rawId
 	end
-	if not offered then
+	if not valid then
+		return
+	end
+
+	local scene = Knit.GetService("QuestService"):Choose(player, npc.Def.Id, rawId)
+	if scene then
+		sendDialogue(player, npc, scene.Pages, scene.Replies)
 		return
 	end
 
 	if rawId == "Talk" then
 		sendDialogue(player, npc, nextPages(player, npc, "Talk"))
 	elseif rawId == "Bye" then
-		self:_endTalk(player, pickText(NPCDialogueConfig[npc.Def.Id].Bye))
+		self:_endTalk(
+			player,
+			if npc.Order == "Follow"
+				then "¡Vamos!"
+				else pickText(NPCDialogueConfig[npc.Def.Id].Bye)
+		)
 	elseif rawId == "Follow" then
 		setOrder(npc, "Follow", player)
 		self:_endTalk(player, "¡Voy contigo!")
@@ -627,12 +667,38 @@ local function think(npc: NPC)
 	end
 end
 
+-- Una misión pide que el compañero vaya con el jugador.
+function NPCService:Accompany(player: Player, id: string)
+	local npc = npcs[id]
+	if npc and player.Parent and npc.Order ~= "Follow" then
+		npc.Hidden = false
+		setOrder(npc, "Follow", player)
+	end
+end
+
+-- El cliente solo ve a los que tienen cuerpo: el marcador de misión usa esta posición.
+local function sharePosition(npc: NPC)
+	local name = `Pos_{npc.Def.Id}`
+	local shared = folder:GetAttribute(name)
+	if npc.Hidden then
+		if shared then
+			folder:SetAttribute(name, nil)
+		end
+		return
+	end
+	local position = currentPosition(npc)
+	if typeof(shared) ~= "Vector3" or (shared - position).Magnitude > 6 then
+		folder:SetAttribute(name, position)
+	end
+end
+
 ----------------------------------------------------------------
 -- Repaso general: quién tiene cuerpo, saludos y conversaciones abandonadas
 ----------------------------------------------------------------
 function NPCService:_review()
 	local near: { { NPC: NPC, Distance: number } } = {}
 	for _, npc in pairs(npcs) do
+		sharePosition(npc)
 		local distance = nearestPlayerDistance(currentPosition(npc))
 		if npc.Order == "Follow" or npc.TalkingTo then
 			distance = 0

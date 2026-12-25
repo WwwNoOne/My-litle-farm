@@ -172,3 +172,24 @@ Gabriel, Santiago y Manolín están definidos con `Enabled = false` hasta que ex
 - `tests/NPCConfig.spec.luau` avisa si una línea es demasiado larga, un lugar no existe o un personaje se queda sin nada que decir.
 
 Los textos actuales son un borrador basado en las personalidades de este documento, pendiente de revisión del autor.
+
+### Misiones
+
+Una misión es una lista de pasos en `src/shared/Config/Quests/<Personaje>.luau`. El sistema no necesita código nuevo mientras use los objetivos existentes.
+
+| Objetivo (`Kind`) | Cuándo se cumple |
+|---|---|
+| `Own` | Tiene esos productos en el inventario o la canasta. Cuenta lo reunido antes de aceptar. |
+| `Cargo` | Están en la canasta. |
+| `Sell` | Los vendió en el Mercado después de aceptar. |
+| `Talk` | Responde en la escena (`Scene`) de ese paso, con 2 o 3 respuestas. |
+
+- **Escenas:** como máximo 3 páginas de 130 letras. `Choice` guarda la respuesta y `Recall` la recuerda en una escena posterior. `Take` quita productos.
+- **Pasos:** `Follow` hace que un compañero se una, `SkipWhen` salta el paso si el jugador se adelantó y `GiftSeed` regala una semilla si no tiene cómo cumplirlo.
+- **Recompensas:** monedas y recuerdos. Un recuerdo es una pieza del catálogo con `Keepsake = true`: no cuesta nada, solo aparece al ganarla y se coloca tantas veces como se ganó.
+- **Objetos del mapa:** `QuestConfig.Props` los muestra al superar un paso. Son cajas con la medida del modelo final, que las sustituye si existe en `ReplicatedStorage.Assets.Quests/<Id>`.
+- **Guardado:** `Quests` y `Keepsakes` en el perfil. Si el jugador se aleja a mitad de una escena, vuelve a empezar al hablar otra vez.
+- **Piezas:** `Core/QuestMath` (reglas), `QuestService` (servidor), `QuestController` y `QuestPanel` (resumen, diario, marcador y avisos).
+- `tests/QuestMath.spec.luau` revisa los textos, productos, lugares y recompensas de todas las misiones.
+
+**Hechas:** Mia 1, *La revancha de la inspectora*.

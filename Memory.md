@@ -519,3 +519,18 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
   - **Pueblo y bosque:** Sofía (3, manteniendo reservado al autor el origen de su pérdida de visión), Madeline (3), Alfred (3), Nicolás (3), Lucien (3), Amelia (3), Flora (4, incluida *La prima del bosque* donde baja disfrazada al pueblo con su atuendo casual B `NPC_Flora_B`), Claudia (3), trío inseparable Moe/Larry/Curly (3), Juan (3), Sara (3), dúo de hermanos Mei Wei y Chen Bao (3, culminando en el **Gran Aniversario del Pueblo — *La olla de bienvenida*** desbloqueado al completar al menos la 2.ª misión de los NPC activos, con invitados dinámicos) y Víctor (3).
   - **Expansión P2:** Gabriel (3) y dúo inseparable Santiago y Manolín (4).
 - Cambios exclusivamente documentales; pendiente pasar diálogos, misiones y recompensas a Luau en el `Bloque J`. Archivos: `docs/NPC_STORIES.md`, `docs/GDD.md`, `docs/NPCS.md`, `Memory.md`, `pending_task.md`.
+
+## 2026-12-25 — Sistema de misiones y primera misión de Mia
+
+- El autor aprobó empezar las misiones ya, y que los objetos nuevos sean cajas simples con su medida (graybox), sin modelar ni subir nada.
+- **Sistema:** misiones escritas como datos en `src/shared/Config/Quests/`, con escenas de 2 o 3 respuestas, pasos, recompensas y guardado de avance y respuestas. En pantalla hay resumen, diario, marcador del objetivo y `!` sobre quien tiene algo que contar. Guía en [NPCS.md](docs/NPCS.md#misiones).
+- **Mia 1, La revancha de la inspectora:** reunir 3 frutas y 3 cultivos, llenar la canasta, ir con Mia al Mercado, vender, hablar con Claudia y compartir una manzana de un árbol plantado. Cuenta lo ya reunido. Da 60 monedas y la insignia, y aparece la caja n.º 3.
+- La caja n.º 3 salía como recompensa de Mia 1 y de Claudia 1: con Mia queda a prueba y con Claudia pasa a ser fija.
+- **Recuerdos:** piezas del catálogo que se ganan (`Keepsake`), sin costo y sin poder duplicarlas.
+- El cuadro de diálogo pone las respuestas de una escena una debajo de otra y las opciones normales en filas de tres.
+- Un compañero que te sigue ya no tapa el aviso de "Hablar" de la persona a la que visitas.
+- En pantallas estrechas el resumen espera a que termine el aviso dorado, y abrir el diario lo cierra.
+- Pendiente: el autor revisa el tono de los diálogos. Flora y el Árbol Mágico se ocultarán en partidas nuevas con Mia 3. Sigue Luna 1.
+- **Pruebas en Play, sin guardar:** la misión completa con el perfil del autor, rechazar y aceptar después, respuesta repetida sin doble pago, insignia colocada y segunda copia rechazada, y pantalla de un Galaxy A06 simulado. `137/137` tests.
+- **Sin probar:** guardar a media misión y volver a entrar con la partida real (solo cubierto por pruebas automáticas), y teléfono físico.
+- Archivos: `src/shared/Core/{QuestMath,Keepsakes,SaveSchema}.luau`, `src/shared/Config/{QuestConfig,Quests/Mia,NPCConfig,NPCDialogueConfig,HouseCatalogConfig,PieceRecipes,GameConfig}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/server/Services/{QuestService,NPCService,EconomyService,CropService,DataService}.luau`, `src/server/Modules/PlacementHandler.luau`, `src/client/Controllers/{QuestController,NPCController,PlacementController,UIController}.luau`, `src/client/UI/{QuestPanel,DialoguePanel,CatalogPanel}.luau`, `tests/`, `docs/`, `pending_task.md`.

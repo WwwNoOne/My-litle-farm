@@ -746,4 +746,9 @@ R.CuadroPaisaje = {
 	box("Hills", { 3.1, 0.9, 0.12 }, { 0, 0.85, -0.1 }, "Leaf", "SmoothPlastic", DECOR),
 }
 
+-- Recuerdos de misiones: una caja con la medida del modelo que la sustituirá
+R.InsigniaInspectora = {
+	box("Caja", { 1.4, 1.4, 0.4 }, { 0, 0, 0 }, "Yellow", "SmoothPlastic", DECOR),
+}
+
 return table.freeze(PieceRecipes)

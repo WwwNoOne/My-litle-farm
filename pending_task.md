@@ -5,6 +5,9 @@
 ---
 
 ## Para retomar en la próxima sesión · anotado el 25 de diciembre de 2026
+- [x] **Sistema de misiones y Mia 1** (*La revancha de la inspectora*), con objetos en graybox. Falta que el autor la juegue y revise el tono.
+- [ ] **Siguiente: Luna 1.** Necesita escenas nocturnas, red de insectos y luciérnagas. Después, Mia 2-3, Lucas, Flora y Luna 2-3.
+- [ ] **Flora y el Árbol Mágico ocultos en partidas nuevas** hasta Mia 3, manteniendo el acceso a quien ya compró mejoras. Se hará con Mia 3: es propuesta de Claude, el autor puede cambiarla.
 - [ ] **Piloto de Luna:** probar [La luz que faltaba](docs/NPC_STORIES.md#03--luna--la-noche-de-las-luciérnagas) con los dos primeros encuentros, ventana/umbral, reparación previa o durante la misión, subida por `Escalera_6`, liberación y reencuentro (Misiones 2 y 3 ya aprobadas). Continuar después con Tanda 1 (Mia, Lucas y Flora). Reservar el pasado de Sofía para el autor.
 - [ ] **Animaciones de reposo:** Estilosa, Burbujeante y Natural ya están puestas, pero el reparto entre las chicas es una propuesta. Confirmarlo con el autor. Falta ver quietas a Sofía, Madeline y Luna.
 - [ ] **Camino granja ↔ pueblo:** hecho directo y corto, como pidió el autor. Decidir más adelante si lleva paisaje o cosas que encontrar. Falta medirlo en móvil.
@@ -32,7 +35,8 @@
 - [x] Preparar la [propuesta narrativa de los 22 habitantes](docs/NPC_STORIES.md) con presentaciones, anécdotas, misiones, rutinas y encuentros entre vecinos a petición del autor.
 - [x] Replantear el guion de los 22 habitantes con pistas visibles, acciones del jugador y diálogos cortos. Incorporar la historia de Luna y las luciérnagas e investigar Genshin Impact.
 - [x] Revisar y aprobar con el autor el guion definitivo de los 22 habitantes en [docs/NPC_STORIES.md](docs/NPC_STORIES.md) (18 fichas, **57 misiones** de 3–4 por personaje/grupo, diálogos interactivos, recompensas, uso de zonas de exploración, trasfondo actualizado de los abuelos de Mia/Flora en [docs/GDD.md](docs/GDD.md) y [docs/NPCS.md](docs/NPCS.md), Flora disfrazada con `NPC_Flora_B` y el **Gran Aniversario del Pueblo**).
-- [ ] Implementar el sistema de misiones, diálogos interactivos y recompensas en Luau (`Bloque J`), empezando por Tanda 1 (Luna, Mia, Lucas y Flora).
+- [x] Sistema de misiones, diálogos con respuestas y recompensas (`Bloque J`).
+- [ ] Escribir las misiones de la Tanda 1 (Luna, Mia, Lucas y Flora). Hecha: Mia 1.
 - [ ] Verificar en Studio el acceso a la ventana y la ruta hasta la orilla alta por Escalera_6. Probar la reanudación de la misión al amanecer o reconectar. Pendientes los regalos y actuaciones del pueblo.
 - [ ] Encargos 5/2/3 completos. Hoy Mia y Lucas solo saben regar y acompañar.
 - [x] Día y noche visibles según la hora del valle, con faroles que se encienden al anochecer.

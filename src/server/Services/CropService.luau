@@ -741,6 +741,15 @@ function CropService:_waterCell(
 	})
 end
 
+function CropService:HasPlanted(cropId: string): boolean
+	for _, rec in pairs(cropsByModel) do
+		if rec.CropId == cropId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Cultivos sin regar, para los encargos de los compañeros de la granja.
 function CropService:GetThirstyCells(limit: number): { { Key: string, Position: Vector3 } }
 	local out: { { Key: string, Position: Vector3 } } = {}

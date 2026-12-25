@@ -94,4 +94,4 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
   - [x] Agua custom, primera versión: ríos, lagos, mar y cascadas.
   - [x] Árbol Mágico y su claro según la referencia del autor.
   - [ ] Animación del agua, iconos de UI y audio.
-- [ ] **Bloque J — Capa Final Narrativa (Intro Estilo Cómic `IntroComicController`, Misiones, Diálogos y Animaciones de Historia):** *(movido al final por decisión del autor, una vez que todas las mecánicas jugables estén funcionando y pulidas).*
+- [ ] **Bloque J — Capa Final Narrativa (Intro Estilo Cómic `IntroComicController`, Misiones, Diálogos y Animaciones de Historia):** *(en marcha desde el 25 de diciembre de 2026: el autor aprobó empezar las misiones ya).* Hecho: sistema de misiones y Mia 1. Sigue Luna 1 y el resto de la Tanda 1. Antes de la Tanda 2 van las mejoras de herramientas y la cocina.

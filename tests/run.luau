@@ -27,6 +27,7 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "NPCRoutine", cases = require("./NPCRoutine.spec") },
 	{ name = "DialogueMath", cases = require("./DialogueMath.spec") },
 	{ name = "NPCConfig", cases = require("./NPCConfig.spec") },
+	{ name = "QuestMath", cases = require("./QuestMath.spec") },
 }
 
 local passed = 0

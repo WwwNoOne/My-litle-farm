@@ -1,6 +1,7 @@
 --!strict
 -- Cuadro de conversación: nombre, texto que se escribe solo, y opciones al terminar.
--- Un toque completa el texto o pasa de página.
+-- Un toque completa el texto o pasa de página. Las opciones de siempre van en filas de tres;
+-- las respuestas de una escena son largas y van una debajo de otra.
 
 local Players = game:GetService("Players")
 
@@ -9,7 +10,12 @@ local Theme = require(script.Parent:WaitForChild("Theme"))
 export type Option = { Id: string, Label: string }
 
 local WIDTH = 620
-local HEIGHT = 166
+local TEXT_HEIGHT = 106 -- cuadro sin las opciones
+local OPTION_HEIGHT = 40
+local OPTION_GAP = 6
+local COLUMNS = 3
+local MAX_ROWS = 3
+local MAX_HEIGHT = TEXT_HEIGHT + MAX_ROWS * (OPTION_HEIGHT + OPTION_GAP) + 6
 local LETTERS_PER_SECOND = 55
 
 local DialoguePanel = {}
@@ -26,12 +32,12 @@ function DialoguePanel.new(onChoice: (string) -> ())
 	local frame = Instance.new("Frame")
 	frame.Name = "Cuadro"
 	frame.AnchorPoint = Vector2.new(0.5, 1)
-	frame.Size = UDim2.fromOffset(WIDTH, HEIGHT)
+	frame.Size = UDim2.fromOffset(WIDTH, MAX_HEIGHT)
 	frame.BackgroundColor3 = Theme.Cream
 	frame.Parent = gui
 	Theme.Corner(frame, 16)
 	Theme.Stroke(frame, Theme.Wood, 3)
-	Theme.FitBottom(frame, WIDTH, HEIGHT + 20, 24, 8)
+	Theme.FitBottom(frame, WIDTH, MAX_HEIGHT + 20, 24, 8)
 
 	local tag = Theme.Label(frame, "", 18, Theme.White)
 	tag.Name = "Nombre"
@@ -76,13 +82,19 @@ function DialoguePanel.new(onChoice: (string) -> ())
 	options.BackgroundTransparency = 1
 	options.AnchorPoint = Vector2.new(0.5, 1)
 	options.Position = UDim2.new(0.5, 0, 1, -12)
-	options.Size = UDim2.new(1, -36, 0, 46)
+	options.Size = UDim2.new(1, -36, 0, OPTION_HEIGHT)
 	options.ZIndex = 3
 	options.Parent = frame
-	Theme.Row(options, 8, Enum.HorizontalAlignment.Center)
+	local grid = Instance.new("UIGridLayout")
+	grid.CellPadding = UDim2.fromOffset(OPTION_GAP, OPTION_GAP)
+	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = options
 
 	local self = setmetatable({
 		Gui = gui,
+		_frame = frame,
+		_grid = grid,
 		_tag = tag,
 		_text = text,
 		_more = more,
@@ -90,6 +102,7 @@ function DialoguePanel.new(onChoice: (string) -> ())
 		_onChoice = onChoice,
 		_pages = {} :: { string },
 		_page = 0,
+		_optionsHeight = 0,
 		_run = 0,
 		_choices = {} :: { Option },
 		_writing = false,
@@ -108,7 +121,7 @@ function DialoguePanel:_showOptions()
 		button = Theme.Button(
 			self._options,
 			option.Label,
-			UDim2.new(1 / #self._choices, -8, 1, 0),
+			UDim2.fromOffset(0, OPTION_HEIGHT), -- el ancho lo pone la rejilla
 			function()
 				if self._options.Visible then
 					self._options.Visible = false -- una sola respuesta por página
@@ -149,6 +162,9 @@ function DialoguePanel:_write(page: number)
 			child:Destroy()
 		end
 	end
+	-- Solo la última página reserva sitio para las opciones
+	local extra = if page >= #self._pages then self._optionsHeight else 0
+	self._frame.Size = UDim2.fromOffset(WIDTH, TEXT_HEIGHT + extra + 6)
 	local content = self._pages[page] or ""
 	self._text.Text = content
 	self._text.MaxVisibleGraphemes = 0
@@ -176,7 +192,13 @@ function DialoguePanel:Advance()
 	end
 end
 
-function DialoguePanel:Show(name: string, pages: { string }, choices: { Option })
+function DialoguePanel:Show(name: string, pages: { string }, choices: { Option }, isScene: boolean?)
+	local columns = if isScene then 1 else math.min(COLUMNS, #choices)
+	local rows = math.ceil(#choices / columns)
+	local height = rows * (OPTION_HEIGHT + OPTION_GAP)
+	self._optionsHeight = height
+	self._options.Size = UDim2.new(1, -36, 0, height - OPTION_GAP)
+	self._grid.CellSize = UDim2.new(1 / columns, -OPTION_GAP, 0, OPTION_HEIGHT)
 	self._tag.Text = name
 	self._pages = pages
 	self._choices = choices

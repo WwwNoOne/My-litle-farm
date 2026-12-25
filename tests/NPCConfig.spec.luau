@@ -14,6 +14,7 @@ local FLAGS = {
 	MagicStarted = true,
 	BridgeRepaired = true,
 	Following = true,
+	Cleared = true,
 }
 
 local function checkPages(id: string, pages: { string })

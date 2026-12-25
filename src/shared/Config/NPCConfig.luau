@@ -41,6 +41,7 @@ local NPCConfig = {
 	SleepDistance = 145,
 	MaxAwake = 8, -- cada uno pesa unos 20 mil triángulos
 	TalkDistance = 11,
+	FollowTalkDistance = 5, -- al acompañar: su aviso no tapa el de la persona a la que visitas
 	LeaveDistance = 22, -- al alejarse más, la conversación termina
 	GreetDistance = 15,
 	GreetCooldownSeconds = 75,

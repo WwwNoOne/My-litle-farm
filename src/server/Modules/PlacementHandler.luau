@@ -273,6 +273,12 @@ function PlacementHandler.Place(
 		return
 	end
 
+	local keepsakeProblem = PlacementRules.FindKeepsakeProblem(def, profile)
+	if keepsakeProblem then
+		notify(player, def.Id, keepsakeProblem, origin)
+		return
+	end
+
 	local wood, stone, coins = PlacementRules.GetCost(def)
 	local affordable, missing =
 		RepairMath.CanAfford(profile.Wood, profile.Stone, profile.Coins, wood, stone, coins)

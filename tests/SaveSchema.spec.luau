@@ -132,4 +132,15 @@ return {
 		local old = SaveSchema.SanitizeProfile({ Coins = 10 }, { Coins = 25 })
 		assert(next(old.NPCTalks) == nil and next(old.NPCSeen) == nil)
 	end,
+
+	["SanitizeProfile keeps quests and keepsakes and tolerates old profiles"] = function()
+		local clean = SaveSchema.SanitizeProfile({
+			Quests = { Mia_1 = { Step = 4, Counts = { Sell = 3 }, Choices = { Manzana = 2 } } },
+			Keepsakes = { InsigniaInspectora = 1, Rota = -1 },
+		}, { Coins = 25 })
+		assert(clean.Quests.Mia_1.Step == 4 and clean.Quests.Mia_1.Choices.Manzana == 2)
+		assert(clean.Keepsakes.InsigniaInspectora == 1 and clean.Keepsakes.Rota == nil)
+		local old = SaveSchema.SanitizeProfile({ Coins = 10 }, { Coins = 25 })
+		assert(next(old.Quests) == nil and next(old.Keepsakes) == nil)
+	end,
 }

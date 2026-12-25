@@ -14,6 +14,7 @@ local BuildMath = require(Shared:WaitForChild("Core"):WaitForChild("BuildMath"))
 local GridMath = require(Shared:WaitForChild("Core"):WaitForChild("GridMath"))
 local HouseLayout = require(Shared:WaitForChild("Core"):WaitForChild("HouseLayout"))
 local HouseMath = require(Shared:WaitForChild("Core"):WaitForChild("HouseMath"))
+local Keepsakes = require(Shared:WaitForChild("Core"):WaitForChild("Keepsakes"))
 local PlacementGrid = require(Shared:WaitForChild("Core"):WaitForChild("PlacementGrid"))
 
 export type DomainId = "Farm" | "House"
@@ -30,6 +31,7 @@ export type ItemDef = {
 	HouseStation: string?,
 	SurfaceY: number?,
 	Hang: boolean?,
+	Keepsake: boolean?,
 	ShortIcon: string,
 	Description: string,
 }
@@ -136,6 +138,18 @@ end
 
 function PlacementRules.GetCost(def: ItemDef): (number, number, number)
 	return def.CostWood or 0, def.CostStone or 0, def.CostCoins
+end
+
+-- Los recuerdos no cuestan nada, pero solo se colocan los ganados en misiones.
+function PlacementRules.FindKeepsakeProblem(def: ItemDef, profile: any): string?
+	if not def.Keepsake then
+		return nil
+	end
+	return Keepsakes.FindProblem(
+		(profile.Keepsakes or {})[def.Id],
+		Keepsakes.CountPlaced(profile.HouseItems, def.Id)
+			+ Keepsakes.CountPlaced(profile.PlacedStructures, def.Id)
+	)
 end
 
 function PlacementRules.MakePiece(

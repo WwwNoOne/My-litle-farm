@@ -167,7 +167,7 @@ function NPCController:KnitStart()
 			if not cameraTween then
 				frameConversation(payload.NPCId)
 			end
-			panel:Show(payload.Name, payload.Pages, payload.Options)
+			panel:Show(payload.Name, payload.Pages, payload.Options, payload.IsScene)
 		end
 	end)
 
