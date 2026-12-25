@@ -33,7 +33,6 @@ export type RemoteName =
 	| "OpenShop"
 	| "OpenMagicTree"
 	| "PurchaseMagicUpgrade"
-	| "RequestTeleport"
 	| "CompleteIntro"
 	| "ProfileUpdated"
 	| "PlotUpdated"
@@ -71,7 +70,6 @@ local REMOTE_NAMES: { RemoteName } = {
 	"OpenShop",
 	"OpenMagicTree",
 	"PurchaseMagicUpgrade",
-	"RequestTeleport",
 	"CompleteIntro",
 	"ProfileUpdated",
 	"PlotUpdated",

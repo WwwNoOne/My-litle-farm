@@ -1,6 +1,8 @@
 # Personajes y habitantes — My Little Farm
 
-**Estado:** elenco principal ampliado a 22 personajes nombrados con la incorporación de Flora. Los nombres, vínculos y acontecimientos de esta lista forman la base del desarrollo de diálogos. Las propuestas de ampliación se identifican expresamente.
+**Estado:** elenco principal de 22 personajes nombrados con la incorporación de Flora. El arco narrativo completo, las misiones por personaje/grupo (3–4 por ficha), los diálogos interactivos y las recompensas fueron definidos y aprobados por el autor en [NPC_STORIES.md](NPC_STORIES.md).
+
+Las [historias, misiones y rutinas aprobadas para los 22 NPC](NPC_STORIES.md) desarrollan esta ficha y sirven como guía directa para la implementación en `Bloque J`.
 
 ## Dirección visual del elenco
 
@@ -15,8 +17,8 @@ Las fichas de apariencia y los dos atuendos propuestos para cada personaje está
 
 | Personaje | Papel | Estado |
 |---|---|---|
-| **Mia** | Coprotagonista que recuerda la granja de su abuelo y acepta ayudar a restaurarla. Vive en la casa de la granja. | Personalidad ampliada, diseño visual y diálogos pendientes. |
-| **Lucas** | Segundo compañero residente, que ayuda al jugador en las labores de la granja junto con Mia. | Historia, incorporación, diseño visual y personalidad pendientes. |
+| **Mia** | Coprotagonista cuyos abuelos eran los dueños originales de la granja (su abuela falleció antes de que Mia naciera; solo conoció a su abuelo en vacaciones y, tras su muerte, la granja fue rifada por deudas). Acepta ayudar a restaurarla y vive en la casa de la granja. | Historia de 3 actos aprobada (incluye revelación del abuelo y Flora); diálogos definitivos pendientes de pasar a Luau. |
+| **Lucas** | Segundo compañero residente, carpintero y trabajador práctico del pueblo que llega a ayudar con reparaciones y termina adoptando la granja como su hogar. | Historia de 4 misiones aprobada (puente/bolsa, fantasma nocturno, mina y encuentro con Flora); pendiente de pasar a Luau. |
 
 Ambos colaboran con el jugador mediante el sistema de encargos definido en el [GDD](GDD.md#reparto-de-tareas-y-progresión-activa).
 
@@ -37,7 +39,8 @@ Ambos colaboran con el jugador mediante el sistema de encargos definido en el [G
 - **Interacción:** tras reparar el barco, se habilita el comercio de artículos de pesca con ambos personajes.
 - **Santiago:** algo mayor, humilde, solitario y perseverante.
 - **Manolín:** leal, tierno y siempre dispuesto a servir y ayudar.
-- **Pendiente:** determinar cuántos días transcurren, el estado inicial del barco, los materiales de reparación, el catálogo y los diálogos del acontecimiento.
+- **Dinámica de historias:** Santiago y Manolín funcionan siempre como **dúo inseparable** en sus 4 misiones compartidas ([ver arco en NPC_STORIES.md](NPC_STORIES.md#1213--santiago-y-manolín--los-pescadores-inseparables)).
+- **Pendiente:** definir el balance numérico de días tras desbloquear la costa, catálogo de pesca y programación del evento de naufragio (P2).
 
 Los acontecimientos de llegada y sus requisitos se registran por parcela del jugador, de modo que cada jugador pueda vivir el descubrimiento en función de su propio progreso. El estado de las misiones y el acceso comercial deben persistir.
 
@@ -57,7 +60,7 @@ Los acontecimientos de llegada y sus requisitos se registran por parcela del jug
 
 ### Empleados del Mercado
 
-La Sra. Claudia tiene tres empleados: **Moe, Larry y Curly**. Sus personalidades y funciones individuales quedan pendientes. Una opción para diferenciarlos sería asignarles tareas de atención, organización del puesto y manejo de cajas, sujeta a diseño.
+La Sra. Claudia tiene tres empleados: **Moe, Larry y Curly**, que actúan siempre como **trío cómico inseparable** (al estilo *Los Tres Chiflados*): Moe se cree el jefe del pasillo, Larry lleva listas obsesivas y Curly maneja a su carretilla *Ramona*. Sus 3 misiones en equipo están aprobadas en [NPC_STORIES.md](NPC_STORIES.md#1517--moe-larry-y-curly--el-trío-del-mercado).
 
 ## 4. Habitantes y visitantes con actividades propias
 
@@ -78,12 +81,12 @@ La Sra. Claudia tiene tres empleados: **Moe, Larry y Curly**. Sus personalidades
 
 ### Luna
 
-- **Ocupación:** trabaja en la cafetería del pueblo junto a Amelia.
-- **Intereses:** las estrellas, las polillas y otros insectos.
-- **Introducción:** el jugador la descubre de noche, infiltrada en la casa de la granja mientras observa las estrellas. El lugar exacto de la escena, la razón de su visita y su diálogo inicial quedan pendientes de diseño.
-- **Rutina:** durante parte del día trabaja en la cafetería. Sus encuentros personales y actividades de observación ocurren principalmente de noche, con algunas interacciones diurnas.
-- **Interacciones propuestas:** conversar sobre estrellas e insectos, observar el cielo desde un punto tranquilo de la granja, descubrir polillas nocturnas y realizar pequeñas actividades de observación natural junto a ella.
-- **Pendiente:** definir su apariencia, personalidad concreta, vivienda, horarios y condiciones de aparición nocturna.
+- **Ocupación.** Cajera de la cafetería junto a Amelia. De noche cambia su uniforme por el atuendo gótico.
+- **Carácter e intereses.** Tímida, curiosa y paciente con los insectos. Le gusta mirar las estrellas, capturar insectos para observarlos, dibujarlos y devolverlos a su entorno.
+- **Primeros encuentros.** Se escapa al descubrir que el jugador la está mirando. En una visita nocturna a la casa, se queda para enseñarle una luciérnaga a punto de salir de su pupa. Quiere liberarla con las demás en lo alto de la granja.
+- **La luz que faltaba.** Tras habilitar la rampa, el jugador acompaña a Luna a soltar la luciérnaga. Se propone utilizar la Rampa del Lago y la orilla del Lago Superior. Si el camino ya está abierto, se reconoce ese progreso. Véase [el guion del encuentro](NPC_STORIES.md#03--luna--la-noche-de-las-luciérnagas).
+- **Arco completo aprobado (3 misiones).** Misión 1: *La luz que faltaba* (huidas, ventana, frasco, `Escalera_6` al Lago Superior y liberación). Misión 2: *La polilla de las dos lunas* (estreno de la segunda red y cuaderno compartido con Curly y Amelia). Misión 3: *La constelación de La Cuchara* (noche de estrellas en el Mirador). Véase [NPC_STORIES.md](NPC_STORIES.md#03--luna--la-noche-de-las-luciérnagas).
+- **Por validar en Studio:** ruta de subida por `Escalera_6`, punto de liberación, alternativa desde el umbral en casas personalizadas y comportamiento al cambiar de horario.
 
 ### Amelia
 
@@ -112,8 +115,8 @@ La Sra. Claudia tiene tres empleados: **Moe, Larry y Curly**. Sus personalidades
 - **Lugar:** el claro del Bosque de Hongos, junto al árbol mágico de mejoras de la granja.
 - **Papel:** druida de fantasía, protectora del árbol y de su entorno natural.
 - **Personalidad:** misteriosa y protectora, con un aura mágica que transmite serenidad y respeto por el bosque.
-- **Interacciones propuestas:** recibir al jugador al descubrir el claro, explicar el significado de las ramas del árbol y orientar sobre la esencia mágica y las mejoras disponibles.
-- **Pendiente:** definir su apariencia, origen, diálogos, condiciones del primer encuentro y posibles encargos relacionados con la naturaleza.
+- **Historia y vínculo con el abuelo de Mia:** Flora conoció a los abuelos de Mia. Una empresa descubrió su existencia e intentó capturarla para experimentos; al atacar económicamente al abuelo para forzarlo a entregar la tierra, él dio todo —hasta su vida— para protegerla, causando las deudas que llevaron a la rifa de la granja. En el Acto 3 de Mia, Flora se revela junto al estanque y les muestra el Árbol Mágico y la foto de los abuelos.
+- **Misiones aprobadas (4):** tras abrir el claro, protagoniza *El último hongo rebelde*, *Tesoros del mundo humano*, *Las huellas del bosque* y *La prima del bosque* (donde baja **disfrazada al pueblo usando su atuendo casual B `NPC_Flora_B`** haciéndose pasar por familiar del protagonista). Véase [NPC_STORIES.md](NPC_STORIES.md#10--flora--la-druida-del-bosque-de-hongos).
 
 ## 5. Desarrollo de personalidades y relaciones
 
@@ -131,7 +134,7 @@ Las siguientes son propuestas de dirección narrativa, pendientes de elección p
 | Santiago y Manolín | Expresar la perseverancia y humildad de Santiago y la lealtad y ternura de Manolín durante la reparación del barco y el comercio de pesca. |
 | Sofía | Mostrar su alegría y curiosidad a través de sus diálogos e intereses. Identificar flores por su aroma y compartir recuerdos cuando recibe un ramo del jugador. |
 | Madeline | Mostrar su carácter cariñoso y protector mediante conversaciones y gestos cotidianos en su hogar con Sofía. |
-| Luna | Aprovechar sus salidas nocturnas, su curiosidad por insectos y cielo y el descubrimiento inicial en la granja para crear escenas tranquilas con un toque de humor y misterio. |
+| Luna | En los primeros encuentros se escapa. Luego enseña el frasco y pide compañía para subir. Tras la liberación, es ella quien se acerca con una segunda red. |
 | Amelia | Atender con calma a los visitantes de la cafetería, mostrar su afición por la miel y compartir conversaciones cotidianas con Luna. |
 | Lucien | Recomendar combinaciones de ropa, atender con encanto a los habitantes y ayudar a Nicolás a preparar sus atuendos de escenario. |
 | Nicolás | Ensayar, interpretar música y conversar con el jugador sobre sus actuaciones. Sus visitas a Lucien vinculan dos lugares del pueblo. |
@@ -143,7 +146,7 @@ Los personajes pueden tener pequeños hábitos visibles, reacciones a los avance
 
 - Diseños, personalidades ampliadas y rutinas de Mia, Lucas, Moe, Larry y Curly.
 - Apariencias definitivas, diálogos, rutinas y catálogo de Lucien, así como el repertorio y las actuaciones de Nicolás.
-- Apariencia y ocupación de Madeline. Desarrollo de Luna y de la historia de Sofía.
+- Apariencia y ocupación de Madeline. Revisar las escenas de Luna y reservar al autor la historia de Sofía.
 - Apariencia, historia, horarios y catálogo de interacciones de Amelia y Luna en la cafetería.
 - Apariencia, historia, primer encuentro e interacciones de Flora junto al árbol mágico.
 
@@ -160,9 +163,11 @@ Todo se escribe como datos; no hace falta tocar el código para añadir una ané
 Gabriel, Santiago y Manolín están definidos con `Enabled = false` hasta que exista su acontecimiento de llegada.
 
 - **Rutinas y lugares:** `src/shared/Config/NPCConfig.luau`. `Places` son puntos del mapa y `Routine` indica desde qué hora se usa cada grupo. `Inside = true` lo hace entrar en un edificio.
+- **Entre granja y pueblo:** van a pie por el camino, por los puntos de `NPCConfig.Road`, de este a oeste.
 - **Diálogos:** `src/shared/Config/NPCDialogueConfig.luau`. Cada personaje recorre todo su repertorio antes de repetir. Una línea puede depender de la parte del día (`Period`), de las conversaciones previas (`MinTalks`) o del estado del juego (`Flag`).
 - **Anécdotas:** una línea con `Once = "Mia_Columpio"` tiene prioridad, se cuenta una sola vez y queda guardada en la partida.
-- **Hora del valle:** 24 minutos reales por día (`WorldClockConfig`), igual en todos los servidores. Todavía no cambia la luz.
+- **Hora del valle:** 24 minutos reales por día (`WorldClockConfig`), igual en todos los servidores. También mueve el cielo: atardece sobre las 17:30 y los faroles se encienden a las 17:48.
+- **Animación de reposo:** el campo `Idle` de cada personaje elige una de `NPCConfig.Idles`. Estilosa: Claudia y Sara. Burbujeante: Mia y Sofía. Natural: Luna, Amelia, Madeline y Flora. Hay una comparación en `docs/references/ReposoChicas.jpg`.
 - **Rendimiento:** solo tienen cuerpo los 8 más cercanos a menos de 120 studs. Los demás siguen su rutina sin modelo.
 - `tests/NPCConfig.spec.luau` avisa si una línea es demasiado larga, un lugar no existe o un personaje se queda sin nada que decir.
 

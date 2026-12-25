@@ -1,3 +1,4 @@
+-- Después de repetirlo hay que ejecutar road, que abre y pinta el camino a la granja.
 -- Herramienta de montaje en Edit. Ejecutar desde disco sobre el Place de Mi pequeña granja.
 -- Entrada opcional: ServerStorage.ValleArte.Pinar (malla con ocho pinos).
 assert(game.PlaceId == 100504777900720 and not game:GetService("RunService"):IsRunning())

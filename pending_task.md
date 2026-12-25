@@ -4,6 +4,13 @@
 
 ---
 
+## Para retomar en la próxima sesión · anotado el 25 de diciembre de 2026
+- [ ] **Piloto de Luna:** probar [La luz que faltaba](docs/NPC_STORIES.md#03--luna--la-noche-de-las-luciérnagas) con los dos primeros encuentros, ventana/umbral, reparación previa o durante la misión, subida por `Escalera_6`, liberación y reencuentro (Misiones 2 y 3 ya aprobadas). Continuar después con Tanda 1 (Mia, Lucas y Flora). Reservar el pasado de Sofía para el autor.
+- [ ] **Animaciones de reposo:** Estilosa, Burbujeante y Natural ya están puestas, pero el reparto entre las chicas es una propuesta. Confirmarlo con el autor. Falta ver quietas a Sofía, Madeline y Luna.
+- [ ] **Camino granja ↔ pueblo:** hecho directo y corto, como pidió el autor. Decidir más adelante si lleva paisaje o cosas que encontrar. Falta medirlo en móvil.
+
+---
+
 ## Tareas Pendientes — V1 (MVP)
 
 ### Arte del entorno · 24 de diciembre de 2026
@@ -22,10 +29,14 @@
 
 ### Habitantes (NPC) · 24 de diciembre de 2026
 - [x] Base del sistema: fijos, con rutina y compañeros; diálogos fijos, hora del valle y guardado ([detalle](docs/NPCS.md#7-sistema-de-npc-en-el-juego)).
-- [ ] Recibir del autor el día a día y las anécdotas de cada personaje, y sustituir los textos y rutinas de borrador.
-- [ ] Primer encuentro de Luna de noche dentro de la casa e interacciones especiales (flores a Sofía, miel a Amelia, actuaciones de Nicolás).
+- [x] Preparar la [propuesta narrativa de los 22 habitantes](docs/NPC_STORIES.md) con presentaciones, anécdotas, misiones, rutinas y encuentros entre vecinos a petición del autor.
+- [x] Replantear el guion de los 22 habitantes con pistas visibles, acciones del jugador y diálogos cortos. Incorporar la historia de Luna y las luciérnagas e investigar Genshin Impact.
+- [x] Revisar y aprobar con el autor el guion definitivo de los 22 habitantes en [docs/NPC_STORIES.md](docs/NPC_STORIES.md) (18 fichas, **57 misiones** de 3–4 por personaje/grupo, diálogos interactivos, recompensas, uso de zonas de exploración, trasfondo actualizado de los abuelos de Mia/Flora en [docs/GDD.md](docs/GDD.md) y [docs/NPCS.md](docs/NPCS.md), Flora disfrazada con `NPC_Flora_B` y el **Gran Aniversario del Pueblo**).
+- [ ] Implementar el sistema de misiones, diálogos interactivos y recompensas en Luau (`Bloque J`), empezando por Tanda 1 (Luna, Mia, Lucas y Flora).
+- [ ] Verificar en Studio el acceso a la ventana y la ruta hasta la orilla alta por Escalera_6. Probar la reanudación de la misión al amanecer o reconectar. Pendientes los regalos y actuaciones del pueblo.
 - [ ] Encargos 5/2/3 completos. Hoy Mia y Lucas solo saben regar y acompañar.
-- [ ] Decidir si la hora del valle cambia también la luz del mapa (día y noche visibles).
+- [x] Día y noche visibles según la hora del valle, con faroles que se encienden al anochecer.
+- [x] Animación de reposo de las chicas: Estilosa, Burbujeante y Natural, repartidas por personalidad.
 - [ ] Probar diálogos y compañeros en un móvil real.
 
 ### 0. Arranque Inicial en Studio
@@ -34,11 +45,11 @@
 
 ### 1. Mapa y Greybox (1 Parcela + Pueblo)
 - [x] **Capa 1 (Valle de la Estrella — Cúbico 20 studs):** Terreno greybox `1472 × 880 studs` con paredes lisas cúbicas/ortogonales y altura fija de `20 studs` por nivel (`0 / 20 / 40 / 60 / 80`), curvas solo en playa y ríos/lagos, rampas transitables y cauces de agua vacíos (para agua custom en fase de Arte). **Aprobado como mapa base.**
-- [x] **Capa 2:** Estructuras fijas placeholder (`NombreGeneral_id`) en Studio ordenadas y validadas (`CercaGranja_1` en `ZonaCasa_1`, `ZonaCarga_1`/`MesaCarga_1`, 6 puentes nivelados/piloteados, 6 escaleras/rampas, mina, ferrocarril completo con viaducto y túnel en roca, cabaña/muelle de playa, letrero TP/`Workspace.Tp`; casa inicial migrada a modular y granero/molino/silo/gallinero pasados a Modo Construcción).
+- [x] **Capa 2:** Estructuras fijas placeholder (`NombreGeneral_id`) en Studio ordenadas y validadas (`CercaGranja_1` en `ZonaCasa_1`, `ZonaCarga_1`/`MesaCarga_1`, 6 puentes nivelados/piloteados, 6 escaleras/rampas, mina, ferrocarril completo con viaducto y túnel en roca, cabaña/muelle de playa, letrero al pueblo; casa inicial migrada a modular y granero/molino/silo/gallinero pasados a Modo Construcción).
 - [x] **Capa 3:** Vegetación placeholder, `50` árboles talables dispersos, `15` manzanos silvestres y recursos renovables con selección automática de Hacha/Pico desde Mano y `10–15` golpes por tamaño/tipo.
 - [x] **Capa 4:** 60 obstáculos de limpieza permanente colocados en Studio (`Workspace.Parcela_Capa4_Escombros`) y catalogados en `docs/ASSETS_CATALOG.md`.
 - [x] Diseñar el layout greybox del **Pueblo Central** (fiel a `docs/references/pueblo.jpeg`: entrada amplia para camión, plaza central + 3 tiendas activas: Mercado, Vivero, Ferretería + locales "Próximamente" incluyendo `Panaderia_1` con `NPC_ChenBao_1` + áreas sociales, 10 casas decorativas y puntos de exploración).
-- [x] Conectar la parcela al pueblo mediante **TP natural** por contacto (`Workspace.Tp` ↔ `PortalTP_Granja_1` + letreros).
+- [x] Conectar la parcela al pueblo con un **camino a pie** (`Workspace.CaminoPueblo`), que sustituye al TP desde el 25 de diciembre de 2026.
 
 ### 2. Gameplay Core (Servidor + Cliente)
 Consultar el [backlog de mecánicas priorizado](docs/MECHANICS.md), organizado por programación, arte, animaciones y sonidos.
@@ -48,7 +59,7 @@ Consultar el [backlog de mecánicas priorizado](docs/MECHANICS.md), organizado p
 - [x] Implementar limpieza de escombros en `PlotService` + `InteractionController` (recompensa inmediata de monedas/madera/piedra/fibra, grupo automático `Mano ↔ Hacha ↔ Pico ↔ Rastrillo` y dureza `10–15` golpes).
 - [x] Ajustar las reglas de interacción de limpieza, tala y minería para selección automática dentro del grupo (`Mano ↔ Hacha ↔ Pico ↔ Rastrillo`), manteniendo selección manual en Azada, Regadera y Pala, y protegiendo árboles frutales productivos.
 - [x] Implementar compra/venta en `EconomyService` (Mercado, Vivero y Ferretería).
-- [x] Implementar la logística de cosechas V1 (Zona de Carga fija `MesaCarga_1`, menú derecho con filtros por tienda/precio, vuelo de productos a la canasta, 1 slot bloqueado al llevar en mano, conservación durante TP y venta en el Mercado).
+- [x] Implementar la logística de cosechas V1 (Zona de Carga fija `MesaCarga_1`, menú derecho con filtros por tienda/precio, vuelo de productos a la canasta, 1 slot bloqueado al llevar en mano, conservación durante el camino y venta en el Mercado).
 - [x] **Renovación de construcción (granja y casa):** lista maestra de medidas en [`docs/MEASURES.md`](docs/MEASURES.md), catálogo y barra comunes, flujo táctil y conversión de partidas.
 - [x] **Casa por cuartos enteros:** cuartos y terrazas, tejado automático, selector de planta, cámara de edición y botón Casa solo en su zona.
 - [x] Sistema de construcción (granja y casa por cuartos) aprobado por el autor. Medidas de los cuartos ajustables si lo pide.

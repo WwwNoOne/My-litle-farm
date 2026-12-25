@@ -25,7 +25,7 @@ do
 		end
 	end
 end
--- El pueblo y la granja distan unos 900 studs. Con 704 no se cargan a la vez
+-- La plaza del pueblo y la casa distan unos 900 studs. Con 704 no se cargan a la vez
 -- y la cordillera sigue visible desde la casa.
 workspace.StreamingTargetRadius = 704
 hist:SetWaypoint("Sombras y carga optimizadas")

@@ -22,6 +22,8 @@ local suites: { { name: string, cases: { [string]: () -> () } } } = {
 	{ name = "MagicTreeMath", cases = require("./MagicTreeMath.spec") },
 	{ name = "MagicForestMath", cases = require("./MagicForestMath.spec") },
 	{ name = "WorldClock", cases = require("./WorldClock.spec") },
+	{ name = "DayLight", cases = require("./DayLight.spec") },
+	{ name = "WorldArea", cases = require("./WorldArea.spec") },
 	{ name = "NPCRoutine", cases = require("./NPCRoutine.spec") },
 	{ name = "DialogueMath", cases = require("./DialogueMath.spec") },
 	{ name = "NPCConfig", cases = require("./NPCConfig.spec") },

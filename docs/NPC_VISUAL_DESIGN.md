@@ -150,6 +150,8 @@ Luna y Amelia comparten el uniforme de la cafetería, con camisa crema, delantal
 - **Atuendo A · Uniforme de cajera.** Blusa crema de cuello redondo, delantal marrón café con el distintivo del local, falda negra midi, medias y zapatos planos negros. Cabello semirrecogido con una pequeña horquilla plateada de luna. Usado durante su turno en la cafetería.
 - **Atuendo B · Gótico nocturno.** Blusa negra de manga larga, falda negra corta plisada, chaqueta corta violeta oscura, medias oscuras y botines con hebillas. Collar plateado de media luna, pendientes de estrella y un broche inspirado en una polilla. Este será su atuendo característico al observar estrellas, buscar insectos y aparecer de noche en la granja.
 
+**Actuación y utilería propuestas.** Durante el turno se esconde detrás del menú cuando le preguntan por sus dibujos. Por la noche lleva una red ligera y una libreta. En la caminata usa un frasco ventilado con una hoja y lo protege con ambas manos. Al ganar confianza, deja ver el dibujo y ofrece una segunda red al jugador. La manga y la mano deben dejar visible la silueta de la luciérnaga. Véase [La luz que faltaba](NPC_STORIES.md#03--luna--la-luz-que-faltaba).
+
 ### Amelia — Empleada de cafetería
 
 - **Rostro y cabello.** Cabello rubio miel con ondas suaves de longitud media, ojos color ámbar, cejas relajadas y expresión tranquila y acogedora. Una pequeña trenza a un costado puede sostener un lazo.

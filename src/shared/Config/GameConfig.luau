@@ -11,7 +11,6 @@ local GameConfig = {
 	IntroComicDurationSeconds = 12,
 	IntroSkippable = true,
 
-	TeleportCooldownSeconds = 2,
 	MaxInteractionDistance = 16,
 
 	DebrisReward = {

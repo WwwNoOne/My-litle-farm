@@ -35,7 +35,8 @@ function NPCRig.Create(
 	name: string,
 	displayName: string,
 	parent: Instance,
-	collisionGroup: string
+	collisionGroup: string,
+	idleId: string?
 ): Rig?
 	local model = template:Clone()
 	local root = model:FindFirstChild("HumanoidRootPart")
@@ -59,6 +60,9 @@ function NPCRig.Create(
 				ids[key] = clip.AnimationId
 			end
 		end
+	end
+	if idleId then
+		ids.idle = idleId
 	end
 	for _, desc in ipairs(model:GetDescendants()) do
 		if desc:IsA("LuaSourceContainer") then

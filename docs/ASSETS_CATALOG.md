@@ -45,7 +45,7 @@ Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la prog
 - **Rendimiento:** [optimize](../assets/environment/optimize.luau) quita la sombra a las piezas bajas y fija `StreamingTargetRadius` en 704.
 - **Lote Mágico:** [Magico.glb](../assets/exports/Magico.glb), generado por [magico.py](../assets/blender/magico.py) según [arbol_magico.jpeg](references/arbol_magico.jpeg). Son 15 mallas. Modelo `rbxassetid://117771038573175`. Gema, sombrero, láminas y motas no llevan textura: se tiñen con `MeshPart.Color`.
 - **Claro del Árbol Mágico:** [magico](../assets/environment/magico.luau) talla el estanque, la rampa y el sendero, y monta el árbol, los hongos, el bosque antiguo y a Flora. El terreno anterior está en `ServerStorage.ClaroOriginal`. El ambiente al entrar lo pone `MagicForestController`.
-- Orden: `mountains` → insertar el lote como `ServerStorage.Arboles` → `arboles` → `townlife` → `grove` → insertar `ServerStorage.Magico` → `magico` → `optimize`. Si se repite `aldea`, `dress`, `town`, `perimeter`, `village` o `mountains`, hay que repetir también `arboles` y `optimize`.
+- Orden: `mountains` → insertar el lote como `ServerStorage.Arboles` → `arboles` → `townlife` → `grove` → insertar `ServerStorage.Magico` → `magico` → `optimize` → `road`. Si se repite `aldea`, `dress`, `town`, `perimeter`, `village` o `mountains`, hay que repetir también `arboles` y `optimize`. `road` va siempre al final: `perimeter` y `townlife` vuelven a cerrar o tapar el camino.
 
 ## Árboles
 
@@ -104,7 +104,8 @@ Registro oficial de piezas placeholder (`Part` / `Model`) usadas durante la prog
 ## Props y Señalización
 
 - **`CercaGranja_1`**: Altura `3.8 studs`, tramos modulares | Cerca fija del perímetro de `ZonaCasa_1` (las demás cercas se colocan desde el Modo Construcción) | Requisitos: colisión en vallas, pasos abiertos de `≥ 16 studs` | Descripción visual: cerca baja de postes y travesaños de madera (detallar en fase de Arte).
-- **`LetreroTP_1` y `Workspace.Tp`**: Medidas `3 × 8 × 9 studs` (letrero) + trigger táctil de salida al Pueblo | Acceso natural de teletransporte al Pueblo en `Workspace.Salida` | Requisitos: TP automático por contacto en `Workspace.Tp` + `ProximityPrompt` de respaldo en `LetreroTP_1` | Descripción visual: poste y letrero de madera rústico (detallar en fase de Arte).
+- **`LetreroPueblo_1`**: Letrero de `3 × 8 × 9 studs` en `Workspace.Salida` que señala el camino al pueblo | Sin interacción | Descripción visual: poste y letrero de madera rústico.
+- **`CaminoPueblo`**: Camino de tierra de unos `350 studs` (`X = -140..-486`), con 18 studs de tierra, orillas de césped, 9 faroles, pinares y barreras invisibles a ambos lados. Lo crea [road](../assets/environment/road.luau). Los portales y piezas retiradas están en `ServerStorage.CaminoOriginales`.
 
 ## Personajes y Criaturas
 
@@ -156,7 +157,7 @@ Por decisión de diseño, los cauces de ríos, lagos, cascadas y océano del ter
 
 ## Pueblo Central — Greybox (`Workspace.Pueblo_Central`, ref. `docs/references/pueblo.jpeg`)
 
-Ubicado en `X = -1120..-480, Z = 80..720` (aislado de `Valle de la Estrella`, conectado por TP natural). Cauce de río y lago norte excavados vacíos para agua custom en fase de Arte.
+Ubicado en `X = -1120..-480, Z = 80..720` (unido a `Valle de la Estrella` por `CaminoPueblo`). Cauce de río y lago norte excavados vacíos para agua custom en fase de Arte.
 
 - **`PlazaCentral_1` y `FuentePlaza_1`**: `124 × 0.6 × 124 studs` + fuente circular `22 studs` con pilar/estatua central, 4 jardineras con árboles y 4 faroles con `PointLight` | Plaza empedrada central | Requisitos: transitable, faroles nocturnos | Descripción visual: plaza acogedora con fuente clásica y bancas (detallar en fase de Arte).
 - **`Mercado_1`** (ACTIVO V1 — Sra. Claudia): `38 × 15 × 24 studs` + `NPC_Claudia_1` | Tienda de venta de cosechas (`ShopId = Market`) | Requisitos: `TapHitbox` + `ProximityPrompt`, mostrador de cajas/frutas | Descripción visual: mercado con toldo rojo y puestos de frutas/verduras (detallar en fase de Arte).
@@ -165,14 +166,14 @@ Ubicado en `X = -1120..-480, Z = 80..720` (aislado de `Valle de la Estrella`, co
 - **Comercios "Próximamente" y edificios sociales:** `Panaderia_1` (`24×14×20` + `NPC_ChenBao_1` junto a `Restaurante_1`, Chen Bao), `Cafeteria_1` (`24×14×20`), `Restaurante_1` (`26×16×22`), `Herreria_1` (`30×14×22`), `Carpinteria_1` (`28×13×20`), `Teatro_1` (`34×18×24`), `Alcaldia_1` (`28×17×22`), `Iglesia_1` (`24×22×34`), `TiendaAnimales_1` (`28×14×22`), `Sastreria_1` (`26×14×20`), **`CasaPueblo_1..10`** (`22..24×13..14×18`, 10 casas residenciales decorativas con chimenea) | Requisitos: colisión sólida y espacio de interacción frontal | Descripción visual: arquitectura cozy tipo aldea europea/diorama según `docs/references/pueblo.jpeg` (detallar en fase de Arte).
 - **`PuentePueblo_1..3`**: `56..62 × 1.4 × 12 studs` con barandillas | 3 puentes peatonales sobre el río del pueblo | Requisitos: transitables, agua custom debajo | Descripción visual: puentes arqueados de piedra/madera (detallar en fase de Arte).
 - **Puntos de Exploración (`Workspace.Pueblo_Central.Exploracion`):** `RocaPascua_1` (Moái `12×22×11` en acantilado NE), `CuevaPueblo_1` (entrada de cueva con vigas al Este), montaña mirador NW y colina de flores NE | Requisitos: hitos visibles desde la plaza | Descripción visual: paisajes de exploración fieles a `pueblo.jpeg` (detallar en fase de Arte).
-- **`PortalTP_Granja_1`, `LetreroTP_Granja_1` y `PuebloSpawn_1`**: Avenida de entrada Oeste ampliada (`68 studs` de ancho para futuro camión/pickup), portal táctil invisible `PortalTP_Granja_1` (`6×55×76` en `X=-1102`) + señal lateral `LetreroTP_Granja_1` | Acceso de TP automático por contacto de regreso a la parcela (emparejado con `Workspace.Tp` en la salida de la granja) | Requisitos: conserva intacta la canasta en mano o futura carga vehicular durante el TP.
+- **`LetreroGranja_1`**: Señal «Granja →» en la entrada este, junto al camino. La avenida Oeste (`68 studs`, para futuro camión/pickup) queda reservada como camino a la ciudad y sigue cerrada.
 
 ---
 
 ## Zona de Carga Fija en la Granja (`Workspace.Parcela_Capa2_Estructuras.ZonaCarga`)
 
 - **`MesaCarga_1` y guía invisible `ZonaCarga_1`**: Patio amplio `76 × 82 studs` (`X=0..76, Z=351..433`, guía invisible en `ValleEstrella_Capa1_Referencias.ZonaCarga_1` y protegida en `GridConfig.NoBuildZones`) con mesa fija `12 × 8.5 × 6 studs` en `(38, 22, 386)` (espacio reservado para evolucionar de Canasta → Caja → Carrito → Carreta → Pickup → Camión) | Mesa fija de carga con toldo y letrero (`ResourceType = LoadingTableBasket`) | Requisitos: `TapHitbox` amplio, espacio visible superior para canastas/cajas y acumulación visual de productos depositados | Descripción visual: mesa rústica de madera bajo un pequeño toldo acogedor junto al camino de salida al pueblo (detallar en fase de Arte).
-- **`CanastaMesa_1..3` y `CanastaMano_1`**: Canastas de mimbre/madera (`2.4..3.2 × 1.5 × 2.0..2.6 studs`) | `CanastaMesa_1` es la canasta activa que se llena visualmente al depositar productos desde el jugador; `CanastaMano_1` se suelda frente al torso/manos del avatar al tomarla (`CarryingCargo = true`, evolucionando visualmente a Caja y Carrito Manual) | Requisitos: puntos de agarre de manos/rig para sostenerla al caminar y en TP, y animación de productos saliendo en arco del jugador hacia la canasta | Descripción visual: canasta tejida acogedora que deja ver los frutos/cosechas adentro (detallar en fase de Arte).
+- **`CanastaMesa_1..3` y `CanastaMano_1`**: Canastas de mimbre/madera (`2.4..3.2 × 1.5 × 2.0..2.6 studs`) | `CanastaMesa_1` es la canasta activa que se llena visualmente al depositar productos desde el jugador; `CanastaMano_1` se suelda frente al torso/manos del avatar al tomarla (`CarryingCargo = true`, evolucionando visualmente a Caja y Carrito Manual) | Requisitos: puntos de agarre de manos/rig para sostenerla al caminar, y animación de productos saliendo en arco del jugador hacia la canasta | Descripción visual: canasta tejida acogedora que deja ver los frutos/cosechas adentro (detallar en fase de Arte).
 
 ---
 

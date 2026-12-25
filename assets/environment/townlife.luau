@@ -1,3 +1,4 @@
+-- Después de repetirlo hay que ejecutar road, que abre y pinta el camino a la granja.
 -- Edit. Ejecutar después de village y arboles. Caminos, plaza, jardines y vida del pueblo.
 -- Si existe ServerStorage.ArbolesArte usa cerezos, abedules y sauces. Si no, frondosos.
 assert(game.PlaceId == 100504777900720 and not game:GetService("RunService"):IsRunning())

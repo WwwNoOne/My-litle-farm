@@ -24,7 +24,6 @@ export type HardwareOffer = {
 
 local ShopConfig = {
 	MaxShopInteractionDistance = 36,
-	TeleportCooldownSeconds = 2.2,
 
 	Shops = {
 		Market = {

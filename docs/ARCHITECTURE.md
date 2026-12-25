@@ -21,7 +21,7 @@ Este documento define las reglas de ingeniería, estructura de carpetas y conven
 | Responsabilidad | Dónde vive |
 |---|---|
 | Monedas, inventario, progreso de limpieza, cultivos, parcela asignada | **Servidor (`src/server/Services/`)** |
-| Validación de compras, ventas, cosechas y teletransportes | **Servidor** |
+| Validación de compras, ventas, cosechas y zona actual (granja o pueblo, según la posición) | **Servidor** |
 | Persistencia (`DataStoreService`) | **Servidor (`DataService`)** |
 | Intro de cómic, HUD, tiendas UI, inputs, VFX/SFX locales | **Cliente (`src/client/Controllers/`)** |
 
@@ -77,7 +77,7 @@ My-litle-farm/
 │   │       ├── BuildService.luau    # Granja: usa PlacementHandler + césped y bono de caminos
 │   │       ├── HouseService.luau    # Casa: cuartos (PlacementHandler), estilos (HouseShell) y cabaña inicial
 │   │       ├── NPCService.luau      # Habitantes: rutinas, compañeros, diálogos y encargos
-│   │       └── EconomyService.luau  # Tiendas V1, TP natural y logística Zona de Carga
+│   │       └── EconomyService.luau  # Tiendas V1, zona del jugador y logística Zona de Carga
 │   ├── client/
 │   │   ├── init.client.luau     # Arranque cliente + build stamp + Knit.Start()
 │   │   ├── UI/                  # Theme, CatalogPanel, PlacementToolbar, HouseHud y DialoguePanel
@@ -86,6 +86,7 @@ My-litle-farm/
 │   │       ├── FarmController.luau        # Cultivos: vista previa 8×8, labrar, plantar y cosechar
 │   │       ├── PlacementController.luau   # Construir en granja y casa: vista previa, toques y barra
 │   │       ├── HouseCameraController.luau # Cámara del editor de la casa
+│   │       ├── ValleyLightController.luau # Día y noche, faroles y luz del claro (única dueña de Lighting)
 │   │       ├── NPCController.luau         # Diálogos, burbujas, miradas y cámara de conversación
 │   │       ├── InteractionController.luau # Raycast táctil PC/móvil, Highlight filtrado y VFX
 │   │       └── UIController.luau          # UI contextual, carruseles, tiendas y carga
@@ -101,7 +102,7 @@ My-litle-farm/
 │                                # BuildMath, LogisticsMath, SaveSchema, HouseMath,
 │                                # PlacementGrid (encaje y ocupación), LayoutMigration,
 │                                # HouseLayout (cuartos → paredes), RoofMath (tejado),
-│                                # WorldClock, NPCRoutine y DialogueMath (habitantes)
+│                                # WorldClock, DayLight, WorldArea, NPCRoutine y DialogueMath (habitantes)
 └── tests/
     ├── run.luau                 # Runner headless para Lune
     └── *.spec.luau              # Suite completa de pruebas unitarias de Core/
@@ -129,7 +130,7 @@ Ejecutar todo junto con:
 
 ## 5. Estrategia de Servidor (Mundo Personal `MaxPlayers = 1` + Sub-Place Social)
 
-- **Place principal (`MaxPlayers = 1`):** Un servidor dedicado por jugador con **1 granja (`Valle de la Estrella`) + 1 pueblo personal (`Pueblo_Central`)** conectados mediante TP natural (`Workspace.Tp` ↔ `PortalTP_Granja_1`). Mantiene un uso mínimo de memoria/CPU (1 sola instancia de los 22 NPCs y de la casa multi-planta) y permite historia y estado del pueblo 100% personales.
+- **Place principal (`MaxPlayers = 1`):** Un servidor dedicado por jugador con **1 granja (`Valle de la Estrella`) + 1 pueblo personal (`Pueblo_Central`)** unidos por un camino a pie (`Workspace.CaminoPueblo`; el límite de zona está en `WorldAreaConfig`). Mantiene un uso mínimo de memoria/CPU (1 sola instancia de los 22 NPCs y de la casa multi-planta) y permite historia y estado del pueblo 100% personales.
 - **Sub-Place social futuro (`Feria Agrícola`):** Experiencia compartida (`20+` jugadores) en un Sub-Place independiente conectado mediante `TeleportService` para exposiciones de logros, concursos y convivencia sin sobrecargar la granja/pueblo personal.
 - **Importante con Rojo:** Todo lo que deba persistir entre sesiones en `Workspace` (terreno, pueblo, estructuras fijas) vive en el Place de Studio (fuera del subárbol gestionado por Rojo, con `"$ignoreUnknownInstances": true`) para evitar que una reconexión de Rojo borre instancias de escena.
 
@@ -150,7 +151,7 @@ Ejecutar todo junto con:
 
 Decisión aprobada sobre el mapa base `Valle de la Estrella` (`Workspace.Terrain`, terrazas planas alineadas a grilla de `4 studs`):
 
-- **Terreno macro e hitos fijos:** `Workspace.Terrain`, ríos/playa, `Salida`/`Workspace.Tp`, `ZonaCarga_1`/`MesaCarga_1`, `EntradaMina_1`, `ViaTren_1`, `Cantera_1`, `CabanaPlaya_1`/`MuellePlaya_1`, `MuelleLago_1` y `ArbolMagico_1` (`BosqueHongos_1`) permanecen fijos.
+- **Terreno macro e hitos fijos:** `Workspace.Terrain`, ríos/playa, `Salida`/`CaminoPueblo`, `ZonaCarga_1`/`MesaCarga_1`, `EntradaMina_1`, `ViaTren_1`, `Cantera_1`, `CabanaPlaya_1`/`MuellePlaya_1`, `MuelleLago_1` y `ArbolMagico_1` (`BosqueHongos_1`) permanecen fijos.
 - **Puentes y rampas fijos desbloqueables:** `Puente_1..6` y `Escalera_1..6` permanecen en sus ubicaciones fijas, iniciando en estado deteriorado/bloqueado en runtime; el jugador hace clic con los materiales requeridos en su inventario para construirlos/repararlos y desbloquear nuevas zonas del valle.
 - **Área de la Casa (`ZonaCasa_1`):** Única zona con **construcción por cuartos enteros** (cuadrados o rectangulares, y terrazas, en **hasta 4 plantas** de `12 studs`; muebles y decoración libres en grilla `4 × 4 studs`). Paredes y tejado son automáticos: el servidor los deduce de los cuartos y solo se guardan los tramos con estilo cambiado. Está acotada a ese rectángulo para controlar rendimiento y tamaño de `DataStoreService`.
 - **Medidas:** toda pieza usa una medida de la [lista maestra](MEASURES.md), en módulos de `4 studs`. Cultivos y caminos ocupan casillas de `8 × 8`; paredes y cercas van en la línea entre casillas; lámparas y adornos pequeños pueden ir sobre caminos.

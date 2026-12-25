@@ -1,6 +1,6 @@
 --!strict
 -- Servicio autoritativo de Economía V1, Zona de Carga (MesaCarga_1 con Canastas),
--- Transporte en mano (1 slot bloqueado mientras llevas la canasta), Tiendas del Pueblo y TP Natural.
+-- Transporte en mano (1 slot bloqueado mientras llevas la canasta), Tiendas del Pueblo y zona actual del jugador.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,15 +14,16 @@ local Net = require(Shared:WaitForChild("Net"))
 local CropConfig = require(Shared:WaitForChild("Config"):WaitForChild("CropConfig"))
 local ShopConfig = require(Shared:WaitForChild("Config"):WaitForChild("ShopConfig"))
 local TransportConfig = require(Shared:WaitForChild("Config"):WaitForChild("TransportConfig"))
+local WorldAreaConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldAreaConfig"))
 local LogisticsMath = require(Shared:WaitForChild("Core"):WaitForChild("LogisticsMath"))
 local RepairMath = require(Shared:WaitForChild("Core"):WaitForChild("RepairMath"))
+local WorldArea = require(Shared:WaitForChild("Core"):WaitForChild("WorldArea"))
 
 local EconomyService = Knit.CreateService({
 	Name = "EconomyService",
 	Client = {},
 })
 
-local lastTpByPlayer: { [Player]: number } = {}
 local lastActionByPlayer: { [Player]: number } = {}
 
 local function buildSellPriceTable(): { [string]: number }
@@ -307,7 +308,7 @@ function EconomyService:_handlePickupBasket(player: Player)
 		Amount = 0,
 		VisualKind = "None",
 		Origin = getActiveTableBasketPos(),
-		Message = `Llevas tu {tier.DisplayName} ({used}/{tier.Capacity}) — Ve a Salida para ir al Mercado`,
+		Message = `Llevas tu {tier.DisplayName} ({used}/{tier.Capacity}) — Sigue el camino del oeste hasta el Mercado`,
 	})
 end
 
@@ -348,73 +349,36 @@ function EconomyService:_handlePutDownBasket(player: Player)
 end
 
 ----------------------------------------------------------------
--- TP Natural (conserva la canasta en mano intacta)
+-- Zona del jugador: sale de su posición, la granja y el pueblo son un mismo mapa
 ----------------------------------------------------------------
-function EconomyService:_teleportPlayer(player: Player, destination: string)
-	if destination ~= "Town" and destination ~= "Farm" then
-		return
-	end
-	if not checkCooldown(player, lastTpByPlayer, ShopConfig.TeleportCooldownSeconds) then
-		return
-	end
-
-	local char = player.Character
-	local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
-	if not char or not hrp or not hrp:IsA("BasePart") then
-		return
-	end
-
-	local targetCFrame: CFrame? = nil
-	if destination == "Town" then
-		local pueblo = Workspace:FindFirstChild("Pueblo_Central")
-		local spawnPad = if pueblo then pueblo:FindFirstChild("PuebloSpawn_1") else nil
-		if spawnPad and spawnPad:IsA("BasePart") then
-			targetCFrame = CFrame.new(spawnPad.Position + Vector3.new(0, 4, 0))
-				* CFrame.Angles(0, math.rad(-90), 0)
-		else
-			targetCFrame = CFrame.new(-975, 26, 410) * CFrame.Angles(0, math.rad(-90), 0)
-		end
-	else
-		local salida = Workspace:FindFirstChild("Salida")
-		local spawnLoc = Workspace:FindFirstChild("SpawnLocation")
-		if salida and salida:IsA("BasePart") then
-			targetCFrame = CFrame.new(salida.Position + Vector3.new(26, 4, 0))
-				* CFrame.Angles(0, math.rad(-90), 0)
-		elseif spawnLoc and spawnLoc:IsA("BasePart") then
-			targetCFrame = CFrame.new(spawnLoc.Position + Vector3.new(0, 4, 0))
-		else
-			targetCFrame = CFrame.new(76, 26, 448)
-		end
-	end
-
-	if targetCFrame then
-		char:PivotTo(targetCFrame)
-	end
-
+function EconomyService:_updateLocation(player: Player)
 	local DataService = Knit.GetService("DataService")
 	local profile = DataService:GetProfile(player)
-	if profile then
-		profile.CurrentLocation = destination
-		DataService:SyncCarriedBasketVisual(player)
-		DataService:PushProfile(player)
-
-		local tier = TransportConfig.GetTier(profile.TransportTier)
-		local used = LogisticsMath.GetCargoCount(profile.Cargo)
-		local carryInfo = if profile.CarryingCargo
-			then ` ({tier.DisplayName} en mano: {used}/{tier.Capacity})`
-			else ""
-		local msg = if destination == "Town"
-			then `Bienvenido al Pueblo Central{carryInfo}`
-			else `De vuelta en tu Granja{carryInfo}`
-
-		Net.Get("ResourceFeedback"):FireClient(player, {
-			ItemId = "Teleport",
-			Amount = 0,
-			VisualKind = "None",
-			Origin = hrp.Position,
-			Message = msg,
-		})
+	local char = player.Character
+	local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	if not profile or not hrp or not hrp:IsA("BasePart") then
+		return
 	end
+
+	local area = WorldArea.AreaAt(
+		hrp.Position.X,
+		WorldAreaConfig.TownEdgeX,
+		profile.CurrentLocation,
+		WorldAreaConfig.BorderMargin
+	)
+	if area == profile.CurrentLocation then
+		return
+	end
+	profile.CurrentLocation = area
+	DataService:PushProfile(player)
+
+	Net.Get("ResourceFeedback"):FireClient(player, {
+		ItemId = "Location",
+		Amount = 0,
+		VisualKind = "None",
+		Origin = hrp.Position,
+		Message = if area == "Town" then "Pueblo Central" else "Tu granja",
+	})
 end
 
 function EconomyService:_requestOpenShop(player: Player, shopId: string)
@@ -712,60 +676,9 @@ function EconomyService:_handleManageCargo(player: Player, action: unknown)
 	end
 end
 
-function EconomyService:_wireTouchPortal(part: Instance?, destination: string)
-	if not part or not part:IsA("BasePart") then
-		return
-	end
-	part.Transparency = 1
-	part.CanCollide = false
-	part.CanTouch = true
-	part.Touched:Connect(function(hit: BasePart)
-		local model = hit:FindFirstAncestorOfClass("Model")
-		if not model then
-			return
-		end
-		local player = Players:GetPlayerFromCharacter(model)
-		if player then
-			self:_teleportPlayer(player, destination)
-		end
-	end)
-end
-
 function EconomyService:_wireWorldPrompts()
-	-- Portales automáticos por contacto (tocar el camino de salida -> TP instantáneo)
-	self:_wireTouchPortal(Workspace:FindFirstChild("Tp"), "Town")
-
-	local c2 = Workspace:FindFirstChild("Parcela_Capa2_Estructuras")
-	local sen = if c2 then c2:FindFirstChild("Senalizacion") else nil
-	local farmTp = if sen then sen:FindFirstChild("LetreroTP_1") else nil
-	if farmTp then
-		farmTp:SetAttribute("TeleportTarget", "Town")
-		farmTp:SetAttribute("ResourceType", "TeleportSign")
-		farmTp:SetAttribute("IsReady", true)
-		for _, desc in ipairs(farmTp:GetDescendants()) do
-			if desc:IsA("ProximityPrompt") then
-				desc.Triggered:Connect(function(player: Player)
-					self:_teleportPlayer(player, "Town")
-				end)
-			end
-		end
-	end
-
 	local pueblo = Workspace:FindFirstChild("Pueblo_Central")
 	if pueblo then
-		self:_wireTouchPortal(pueblo:FindFirstChild("PortalTP_Granja_1"), "Farm")
-
-		local townTp = pueblo:FindFirstChild("LetreroTP_Granja_1")
-		if townTp then
-			for _, desc in ipairs(townTp:GetDescendants()) do
-				if desc:IsA("ProximityPrompt") then
-					desc.Triggered:Connect(function(player: Player)
-						self:_teleportPlayer(player, "Farm")
-					end)
-				end
-			end
-		end
-
 		local tiendas = pueblo:FindFirstChild("Tiendas")
 		if tiendas then
 			for _, shopModel in ipairs(tiendas:GetChildren()) do
@@ -789,9 +702,12 @@ end
 function EconomyService:KnitStart()
 	self:_wireWorldPrompts()
 
-	Net.Get("RequestTeleport").OnServerEvent:Connect(function(player: Player, dest: unknown)
-		if typeof(dest) == "string" then
-			self:_teleportPlayer(player, dest)
+	task.spawn(function()
+		while true do
+			for _, player in ipairs(Players:GetPlayers()) do
+				self:_updateLocation(player)
+			end
+			task.wait(0.5)
 		end
 	end)
 
@@ -832,7 +748,6 @@ function EconomyService:KnitStart()
 	end)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
-		lastTpByPlayer[player] = nil
 		lastActionByPlayer[player] = nil
 	end)
 

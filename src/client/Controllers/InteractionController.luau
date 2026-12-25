@@ -81,7 +81,6 @@ local function isWithinRange(model: Model): boolean
 	local maxDist = if model:GetAttribute("ResourceType") == "RepairableStructure"
 		then RepairConfig.MaxInteractionDistance
 		elseif model:GetAttribute("ResourceType") == "TownShop" then 34
-		elseif model:GetAttribute("ResourceType") == "TeleportSign" then 26
 		elseif model:GetAttribute("ResourceType") == "LoadingTableBasket" then 28
 		else ResourceConfig.InteractionMaxDistance
 	return (dx * dx + dz * dz) <= (maxDist ^ 2)
@@ -107,10 +106,6 @@ local function collectInteractableRoots(includeCrops: boolean): { Instance }
 		if escaleras then
 			table.insert(roots, escaleras)
 		end
-		local sen = c2:FindFirstChild("Senalizacion")
-		if sen then
-			table.insert(roots, sen)
-		end
 		local zc = c2:FindFirstChild("ZonaCarga")
 		if zc then
 			table.insert(roots, zc)
@@ -121,10 +116,6 @@ local function collectInteractableRoots(includeCrops: boolean): { Instance }
 		local tiendas = pueblo:FindFirstChild("Tiendas")
 		if tiendas then
 			table.insert(roots, tiendas)
-		end
-		local tpSign = pueblo:FindFirstChild("LetreroTP_Granja_1")
-		if tpSign then
-			table.insert(roots, tpSign)
 		end
 	end
 	if includeCrops then
@@ -539,11 +530,7 @@ function InteractionController:KnitStart()
 			local target = raycastInteractableAtScreen(screenPos, false, "Fist")
 			if target then
 				local rType = target:GetAttribute("ResourceType")
-				if
-					rType == "LoadingTableBasket"
-					or rType == "TownShop"
-					or rType == "TeleportSign"
-				then
+				if rType == "LoadingTableBasket" or rType == "TownShop" then
 					setHighlightTarget(target)
 					return
 				end
@@ -617,11 +604,6 @@ function InteractionController:KnitStart()
 						if typeof(shopId) == "string" then
 							Net.Get("OpenShop"):FireServer(shopId)
 						end
-					elseif rType == "TeleportSign" then
-						local dest = target:GetAttribute("TeleportTarget")
-						if typeof(dest) == "string" then
-							Net.Get("RequestTeleport"):FireServer(dest)
-						end
 					end
 					return
 				end
@@ -646,11 +628,6 @@ function InteractionController:KnitStart()
 					local shopId = target:GetAttribute("ShopId")
 					if typeof(shopId) == "string" then
 						Net.Get("OpenShop"):FireServer(shopId)
-					end
-				elseif rType == "TeleportSign" then
-					local dest = target:GetAttribute("TeleportTarget")
-					if typeof(dest) == "string" then
-						Net.Get("RequestTeleport"):FireServer(dest)
 					end
 				else
 					Net.Get("InteractResource"):FireServer(target)

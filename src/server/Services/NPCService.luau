@@ -16,8 +16,10 @@ local Net = require(Shared:WaitForChild("Net"))
 local NPCConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCConfig"))
 local NPCDialogueConfig = require(Shared:WaitForChild("Config"):WaitForChild("NPCDialogueConfig"))
 local WorldClockConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldClockConfig"))
+local WorldAreaConfig = require(Shared:WaitForChild("Config"):WaitForChild("WorldAreaConfig"))
 local DialogueMath = require(Shared:WaitForChild("Core"):WaitForChild("DialogueMath"))
 local NPCRoutine = require(Shared:WaitForChild("Core"):WaitForChild("NPCRoutine"))
+local WorldArea = require(Shared:WaitForChild("Core"):WaitForChild("WorldArea"))
 local WorldClock = require(Shared:WaitForChild("Core"):WaitForChild("WorldClock"))
 local NPCRig = require(script.Parent.Parent:WaitForChild("Modules"):WaitForChild("NPCRig"))
 
@@ -122,7 +124,14 @@ local function wake(self: any, npc: NPC)
 	if not source or not source:IsA("Model") then
 		return
 	end
-	local rig = NPCRig.Create(source, `NPC_{npc.Def.Id}`, npc.Def.DisplayName, folder, NPC_GROUP)
+	local rig = NPCRig.Create(
+		source,
+		`NPC_{npc.Def.Id}`,
+		npc.Def.DisplayName,
+		folder,
+		NPC_GROUP,
+		if npc.Def.Idle then NPCConfig.Idles[npc.Def.Idle] else nil
+	)
 	if not rig then
 		return
 	end
@@ -389,14 +398,18 @@ local function travelTo(npc: NPC, placeId: string): boolean
 	local place = NPCConfig.Places[placeId]
 	local speed = npc.Def.WalkSpeed or NPCConfig.DefaultWalkSpeed
 	if place.Area ~= npc.Area then
-		local gate = NPCConfig.Places[NPCConfig.Gates[npc.Area]]
-		if not walk(npc, placeGround(gate), speed) then
-			return false
+		-- Por tramos: el camino completo es largo para una sola búsqueda de ruta
+		local road: { WorldArea.RoadPoint } = {}
+		for _, id in ipairs(NPCConfig.Road) do
+			table.insert(road, { Id = id, X = NPCConfig.Places[id].X })
 		end
-		sleep(npc)
-		npc.Area = place.Area
-		npc.Position = placeGround(NPCConfig.Places[NPCConfig.Gates[place.Area]])
-		task.wait(1)
+		for _, id in ipairs(WorldArea.RoadBetween(road, currentPosition(npc).X, place.X)) do
+			local point = NPCConfig.Places[id]
+			if not walk(npc, placeGround(point), speed) then
+				return false
+			end
+			npc.Area = point.Area
+		end
 	end
 	return walk(npc, placeGround(place), speed)
 end
@@ -464,7 +477,7 @@ end
 
 local function appearNextTo(npc: NPC, root: BasePart)
 	local side = root.CFrame:PointToWorldSpace(Vector3.new(4, 0, 4))
-	npc.Area = if side.X < -400 then "Town" else "Farm"
+	npc.Area = WorldArea.AreaAt(side.X, WorldAreaConfig.TownEdgeX)
 	moveInstantly(npc, groundAt(side.X, root.Position.Y, side.Z), nil)
 end
 
@@ -542,7 +555,7 @@ local function followStep(npc: NPC)
 			end
 		end
 		npc.Position = currentPosition(npc)
-		npc.Area = if npc.Position.X < -400 then "Town" else "Farm"
+		npc.Area = WorldArea.AreaAt(npc.Position.X, WorldAreaConfig.TownEdgeX)
 		task.wait(0.15)
 	end
 	if npc.Rig == rig and not rig.Root.Anchored then

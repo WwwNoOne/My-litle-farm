@@ -7,7 +7,7 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
 ## Base Completada (Previo a los Bloques)
 
 - [x] **Capa 1 — Terreno (`Valle de la Estrella`):** Terreno cúbico con saltos fijos de `20 studs`, curvas solo en playa/ríos y cauces vacíos para agua custom.
-- [x] **Capa 2 — Estructuras Fijas Placeholder:** `CercaGranja_1` en `ZonaCasa_1`, `ZonaCarga_1`/`MesaCarga_1`, Mina, Ferrocarril, Muelles, `Puente_1..6`, `Escalera_1..6` y `LetreroTP_1`/`Workspace.Tp` *(casa inicial migrada a modular y granero/molino/silo/gallinero pasados a Modo Construcción)*.
+- [x] **Capa 2 — Estructuras Fijas Placeholder:** `CercaGranja_1` en `ZonaCasa_1`, `ZonaCarga_1`/`MesaCarga_1`, Mina, Ferrocarril, Muelles, `Puente_1..6`, `Escalera_1..6` y `LetreroPueblo_1` *(casa inicial migrada a modular y granero/molino/silo/gallinero pasados a Modo Construcción)*.
 - [x] **Capa 3 — Vegetación e Interacción Directa:** Huerta frutal, 5 manchas de bosque renovables, Bosque de Hongos con `ArbolMagico_1`, hitboxes táctiles PC/móvil y `Highlight` filtrado por herramienta (`InteractionRules`).
 - [x] **Cultivos Data-Driven (`8 × 8`) + UI Contextual + `TerrainPaint`:** Categorías reutilizables (`TilledCrop`, `BushCrop`, `TreeCrop`), 6 herramientas fijas, carruseles paginados y recorte limpio de césped 3D con conteo de referencias y protección de zonas fijas.
 
@@ -45,11 +45,11 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
 
 ---
 
-### [x] Bloque C — Pueblo Central (Greybox) + TP Natural + Tiendas V1 y Logística de Cosechas
+### [x] Bloque C — Pueblo Central (Greybox) + Camino + Tiendas V1 y Logística de Cosechas
 - [x] **Pueblo Central (Greybox en Studio, fiel a `docs/references/pueblo.jpeg`):**
   - Terreno aislado (`X = -1120..-480, Z = 80..720`), avenida Oeste ampliada (`68 studs` para futuros camiones), `PlazaCentral_1` con `FuentePlaza_1`, 3 tiendas V1 activas (**Mercado de Claudia**, **Vivero de Alfred**, **Ferretería de Juan** con NPC placeholders), comercios futuros (`Panaderia_1` con `NPC_ChenBao_1`, `Cafeteria_1`, `Restaurante_1`, `Herreria_1`, `Carpinteria_1`, `TiendaAnimales_1`, `Sastreria_1`), áreas sociales (`Teatro_1`, `Alcaldia_1`, `Iglesia_1`, `CasaPueblo_1..10`), 3 puentes sobre el río vacío y puntos de exploración (`RocaPascua_1`, `CuevaPueblo_1`, montaña mirador, lago y colina de flores), todo registrado en [`docs/ASSETS_CATALOG.md`](ASSETS_CATALOG.md).
-- [x] **TP Natural (`Workspace.Tp` ↔ `PortalTP_Granja_1` + letreros):**
-  - Viaje instantáneo por contacto (`Touched`) en ambos extremos del camino suavizado (más respaldo por `ProximityPrompt`/clic en letreros), conservando el 100% de la canasta en mano.
+- [x] **Camino a pie granja ↔ pueblo (`Workspace.CaminoPueblo`):**
+  - Sustituye al TP desde el 25 de diciembre de 2026. La canasta se lleva en mano todo el trayecto.
 - [x] **Economía V1 (`EconomyService` + `ShopConfig` + Modal de Tiendas en `UIController`):**
   - **Vivero:** compra de semillas (`×1` y `×5`) para todos los cultivos y pinos de `CropConfig`.
   - **Ferretería:** compra de Madera ×10, Piedra ×10 y mejoras de transporte (`Caja de Cosecha Cap. 24` y `Carrito Manual Cap. 96`).
@@ -57,7 +57,7 @@ Hoja de ruta viva del núcleo jugable **V1 (MVP)** de **My Little Farm**. Cada b
 - [x] **Logística de cosechas V1 (`ZonaCarga_1` + `MesaCarga_1` + `TransportConfig` + `LogisticsMath`):**
   - Nueva zona fija **`ZonaCarga_1`** (`76×82` en `X=0..76, Z=351..433`) con **`MesaCarga_1`** y canastas (`CanastaMesa_1..3`). Al hacer clic en la canasta se abre un **menú lateral derecho** con filtros por **Tienda (`Todas`, `Mercado`, `Restaur.`)** y **orden por Precio (`Precio ↓ / ↑`)**.
   - Al depositar un producto, **sale visualmente en arco desde el jugador hacia la canasta sobre la mesa** y se acumula adentro (`Canasta 12 → Caja 24 → Carrito Manual 96`).
-  - Al pulsar **`Llevar en mano`**, el personaje sostiene **`CanastaMano_1`**, el dock pasa a **1 único slot bloqueando herramientas/siembra/construcción**, conserva la canasta al hacer TP al Pueblo y se libera al vender en el Mercado o soltarla en la Mesa.
+  - Al pulsar **`Llevar en mano`**, el personaje sostiene **`CanastaMano_1`**, el dock pasa a **1 único slot bloqueando herramientas/siembra/construcción**, conserva la canasta al caminar al Pueblo y se libera al vender en el Mercado o soltarla en la Mesa.
 - [x] **Validación:** `./scripts/check.sh` 4/4 en verde (`40/40` tests Lune) + aprobado en Studio.
 
 ---

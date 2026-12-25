@@ -474,3 +474,48 @@ Registro cronológico de cambios estructurales, de diseño y de código en **My 
 - **Sin probar:** móvil real y las tiendas de Alfred y Juan desde la conversación.
 - Para probar en Studio sin tocar la partida: `workspace:SetAttribute("PruebaSinGuardar", true)` en el servidor durante Play.
 - Archivos: `src/server/Services/{NPCService,CropService,DataService,MagicTreeService}.luau`, `src/server/Modules/NPCRig.luau`, `src/client/Controllers/{NPCController,UIController}.luau`, `src/client/UI/DialoguePanel.luau`, `src/shared/Config/{NPCConfig,NPCDialogueConfig,WorldClockConfig}.luau`, `src/shared/Core/{WorldClock,NPCRoutine,DialogueMath,SaveSchema}.luau`, `src/shared/Placement/PlacementRules.luau`, `src/shared/Net.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-24 — Día y noche visibles y animación de reposo configurable
+
+- El cielo sigue la hora del valle: amanecer, día, atardecer y noche con luna. La luz de día es la misma que en Studio. Los 52 faroles se encienden al anochecer.
+- `ValleyLightController` es la única que toca `Lighting`; `MagicForestController` solo informa de cuánto está el jugador dentro del claro.
+- Reposo de las chicas elegido por el autor (`NPCConfig.Idles`): Estilosa para Claudia y Sara, Burbujeante para Mia y Sofía, Natural para Luna, Amelia, Madeline y Flora.
+- Para revisar la luz en Studio: `workspace:SetAttribute("PruebaHora", 22)` durante Play.
+- **Pruebas en Play:** atardecer y noche en pueblo, granja y claro, 60 FPS en PC, 52 de 52 faroles. `126/126` tests. Reposo comprobado en Mia, Claudia, Sara y Amelia. Sin probar en móvil.
+- Archivos: `src/client/Controllers/{ValleyLightController,MagicForestController}.luau`, `src/shared/Core/DayLight.luau`, `src/shared/Config/{WorldClockConfig,NPCConfig}.luau`, `src/server/{Modules/NPCRig,Services/NPCService}.luau`, `tests/`, `docs/`.
+
+## 2026-12-25 — Propuesta narrativa para los 22 habitantes
+
+- A solicitud del autor se preparó [Historias del valle](docs/NPC_STORIES.md), a partir del cómic, las fichas, los diálogos provisionales y las rutas actuales. Se consultaron ejemplos de Terraria, Stardew Valley, Majora’s Mask y Fields of Mistria. El documento enlaza las fuentes y explica las adaptaciones.
+- Se priorizaron Mia, Lucas y Luna, con historias compartidas y personajes de apoyo más breves. Se reservó al autor el origen de la pérdida de visión de Sofía. El guion incluye reacciones, cambios visibles, horarios y encuentros recuperables.
+- Se enlazó la propuesta en [NPCS.md](docs/NPCS.md) y se actualizó [pending_task.md](pending_task.md). Queda pendiente la revisión del autor y la adaptación de las escenas elegidas al juego. Los cambios de esta tarea son documentales.
+
+## 2026-12-25 — Granja y pueblo unidos por un camino a pie
+
+- Se retira el teletransporte. El camino va de la salida oeste de la granja a la calle este del pueblo, con una curva suave, 9 faroles, pinares y barreras invisibles a los lados. Del Mercado a la mesa de carga se tarda 65 segundos.
+- La zona (granja o pueblo) sale de la posición del personaje en el servidor. Vender, comprar y soltar la canasta siguen dependiendo de ella.
+- Los habitantes cruzan caminando por `NPCConfig.Road`.
+- El suelo del pasillo de la granja estaba hueco y dejaba un reborde visible en la unión: se rellenó por debajo.
+- Los letreros solo señalan la dirección. La avenida oeste del pueblo queda cerrada, reservada como camino a la ciudad.
+- Lo retirado del mapa está en `ServerStorage.CaminoOriginales`. `road.luau` se ejecuta siempre al final.
+- **Pruebas en Play, sin guardar:** ida y vuelta a pie con la canasta, venta y compra en el pueblo, rechazo de vender fuera del pueblo y de soltar la canasta fuera de la granja, Mia acompañando, Lucas bajando solo al pueblo a las 14 h y barreras en 12 puntos. `129/129` tests.
+- **Sin probar:** móvil real y triángulos del camino.
+- Archivos: `assets/environment/{road,perimeter,townlife,village,optimize}.luau`, `src/shared/Config/{WorldAreaConfig,NPCConfig,GridConfig,GameConfig,ShopConfig}.luau`, `src/shared/Core/{WorldArea,InteractionRules}.luau`, `src/shared/Net.luau`, `src/server/Services/{EconomyService,NPCService}.luau`, `src/client/Controllers/InteractionController.luau`, `tests/`, `docs/`, `pending_task.md`.
+
+## 2026-12-25 — Luna y las luciérnagas, segunda propuesta narrativa
+
+- El autor definió la timidez de Luna, las primeras huidas mientras captura insectos y la liberación de una luciérnaga junto a otras en una zona elevada. Se propone Escalera_6 hacia el Lago Superior, con reconocimiento de reparaciones previas.
+- Se reescribieron las 22 historias en [NPC_STORIES.md](docs/NPC_STORIES.md) con gestos, acciones, cambios de rutina, texto breve y ejemplos de Genshin Impact junto a las referencias previas. Se revisaron la ficha y la actuación de Luna en NPCS.md y NPC_VISUAL_DESIGN.md.
+- Se actualizó pending_task.md con la revisión y el piloto pendiente. El cambio es de guion y diseño. Falta comprobar el acceso, el acompañamiento y el desenlace en Studio al implementar las escenas.
+
+## 2026-12-25 — Revisión y aprobación completa del guion narrativo de los 22 NPC (57 misiones)
+
+- Se auditó [docs/NPC_STORIES.md](docs/NPC_STORIES.md) junto al autor para reforzar el enganche, los diálogos interactivos, las recompensas tangibles y el uso de las mecánicas y zonas de exploración del mapa (`Colina de flores`, `Montaña Mirador`, `Lago norte`, `RocaPascua_1`, `CuevaPueblo_1`, `BosqueHongos_1`, `EntradaMina_1`/`Cantera_1`, `PlayaMuelle_1`, `CaminoPueblo` y cultivos).
+- **Cambios de trasfondo aprobados en [docs/GDD.md](docs/GDD.md) y [docs/NPCS.md](docs/NPCS.md):**
+  - Los abuelos de **Mia** eran los **dueños originales** de la granja (la abuela falleció antes de nacer Mia; tras morir el abuelo, la granja fue embargada y rifada por deudas).
+  - En el Acto 3 de Mia (*El secreto del abuelo*), al descansar comiendo manzanas junto al estanque del Bosque de Hongos, **Flora** se revela y explica que una empresa quiso capturarla para experimentos, arruinó económicamente al abuelo y él dio todo —hasta su vida— para protegerla; les entrega el **Árbol Mágico** y una **foto de los abuelos comiendo manzanas en ese mismo estanque**.
+- **Estructura definitiva aprobada en [docs/NPC_STORIES.md](docs/NPC_STORIES.md) (18 fichas · 22 personajes · 57 misiones, 3–4 por ficha):**
+  - **Casa y granja:** Mia (3), Lucas (4: puente/bolsa, fantasma nocturno, vigas de la mina y encuentro con Flora), Luna (3: *La luz que faltaba* intacta + *La polilla de las dos lunas* + *La constelación de La Cuchara*).
+  - **Pueblo y bosque:** Sofía (3, manteniendo reservado al autor el origen de su pérdida de visión), Madeline (3), Alfred (3), Nicolás (3), Lucien (3), Amelia (3), Flora (4, incluida *La prima del bosque* donde baja disfrazada al pueblo con su atuendo casual B `NPC_Flora_B`), Claudia (3), trío inseparable Moe/Larry/Curly (3), Juan (3), Sara (3), dúo de hermanos Mei Wei y Chen Bao (3, culminando en el **Gran Aniversario del Pueblo — *La olla de bienvenida*** desbloqueado al completar al menos la 2.ª misión de los NPC activos, con invitados dinámicos) y Víctor (3).
+  - **Expansión P2:** Gabriel (3) y dúo inseparable Santiago y Manolín (4).
+- Cambios exclusivamente documentales; pendiente pasar diálogos, misiones y recompensas a Luau en el `Bloque J`. Archivos: `docs/NPC_STORIES.md`, `docs/GDD.md`, `docs/NPCS.md`, `Memory.md`, `pending_task.md`.

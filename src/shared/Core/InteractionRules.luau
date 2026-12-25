@@ -128,11 +128,10 @@ function InteractionRules.CanInteract(
 		return true
 	end
 
-	-- Puentes y rampas dañados, tiendas del pueblo, mesa de carga y letreros de TP natural: clic directo siempre válido
+	-- Puentes y rampas dañados, tiendas del pueblo y mesa de carga: clic directo siempre válido
 	if
 		resourceType == "RepairableStructure"
 		or resourceType == "TownShop"
-		or resourceType == "TeleportSign"
 		or resourceType == "LoadingTableBasket"
 	then
 		return isReady

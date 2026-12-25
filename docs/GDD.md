@@ -10,14 +10,14 @@
 ## 1. Historia e Introducción (Historia v2)
 
 ### Premisa
-El protagonista, que solía vivir en un apartamento desordenado y sin trabajo, un día gana la lotería por suerte. ¿El premio? **Una granja**. Emprende su viaje para recibirla y llega a un pueblo aislado de la ciudad, caracterizado por sus talleres artesanales (carpintería, costura, panadería, restaurantes, etc.).
+El protagonista, que solía vivir en un apartamento desordenado y sin trabajo, un día gana la lotería por suerte. ¿El premio? **Una granja** que fue rifada tras quedar embargada por las deudas de su antiguo dueño. Emprende su viaje para recibirla y llega a un pueblo aislado de la ciudad, caracterizado por sus talleres artesanales (carpintería, costura, panadería, restaurantes, etc.).
 
 En el pueblo lo recibe Mia, una linda chica que lo saluda y le dice que lo llevará a la granja. Tras cruzar el pueblo, llegan finalmente a la granja abandonada: el lugar se cae a pedazos.
 
 ### Guion de la Escena Inicial
 - **Mia:** *"Solía ser un hermoso lugar... recuerdo venir aquí de pequeña, jugaba con los caballos y comía manzanas por la tarde. Qué buenos tiempos."*
 - *(Silencio)*
-- **Mia:** *"Perdona, me he puesto nostálgica. Es que mi abuelo solía trabajar en este lugar; cuando venía a visitarlo siempre me traía acá."*
+- **Mia:** *"Perdona, me he puesto nostálgica. Esta era la granja de mi abuelo; cuando venía de vacaciones siempre me traía acá. Tras su fallecimiento la rifaron por unas deudas..."*
 - **Protagonista:** *"Ya veo..."*
 - **Mia:** *"En fin, seguramente lo más sensato para ti sea vender este lugar."*
 - **Protagonista:** *"Eso parece..."*
@@ -48,7 +48,7 @@ Los dos protagonistas inician su gran aventura:
 
 Mia, la chica de la introducción, y Lucas, el segundo compañero trabajador, serán los dos NPC compañeros del jugador. Ambos residirán en la casa de la granja, tendrán personalidades propias y participarán en la recuperación del lugar.
 
-- Mia conserva su relación con la historia de la granja y los recuerdos de su abuelo. Se propone que Lucas sea un trabajador del pueblo familiarizado con labores rurales, materiales y reparaciones, que se una a la restauración tras el arranque de la aventura.
+- Mia conserva su vínculo directo con la granja: sus abuelos eran los dueños originales (su abuela falleció antes de que Mia naciera, por lo que solo conoció a su abuelo en vacaciones; tras la muerte del abuelo, la granja fue rifada por deudas cuyo verdadero origen —proteger a Flora de una empresa— se revela en su arco junto a la druida). Lucas es un trabajador práctico del pueblo familiarizado con labores rurales, materiales y reparaciones que se une a la restauración tras el arranque y termina haciendo de la granja su hogar.
 - El jugador puede conversar e interactuar con ambos, compartir comidas y conocer sus historias. Sus personalidades detalladas y momentos de incorporación se definirán en el desarrollo narrativo.
 - Los dos compañeros ayudan con labores concretas que el jugador les asigna. Su participación mantiene una parte de las tareas disponibles para la intervención directa del jugador.
 
@@ -146,7 +146,7 @@ Estas actividades amplían las opciones del jugador para que pueda alternar la a
 ## 3. Estructura de Servidor (Mundo Personal + Feria Agrícola Social)
 
 - **Place principal (`MaxPlayers = 1`):** Cada jugador juega en su propio servidor con **1 granja (`Valle de la Estrella`) + 1 pueblo personal (`Pueblo_Central`)** y sus 5 zonas de exploración. Esto garantiza máximo rendimiento en PC y teléfonos (1 sola copia de los 22 NPCs, la casa de hasta 4 plantas y las construcciones en memoria) y permite eventos narrativos, diálogos y progreso 100% personales sin conflictos.
-- **Conexión natural:** Granja y pueblo se conectan mediante **teletransporte (TP) automático por contacto** (`Workspace.Tp` ↔ `PortalTP_Granja_1` + letreros) conservando intacta la carga transportada.
+- **Conexión natural:** Granja y pueblo son un mismo mapa, unido por un **camino a pie** (`Workspace.CaminoPueblo`) entre la salida oeste de la granja y la calle este del pueblo. No hay teletransporte.
 - **Componente social (Sub-Place futuro — Feria Agrícola):** Para jugar con amigos, exhibir récords (calabaza más grande, animales destacados), participar en concursos y socializar, el jugador viajará opcionalmente vía `TeleportService` a un **Sub-Place compartido (`20+` jugadores)** dentro de la misma experiencia. Más adelante también se podrán evaluar visitas por invitación al mundo personal.
 - **Progreso individual:** La intro de cómic, limpieza, cultivos, construcciones, casa y relaciones con los 22 NPC se guardan de forma personal en `DataStoreService`.
 
@@ -187,7 +187,7 @@ El jugador comienza transportando pequeñas cosechas a mano y mejora su capacida
 - Las capacidades son valores iniciales para el balance. La canasta, la caja y el carrito manual se incorporarán durante V1. La carreta de caballo, el pickup y el camión forman parte de las ampliaciones progresivas del transporte.
 - La cosecha se recoge en un contenedor. El jugador puede observar cómo se llena la canasta, transferir productos a una caja, cargar cajas en carritos y vehículos y entregar la carga en el Mercado.
 - Cada transferencia y entrega tiene una respuesta visual y sonora satisfactoria, con pequeños sonidos *pop*, movimiento de los productos, cajas apiladas y confirmaciones de venta.
-- El transporte entre la granja y el pueblo aprovecha la conexión natural existente. La carga y su propietario conservan su estado durante el teletransporte.
+- El transporte entre la granja y el pueblo aprovecha la conexión natural existente. La carga y su propietario conservan su estado durante el camino.
 
 ### Reparto de tareas y progresión activa
 
@@ -206,7 +206,7 @@ El jugador realiza directamente las actividades de la granja y utiliza la ayuda 
 3. **Limpieza de escombros** con recompensa inmediata y cambio visual en la parcela.
 4. **Sistema de cultivos básico** (manzano inicial + semillas del Vivero + crecimiento por etapas + cosecha).
 5. **3 tiendas activas en el pueblo:** Mercado, Vivero y Ferretería (las demás marcadas como *"Próximamente"*).
-6. **TP natural** entre parcela y pueblo.
+6. **Camino a pie** entre parcela y pueblo.
 7. **Persistencia** en `DataStoreService` (monedas, inventario, progreso de limpieza, cultivos plantados y estado de la carga de cosechas).
 8. **Transporte inicial de productos:** canasta, caja y carrito manual, con carga, desplazamiento y entrega en el Mercado.
 

@@ -1,7 +1,6 @@
 --!strict
--- Ambiente local del claro del Árbol Mágico: luz verdosa al entrar y cinta de luz en el tronco.
+-- Claro del Árbol Mágico: mide si el jugador está dentro y mueve la cinta de luz del tronco.
 
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,9 +17,7 @@ local MagicForestController = Knit.CreateController({
 	Name = "MagicForestController",
 })
 
-local function rgb(c: { number }): Color3
-	return Color3.fromRGB(c[1], c[2], c[3])
-end
+local weight = 0
 
 local function getGoalWeight(): number
 	local char = Players.LocalPlayer.Character
@@ -78,19 +75,14 @@ local function createSwirl(): BasePart
 	return part
 end
 
+-- Cuánto domina la luz del claro (0 a 1). La aplica ValleyLightController.
+function MagicForestController:GetWeight(): number
+	return weight
+end
+
 function MagicForestController:KnitStart()
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-	local base = {
-		Ambient = Lighting.Ambient,
-		OutdoorAmbient = Lighting.OutdoorAmbient,
-		Brightness = Lighting.Brightness,
-		Color = if atmosphere then atmosphere.Color else Color3.new(),
-		Decay = if atmosphere then atmosphere.Decay else Color3.new(),
-		Density = if atmosphere then atmosphere.Density else 0,
-	}
 	local swirl = createSwirl()
 	local center = Vector3.new(Config.SwirlCenter[1], Config.SwirlCenter[2], Config.SwirlCenter[3])
-	local weight = 0
 
 	RunService.Heartbeat:Connect(function(dt: number)
 		local goal = getGoalWeight()
@@ -98,20 +90,7 @@ function MagicForestController:KnitStart()
 			return
 		end
 
-		local nextWeight = MagicForestMath.Approach(weight, goal, Config.BlendPerSecond * dt)
-		if nextWeight ~= weight then
-			weight = nextWeight
-			Lighting.Ambient = base.Ambient:Lerp(rgb(Config.Ambient), weight)
-			Lighting.OutdoorAmbient = base.OutdoorAmbient:Lerp(rgb(Config.OutdoorAmbient), weight)
-			Lighting.Brightness = base.Brightness + (Config.Brightness - base.Brightness) * weight
-			if atmosphere then
-				atmosphere.Color = base.Color:Lerp(rgb(Config.AtmosphereColor), weight)
-				atmosphere.Decay = base.Decay:Lerp(rgb(Config.AtmosphereDecay), weight)
-				atmosphere.Density = base.Density
-					+ (Config.AtmosphereDensity - base.Density) * weight
-			end
-		end
-
+		weight = MagicForestMath.Approach(weight, goal, Config.BlendPerSecond * dt)
 		local parent = if weight > 0 then Workspace else nil
 		if swirl.Parent ~= parent then
 			swirl.Parent = parent

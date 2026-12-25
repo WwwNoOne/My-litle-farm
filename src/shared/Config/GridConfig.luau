@@ -29,6 +29,7 @@ local GridConfig = {
 	NoBuildZones = {
 		{ Name = "ZonaCasa_1", MinX = 88, MaxX = 284, MinZ = 478, MaxZ = 634 },
 		{ Name = "Salida", MinX = -150, MaxX = 116, MinZ = 424, MaxZ = 478 },
+		{ Name = "CaminoPueblo", MinX = -520, MaxX = -150, MinZ = 400, MaxZ = 580 },
 		{ Name = "ZonaCarga_1", MinX = 0, MaxX = 76, MinZ = 351, MaxZ = 433 },
 		{ Name = "SpawnLocation", MinX = 236, MaxX = 262, MinZ = 460, MaxZ = 486 },
 		{ Name = "BosqueHongos_Centro", MinX = 0, MaxX = 140, MinZ = 724, MaxZ = 908 },

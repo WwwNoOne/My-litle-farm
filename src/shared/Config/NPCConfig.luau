@@ -31,6 +31,7 @@ export type NPCDef = {
 	Place: string?, -- puesto de los fijos
 	Pose: string?, -- "Sit" para los que atienden sentados
 	WalkSpeed: number?,
+	Idle: string?, -- nombre en NPCConfig.Idles
 	Routine: { NPCRoutine.Block }?,
 	Actions: { Action }?,
 }
@@ -47,20 +48,27 @@ local NPCConfig = {
 
 	FollowNear = 8, -- distancia que mantiene un compañero al acompañar
 	FollowSpeed = 21,
-	FollowCatchUpDistance = 95, -- más lejos (o tras un teletransporte) reaparece junto al jugador
+	FollowCatchUpDistance = 95, -- más lejos (o si reapareces) vuelve junto al jugador
 
 	WaterTaskCells = 12, -- parcelas por encargo de riego
 	WaterTaskSeconds = 1.6,
 
-	-- Paso entre la granja y el pueblo
-	Gates = {
-		Farm = "GranjaSalida",
-		Town = "PuebloEntrada",
+	-- Animaciones de reposo; quien no tiene Idle usa la de su modelo
+	Idles = {
+		Estilosa = "rbxassetid://616136790",
+		Burbujeante = "rbxassetid://910004836",
+		Natural = "rbxassetid://2510196951",
 	} :: { [string]: string },
+
+	-- Camino entre la granja y el pueblo, de este a oeste
+	Road = { "GranjaSalida", "CaminoGranja", "CaminoMedio", "CaminoPueblo", "PuebloEntrada" },
 
 	Places = {
 		-- Granja
 		GranjaSalida = { Area = "Farm", X = 62, Y = 22, Z = 440 },
+		CaminoGranja = { Area = "Farm", X = -150, Y = 22, Z = 447 },
+		CaminoMedio = { Area = "Farm", X = -312, Y = 22, Z = 485 },
+		CaminoPueblo = { Area = "Farm", X = -476, Y = 22, Z = 523 },
 		CasaFrente = { Area = "Farm", X = 186, Y = 22, Z = 468 },
 		CasaLado = { Area = "Farm", X = 292, Y = 22, Z = 552 },
 		CasaAtras = { Area = "Farm", X = 200, Y = 22, Z = 644 },
@@ -85,7 +93,7 @@ local NPCConfig = {
 		ArbolMagico = { Area = "Farm", X = 27.4, Y = 14, Z = 785, Yaw = -112 },
 
 		-- Pueblo: paseos
-		PuebloEntrada = { Area = "Town", X = -1000, Y = 22, Z = 410 },
+		PuebloEntrada = { Area = "Town", X = -596, Y = 22, Z = 522 },
 		CafeteriaMesa = { Area = "Town", X = -864, Y = 22, Z = 352, Yaw = 200 },
 		MercadoCajas = { Area = "Town", X = -790, Y = 22, Z = 342, Yaw = 0 },
 		MercadoPuesto = { Area = "Town", X = -828, Y = 22, Z = 344, Yaw = 0 },
@@ -138,6 +146,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Companion",
 		Enabled = true,
 		Template = "NPC_Mia_A",
+		Idle = "Burbujeante",
 		Routine = {
 			{ From = 6, Places = { "CasaFrente", "MesaCarga", "CampoNorte" } },
 			{ From = 10, Places = { "CampoNorte", "CampoCentro", "MesaCarga", "CasaLado" } },
@@ -174,6 +183,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Fixed",
 		Enabled = true,
 		Template = "NPC_Flora_A",
+		Idle = "Natural",
 		Place = "ArbolMagico",
 		Pose = "Sit",
 		Actions = { { Id = "MagicTree", Label = "Ver las mejoras del árbol" } },
@@ -184,6 +194,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Fixed",
 		Enabled = true,
 		Template = "NPC_Claudia_A",
+		Idle = "Estilosa",
 		Place = "Mercado",
 		Actions = { { Id = "Shop", Label = "Vender mi cosecha", ShopId = "Market" } },
 	},
@@ -227,6 +238,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Fixed",
 		Enabled = true,
 		Template = "NPC_Sara_A",
+		Idle = "Estilosa",
 		Place = "Herreria",
 	},
 	Victor = {
@@ -251,6 +263,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Fixed",
 		Enabled = true,
 		Template = "NPC_Amelia_A",
+		Idle = "Natural",
 		Place = "Cafeteria",
 	},
 	Luna = {
@@ -259,6 +272,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Routine",
 		Enabled = true,
 		Template = "NPC_Luna_A",
+		Idle = "Natural",
 		Routine = {
 			{ From = 5, Places = { "CasaLuna" } },
 			{ From = 11, Places = { "CafeteriaMesa", "PlazaNorte" }, Stay = { 25, 45 } },
@@ -272,6 +286,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Routine",
 		Enabled = true,
 		Template = "NPC_Sofia_A",
+		Idle = "Burbujeante",
 		WalkSpeed = 6,
 		Routine = {
 			{ From = 8, Places = { "ViveroFlores", "PlazaOeste" }, Stay = { 30, 60 } },
@@ -285,6 +300,7 @@ local NPCS: { [string]: NPCDef } = {
 		Kind = "Routine",
 		Enabled = true,
 		Template = "NPC_Madeline_A",
+		Idle = "Natural",
 		Routine = {
 			{ From = 8, Places = { "MercadoCalle", "PlazaOeste" }, Stay = { 25, 50 } },
 			{ From = 13, Places = { "PlazaNorte", "CafeteriaMesa" }, Stay = { 25, 50 } },

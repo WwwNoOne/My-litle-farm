@@ -265,7 +265,11 @@ for _, p in fence:GetChildren() do
 		end
 	end
 end
-for _, m in { town.LetreroTP_Granja_1, farm.Senalizacion.LetreroTP_1 } do
+-- road.luau cambia el nombre de los letreros al retirar el teletransporte
+local townSign = town:FindFirstChild("LetreroTP_Granja_1") or town.LetreroGranja_1
+local farmSign = farm.Senalizacion:FindFirstChild("LetreroTP_1")
+	or farm.Senalizacion.LetreroPueblo_1
+for _, m in { townSign, farmSign } do
 	local f = start(m)
 	local board = m:FindFirstChild("Board") or m.SignBoard
 	for _, p in m:GetChildren() do

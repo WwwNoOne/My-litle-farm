@@ -4,6 +4,8 @@
 local DialogueMath = require("../src/shared/Core/DialogueMath")
 local NPCConfig = require("../src/shared/Config/NPCConfig")
 local NPCDialogueConfig = require("../src/shared/Config/NPCDialogueConfig")
+local WorldArea = require("../src/shared/Core/WorldArea")
+local WorldAreaConfig = require("../src/shared/Config/WorldAreaConfig")
 
 local PERIODS = { Morning = true, Afternoon = true, Night = true }
 local FLAGS = {
@@ -25,11 +27,12 @@ local function checkPages(id: string, pages: { string })
 end
 
 return {
-	["Every NPC has valid places, routine and gates"] = function()
+	["Every NPC has valid places, routine and road"] = function()
 		assert(#NPCConfig.Order == 22)
 		for _, id in ipairs(NPCConfig.Order) do
 			local def = NPCConfig.Get(id)
 			assert(def and def.Id == id, id)
+			assert(def.Idle == nil or NPCConfig.Idles[def.Idle], `{id}: reposo desconocido`)
 			if def.Enabled then
 				if def.Kind == "Fixed" then
 					assert(def.Place and NPCConfig.Places[def.Place], id)
@@ -44,8 +47,13 @@ return {
 				end
 			end
 		end
-		for area, place in pairs(NPCConfig.Gates) do
-			assert(NPCConfig.Places[place].Area == area)
+		-- El camino se recorre por orden, de la granja (este) al pueblo (oeste)
+		local previous = math.huge
+		for _, id in ipairs(NPCConfig.Road) do
+			local place = NPCConfig.Places[id]
+			assert(place and place.X < previous, id)
+			assert(place.Area == WorldArea.AreaAt(place.X, WorldAreaConfig.TownEdgeX), id)
+			previous = place.X
 		end
 	end,
 
