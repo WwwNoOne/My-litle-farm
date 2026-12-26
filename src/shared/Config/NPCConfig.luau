@@ -53,7 +53,7 @@ export type Before = {
 local NPCConfig = {
 	WakeDistance = 120, -- el modelo existe solo cerca del jugador
 	SleepDistance = 145,
-	MaxAwake = 8, -- cada uno pesa unos 20 mil triángulos
+	MaxAwake = 8, -- cada uno pesa unos 20 mil triángulos; solo lo supera una escena de misión mayor
 	TalkDistance = 11,
 	FollowTalkDistance = 5, -- al acompañar: su aviso no tapa el de la persona a la que visitas
 	LeaveDistance = 22, -- al alejarse más, la conversación termina
@@ -162,6 +162,25 @@ local NPCConfig = {
 		CercaJuan = { Area = "Town", X = -868, Y = 22, Z = 419, Yaw = -90 },
 		CercaLarry = { Area = "Town", X = -868, Y = 22, Z = 426, Yaw = -90 },
 		CercaLucas = { Area = "Town", X = -871, Y = 22, Z = 422.5, Yaw = -90 },
+		TeatroPublicoA = { Area = "Town", X = -756, Y = 23, Z = 350, Yaw = 0 },
+		TeatroPublicoB = { Area = "Town", X = -752, Y = 23, Z = 353, Yaw = 0 },
+		TeatroPublicoC = { Area = "Town", X = -739.5, Y = 22, Z = 345.5, Yaw = 0 },
+		TeatroPublicoD = { Area = "Town", X = -735.5, Y = 22, Z = 345.5, Yaw = 0 },
+		TeatroPublicoE = { Area = "Town", X = -760, Y = 22, Z = 345.5, Yaw = 0 },
+		FuenteCurly = { Area = "Town", X = -782, Y = 23, Z = 426, Yaw = 45 },
+		CuevaFrente = { Area = "Town", X = -584, Y = 22, Z = 340, Yaw = 90 },
+		RocaFrente = { Area = "Town", X = -553, Y = 42, Z = 258, Yaw = 90 },
+		SastreriaProbador = { Area = "Town", X = -693, Y = 22, Z = 577, Yaw = 45 },
+		CafeteriaLado = { Area = "Town", X = -859, Y = 22, Z = 357.5, Yaw = 45 },
+		CocinaMei = { Area = "Town", X = -906, Y = 22, Z = 384, Yaw = 180 },
+		CocinaChen = { Area = "Town", X = -913, Y = 22, Z = 384, Yaw = 180 },
+		HornoA = { Area = "Town", X = -927, Y = 22, Z = 393, Yaw = -45 },
+		HornoB = { Area = "Town", X = -913, Y = 22, Z = 393, Yaw = 45 },
+		HornoC = { Area = "Town", X = -920, Y = 22, Z = 397, Yaw = 0 },
+		PruebaSara = { Area = "Farm", X = 286, Y = 22, Z = 560, Yaw = 180 },
+		PruebaLucas = { Area = "Farm", X = 280, Y = 22, Z = 562, Yaw = 180 },
+		FiestaMei = { Area = "Town", X = -797, Y = 23, Z = 444, Yaw = 180 },
+		FiestaChen = { Area = "Town", X = -803, Y = 23, Z = 444, Yaw = 180 },
 		CasaSofia = { Area = "Town", X = -842, Y = 22, Z = 274, Inside = true },
 		CasaNicolas = { Area = "Town", X = -748, Y = 22, Z = 338, Inside = true },
 		CasaLuna = { Area = "Town", X = -856, Y = 22, Z = 344, Inside = true },
@@ -193,6 +212,24 @@ local NPCConfig = {
 		"Manolin",
 	},
 }
+
+-- Gran Aniversario: dos filas en arco alrededor de la olla, de cara a ella (Fiesta_1 a Fiesta_17)
+do
+	local centerX, centerZ, index = -800, 453, 0
+	for _, row in ipairs({ { Count = 7, Radius = 8 }, { Count = 10, Radius = 12.5 } }) do
+		for i = 1, row.Count do
+			index += 1
+			local angle = math.rad(-105 + 210 * (i - 1) / (row.Count - 1)) -- 0 = al sur de la olla
+			NPCConfig.Places[`Fiesta_{index}`] = {
+				Area = "Town",
+				X = centerX + math.sin(angle) * row.Radius,
+				Y = 23,
+				Z = centerZ + math.cos(angle) * row.Radius,
+				Yaw = math.deg(angle),
+			}
+		end
+	end
+end
 
 local NPCS: { [string]: NPCDef } = {
 	Mia = {
@@ -395,6 +432,7 @@ local NPCS: { [string]: NPCDef } = {
 			{ From = 18, Places = { "TeatroFrente" }, Stay = { 60, 90 } },
 			{ From = 23, Places = { "CasaNicolas" } },
 		},
+		Evening = { From = 18, To = 5, Template = "NPC_Nicolas_B" }, -- el traje de escenario
 	},
 	Moe = {
 		Id = "Moe",

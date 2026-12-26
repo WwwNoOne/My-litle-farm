@@ -1,7 +1,7 @@
 --!strict
 
 local GameConfig = {
-	BuildVersion = "0.1.5-pueblo",
+	BuildVersion = "0.1.6-aniversario",
 	MaxPlotsPerServer = 10,
 	PrototypePlotCount = 1,
 

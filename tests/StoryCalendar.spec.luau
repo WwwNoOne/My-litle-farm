@@ -92,7 +92,7 @@ return {
 	["The real missions follow the planned days"] = function()
 		-- Un jugador que termina cada misión el mismo día debe verlas todas, en orden y sin agobios
 		local states: any, order, days = {}, {}, {}
-		for day = 1, 80 do
+		for day = 1, 86 do
 			for hour = 6, 23 do
 				local snapshot = on(day)
 				snapshot.Hour, snapshot.Cleared = hour, 5

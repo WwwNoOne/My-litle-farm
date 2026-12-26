@@ -852,4 +852,82 @@ R.FarolRustico = {
 	box("Luz", { 1.4, 1.4, 1.4 }, { 0, 5.6, 0 }, "Glow", "Neon", { Solid = false, Light = 16 }),
 }
 
+-- Recuerdos de la Tanda 3 (vida del pueblo y Gran Aniversario)
+R.JuegoTazas = {
+	box("Caja", { 1.7, 0.8, 1.2 }, { 0, 0, 0 }, "White", "SmoothPlastic", DECOR),
+}
+R.TarroMiel = {
+	box("Caja", { 1, 1.4, 1 }, { 0, 0, 0 }, "Yellow", "SmoothPlastic", DECOR),
+}
+R.MesaCafe = {
+	box("Mesa", { 3.4, 2.6, 3.4 }, { 0, 0, 0 }, "WoodLight", "SmoothPlastic"),
+}
+R.CajaMusica = {
+	box("Caja", { 1.5, 1, 1.1 }, { 0, 0, 0 }, "Red", "SmoothPlastic", DECOR),
+}
+R.PosterTeatro = {
+	box("Caja", { 2.4, 3.4, 0.2 }, { 0, 0.3, 0.1 }, "Red", "SmoothPlastic", DECOR),
+}
+R.ManiquiPlumas = {
+	box("Pie", { 1.4, 0.4, 1.4 }, { 0, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Capa", { 2.4, 4.6, 1.6 }, { 0, 0.4, 0 }, "Pink", "SmoothPlastic"),
+}
+R.TapizValle = {
+	box("Azul", { 3.4, 1, 0.2 }, { 0, 2.4, 0.1 }, "Blue", "SmoothPlastic", DECOR),
+	box("Rojo", { 3.4, 1, 0.2 }, { 0, 1.4, 0.1 }, "Red", "SmoothPlastic", DECOR),
+	box("Dorado", { 3.4, 1, 0.2 }, { 0, 0.4, 0.1 }, "Yellow", "SmoothPlastic", DECOR),
+}
+R.EspejoSastre = {
+	box("Marco", { 3, 5.6, 0.8 }, { 0, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Cristal", { 2.4, 4.8, 0.1 }, { 0, 0.4, -0.45 }, "Glass", "SmoothPlastic", DECOR),
+}
+R.LamparaForja = {
+	box("Pie", { 0.8, 1, 0.8 }, { 0, 0, 0 }, "Metal", "SmoothPlastic", DECOR),
+	box("Luz", { 1.1, 0.8, 1.1 }, { 0, 1, 0 }, "Glow", "Neon", { Solid = false, Light = 14 }),
+}
+R.MenuHermanos = {
+	box("Caja", { 2.6, 3.2, 0.2 }, { 0, 0.4, 0.1 }, "Cream", "SmoothPlastic", DECOR),
+}
+R.ExhibidorPasteles = {
+	box("Mueble", { 3.4, 2.6, 3 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+	box(
+		"Cristal",
+		{ 3.2, 2, 2.8 },
+		{ 0, 2.6, 0 },
+		"Glass",
+		"SmoothPlastic",
+		{ Transparency = 0.5 }
+	),
+	box("Pastel", { 2, 1, 2 }, { 0, 2.7, 0 }, "Clay", "SmoothPlastic", DECOR),
+}
+R.TazaAniversario = {
+	box("Caja", { 0.9, 0.9, 0.9 }, { 0, 0, 0 }, "Blue", "SmoothPlastic", DECOR),
+}
+R.CuadroAniversario = {
+	box("Marco", { 3.8, 2.8, 0.2 }, { 0, 0.6, 0.1 }, "WoodDark", "SmoothPlastic", DECOR),
+	box("Foto", { 3.4, 2.4, 0.1 }, { 0, 0.8, -0.05 }, "Sage", "SmoothPlastic", DECOR),
+}
+R.MiniRoca = {
+	box("Roca", { 2.4, 5.4, 2.4 }, { 0, 0, 0 }, "Stone", "SmoothPlastic"),
+}
+R.MiniYunque = {
+	box("Base", { 1.6, 1.4, 1.4 }, { 0, 0, 0 }, "WoodDark", "SmoothPlastic"),
+	box("Yunque", { 3, 1, 1.2 }, { 0, 1.4, 0 }, "Metal", "SmoothPlastic"),
+}
+R.BraseroForja = {
+	box("Cuenco", { 2.6, 1.6, 2.6 }, { 0, 0, 0 }, "Metal", "SmoothPlastic"),
+	box("Brasas", { 2, 0.6, 2 }, { 0, 1.6, 0 }, "Fire", "Neon", { Solid = false, Light = 16 }),
+}
+R.NidoGallina = {
+	box("Nido", { 3, 1, 3 }, { 0, 0, 0 }, "Fabric", "SmoothPlastic"),
+	box("Gallina", { 1.2, 1.4, 1.6 }, { 0, 1, 0 }, "White", "SmoothPlastic", DECOR),
+}
+R.FardoHeno = {
+	box("Fardo", { 3.6, 2.4, 2.6 }, { 0, 0, 0 }, "Yellow", "SmoothPlastic"),
+}
+R.FarolEstablo = {
+	box("Poste", { 0.6, 5, 0.6 }, { 0, 0, 0 }, "Wood", "SmoothPlastic"),
+	box("Luz", { 1.4, 1.8, 1.4 }, { 0, 5, 0 }, "Glow", "Neon", { Solid = false, Light = 18 }),
+}
+
 return table.freeze(PieceRecipes)

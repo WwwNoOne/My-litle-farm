@@ -46,11 +46,23 @@ local function checkScene(where: string, scene: QuestMath.Scene, known: { [strin
 	end
 	local recall = scene.Recall
 	if recall then
-		assert(known[recall.Choice], `{where}: recuerda una respuesta que no existe`)
+		local other = if recall.Quest then assert(QuestConfig.Get(recall.Quest), where) else nil
+		local exists = known[recall.Choice] == true
+		for _, step in ipairs(if other then other.Steps else {}) do
+			exists = exists or (step.Scene ~= nil and step.Scene.Choice == recall.Choice)
+		end
+		assert(exists, `{where}: recuerda una respuesta que no existe`)
 		for _, pages in pairs(recall.Pages) do
 			assert(#pages + #scene.Pages <= 3, `{where}: demasiadas páginas con el recuerdo`)
 			checkPages(where, pages)
 		end
+	end
+	local guest = scene.Guest
+	if guest then
+		assert(QuestConfig.Get(guest.Quest), where)
+		checkPages(where, guest.Pages)
+		assert(#guest.Pages + #scene.Pages <= 3, `{where}: demasiadas páginas con el invitado`)
+		assert(not recall, `{where}: recuerdo e invitado a la vez`)
 	end
 	if scene.Choice then
 		known[scene.Choice] = true
@@ -136,6 +148,7 @@ return {
 					assert(npc and npc.Enabled, where)
 					assert(NPCConfig.Places[stage.Place], where)
 					assert(not stage.From or NPCConfig.Places[stage.From], where)
+					assert(not stage.Needs or QuestConfig.Get(stage.Needs), where)
 					for _, beat in ipairs(stage.Beats or {}) do
 						assert(not beat.To or NPCConfig.Places[beat.To], where)
 					end
@@ -270,6 +283,44 @@ return {
 		assert(state.Step == 6 and not left("HuecoTierra_2") and not left("BroteValiente_2"))
 		assert(QuestMath.CompleteTalk(quest, state, 2, 11))
 		assert(left("SillaAlfred_1") and left("SillaAlfred_2"), "dos sillas para siempre")
+	end,
+
+	["The anniversary remembers your song and only invites Flora if she can come"] = function()
+		local quest = assert(QuestConfig.Get("Hermanos_3"))
+		local states: any = { Hermanos_3 = QuestMath.NewState(82) }
+		local last = quest.Steps[#quest.Steps]
+		local toast = assert(last.Scene)
+		assert(#QuestMath.ScenePages(toast, states.Hermanos_3, states) == #toast.Pages)
+		assert(QuestMath.FindStage(last, "Flora", states) == nil)
+		assert(QuestMath.FindStage(last, "ChenBao", states) == last.Stage)
+		states.Flora_4 = QuestMath.NewState(66)
+		assert(QuestMath.FindStage(last, "Flora", states) == nil, "aún la está haciendo")
+		states.Flora_4.Done = true
+		assert(QuestMath.FindStage(last, "Flora", states))
+		assert(#QuestMath.ScenePages(toast, states.Hermanos_3, states) == #toast.Pages + 1)
+
+		local song = assert(quest.Steps[#quest.Steps - 1].Scene)
+		assert(#QuestMath.ScenePages(song, states.Hermanos_3, states) == #song.Pages)
+		states.Nicolas_1 = QuestMath.NewState(37)
+		states.Nicolas_1.Choices.Cancion = 2
+		local pages = QuestMath.ScenePages(song, states.Hermanos_3, states)
+		assert(#pages == #song.Pages + 1 and string.find(pages[1], "tostada", 1, true))
+		assert(#song.Pages == 2, "no modifica la escena")
+	end,
+
+	["The whole town fits at the anniversary, each in a different spot"] = function()
+		local quest = assert(QuestConfig.Get("Hermanos_3"))
+		local last = quest.Steps[#quest.Steps]
+		local spots = table.clone(last.With or {})
+		table.insert(spots, assert(last.Stage))
+		assert(#spots == 19, `{#spots} vecinos`)
+		for i, a in ipairs(spots) do
+			for j = i + 1, #spots do
+				local p, q = NPCConfig.Places[a.Place], NPCConfig.Places[spots[j].Place]
+				local gap = math.sqrt((p.X - q.X) ^ 2 + (p.Z - q.Z) ^ 2)
+				assert(gap >= 3, `{a.NPC} y {spots[j].NPC} se pisan`)
+			end
+		end
 	end,
 
 	["Luna 1 spreads her encounters over days and nights"] = function()

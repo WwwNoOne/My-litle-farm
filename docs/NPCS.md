@@ -165,6 +165,8 @@ Gabriel, Santiago y Manolín están definidos con `Enabled = false` hasta que ex
 - **Rutinas y lugares:** `src/shared/Config/NPCConfig.luau`. `Places` son puntos del mapa y `Routine` indica desde qué hora se usa cada grupo. `Inside = true` lo hace entrar en un edificio.
 - **Entre granja y pueblo:** van a pie por el camino, por los puntos de `NPCConfig.Road`, de este a oeste.
 - **Diálogos:** `src/shared/Config/NPCDialogueConfig.luau`. Cada personaje recorre todo su repertorio antes de repetir. Una línea puede depender de la parte del día (`Period`), de las conversaciones previas (`MinTalks`) o del estado del juego (`Flag`). El id de una misión también vale como `Flag`: la línea aparece al terminarla.
+- **Invitados y recuerdos entre misiones:** `Stage.Needs` trae a alguien solo si se terminó esa misión (Flora en el Aniversario), `Scene.Guest` añade sus páginas y `Recall.Quest` recuerda una respuesta de otra misión (el nombre de la canción).
+- **Escenas con mucha gente:** quien actúa en una misión tiene cuerpo antes que los demás. `MaxAwake` (8) solo se supera si la escena reúne a más personas, como el Aniversario (hasta 19).
 - **Anécdotas:** una línea con `Once = "Mia_Columpio"` tiene prioridad, se cuenta una sola vez y queda guardada en la partida.
 - **Hora del valle:** 24 minutos reales por día (`WorldClockConfig`), igual en todos los servidores. También mueve el cielo: atardece sobre las 17:30 y los faroles se encienden a las 17:48.
 - **Animación de reposo:** el campo `Idle` de cada personaje elige una de `NPCConfig.Idles`. Estilosa: Claudia y Sara. Burbujeante: Mia y Sofía. Natural: Luna, Amelia, Madeline y Flora. Hay una comparación en `docs/references/ReposoChicas.jpg`.
@@ -207,4 +209,4 @@ Una misión es una lista de pasos en `src/shared/Config/Quests/<Personaje>.luau`
 
 - **El claro dormido:** en partidas nuevas, el Árbol Mágico, su esencia y Flora no aparecen hasta que Mia 3 los despierta (`Core/ForestStory`). Quien ya tenía mejoras lo encuentra despierto.
 
-**Hechas:** Mia 1 a 3, Lucas 1 a 4, Luna 1 a 3 y Flora 1 a 4 (Tanda 1); Claudia, Alfred, el trío, Juan, Sofía y Madeline, 1 a 3 (Tanda 2). Son 32 de 57. Para probarlas sin esperar días: [DEV_SETUP.md](DEV_SETUP.md#probar-misiones-sin-esperar).
+**Hechas:** Mia 1 a 3, Lucas 1 a 4, Luna 1 a 3 y Flora 1 a 4 (Tanda 1); Claudia, Alfred, el trío, Juan, Sofía y Madeline, 1 a 3 (Tanda 2); Nicolás, Lucien, Amelia, Sara, Víctor, y Mei Wei y Chen Bao, 1 a 3 (Tanda 3). Son 50 de 57; las 7 que faltan son de Gabriel, Santiago y Manolín y esperan a la mina y la costa. Para probarlas sin esperar días: [DEV_SETUP.md](DEV_SETUP.md#probar-misiones-sin-esperar).

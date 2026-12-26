@@ -47,18 +47,6 @@ local function snapshotOf(profile: any): QuestMath.Snapshot
 	return QuestMath.SnapshotOf(profile, ValleyClock.Hour())
 end
 
-local function findStage(step: QuestMath.Step, npcId: string): QuestMath.Stage?
-	if step.Stage and step.Stage.NPC == npcId then
-		return step.Stage
-	end
-	for _, stage in ipairs(step.With or {}) do
-		if stage.NPC == npcId then
-			return stage
-		end
-	end
-	return nil
-end
-
 -- Escena que toca con ese habitante: la del paso activo o una misión nueva.
 local function findScene(profile: any, npcId: string): OpenScene?
 	local snapshot = snapshotOf(profile)
@@ -66,7 +54,8 @@ local function findScene(profile: any, npcId: string): OpenScene?
 		local state = profile.Quests[quest.Id]
 		if state and QuestMath.TalkTarget(quest, state, snapshot) == npcId then
 			local step = quest.Steps[state.Step]
-			local scene, stage = step.Scene, findStage(step, npcId)
+			local scene = step.Scene
+			local stage = QuestMath.FindStage(step, npcId, profile.Quests)
 			if
 				scene
 				and (not stage or Knit.GetService("NPCService"):IsNear(npcId, stage.Place))
@@ -137,7 +126,7 @@ local function openDialogue(player: Player, profile: any, scene: OpenScene): Dia
 		table.insert(replies, { Id = REPLY_PREFIX .. index, Label = reply.Label })
 	end
 	return {
-		Pages = QuestMath.ScenePages(scene.Scene, profile.Quests[scene.Quest.Id]),
+		Pages = QuestMath.ScenePages(scene.Scene, profile.Quests[scene.Quest.Id], profile.Quests),
 		Replies = replies,
 	}
 end
@@ -292,7 +281,7 @@ function QuestService:GetCue(npcId: string): Cue?
 			for _, quest in ipairs(QuestConfig.Quests) do
 				local state = profile.Quests[quest.Id]
 				local step = if state and not state.Done then quest.Steps[state.Step] else nil
-				local stage = if step then findStage(step, npcId) else nil
+				local stage = if step then QuestMath.FindStage(step, npcId, profile.Quests) else nil
 				if stage and QuestMath.IsOpen(step :: QuestMath.Step, state, snapshot) then
 					return {
 						Key = `{player.UserId}:{quest.Id}:{state.Step}`,
@@ -461,7 +450,15 @@ local function setupStudioTests()
 				profile.Coins, profile.Wood, profile.Stone = 5000, 200, 200
 				profile.Gems = 500
 				profile.Inventory.Apple = 30
-				for _, id in ipairs({ "AppleTree", "Turnip", "Carrot", "Strawberry", "Tomato" }) do
+				for _, id in ipairs({
+					"AppleTree",
+					"BlueberryBush",
+					"Carrot",
+					"Pumpkin",
+					"Strawberry",
+					"Tomato",
+					"Turnip",
+				}) do
 					profile.Inventory[id] = 9
 				end
 				profile.Inventory.MagicEssence = 10

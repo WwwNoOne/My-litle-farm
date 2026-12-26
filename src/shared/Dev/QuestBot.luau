@@ -173,7 +173,11 @@ local function work(quest, step, goal)
 		task.wait(1.2)
 	elseif goal.Kind == "Event" then
 		for _, prop in ipairs(QuestConfig.Props) do
-			if prop.Quest == quest.Id and prop.Event == goal.Event then
+			if
+				prop.Quest == quest.Id
+				and prop.Event == goal.Event
+				and QuestConfig.IsPropStep(prop, profile.Quests[quest.Id])
+			then
 				inspect(prop)
 				return
 			end
@@ -312,6 +316,19 @@ function QuestBot.Run(ids: { string }?)
 	Net.Get("NPCDialogue").OnClientEvent:Connect(function(payload)
 		dialogue = payload
 	end)
+	-- La herramienta que lanza esta prueba puede dejar la cámara fija, y entonces no salen los avisos
+	local running = true
+	task.spawn(function()
+		while running do
+			local camera = Workspace.CurrentCamera
+			if
+				camera.CameraType == Enum.CameraType.Scriptable and (not dialogue or dialogue.Close)
+			then
+				camera.CameraType = Enum.CameraType.Custom
+			end
+			task.wait(0.7)
+		end
+	end)
 	task.spawn(function()
 		Net.Get("CompleteIntro"):FireServer()
 		order("SinGuardar", true)
@@ -341,6 +358,7 @@ function QuestBot.Run(ids: { string }?)
 			end
 			task.wait(1)
 		end
+		running = false
 		say("FIN")
 	end)
 end

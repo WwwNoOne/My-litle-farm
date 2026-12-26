@@ -33,7 +33,9 @@ export type Reply = {
 export type Scene = {
 	Pages: { string },
 	Choice: string?, -- nombre con el que se guarda la respuesta elegida
-	Recall: { Choice: string, Pages: { [number]: { string } } }?, -- recuerda una respuesta anterior
+	-- Recuerda una respuesta anterior, de esta misión o de otra (Quest)
+	Recall: { Choice: string, Quest: string?, Pages: { [number]: { string } } }?,
+	Guest: { Quest: string, Pages: { string } }?, -- páginas finales si ya terminó esa misión
 	Take: Take?,
 	Replies: { Reply },
 }
@@ -51,6 +53,7 @@ export type Stage = {
 	Hat: boolean?, -- lleva un sombrero de paja
 	Beats: { Beat }?, -- Meet
 	Template: string?, -- otro atuendo durante la actuación
+	Needs: string?, -- solo acude si el jugador terminó esa misión
 	Say: string?, -- Lead: al salir
 	WaitSay: string?, -- Lead: si el jugador se queda atrás
 }
@@ -329,19 +332,40 @@ function QuestMath.IsAvailable(quest: Quest, states: States, snapshot: Snapshot)
 	return true
 end
 
--- Páginas de una escena, con el recuerdo de lo que el jugador respondió antes.
-function QuestMath.ScenePages(scene: Scene, state: State?): { string }
+-- Páginas de una escena, con el recuerdo de lo que el jugador respondió antes y las del invitado.
+function QuestMath.ScenePages(scene: Scene, state: State?, states: States?): { string }
 	local recall = scene.Recall
-	local chosen = if recall and state then state.Choices[recall.Choice] else nil
-	local extra = if recall and chosen then recall.Pages[chosen] else nil
-	if not extra then
-		return scene.Pages
-	end
-	local pages = table.clone(extra)
-	for _, page in ipairs(scene.Pages) do
-		table.insert(pages, page)
+	local source = if recall and recall.Quest
+		then (if states then states[recall.Quest] else nil)
+		else state
+	local chosen = if recall and source then source.Choices[recall.Choice] else nil
+	local before = if recall and chosen then recall.Pages[chosen] else nil
+	local pages = if before then table.clone(before) else {}
+	table.move(scene.Pages, 1, #scene.Pages, #pages + 1, pages)
+	local guest = scene.Guest
+	if guest and QuestMath.IsDone(states, guest.Quest) then
+		table.move(guest.Pages, 1, #guest.Pages, #pages + 1, pages)
 	end
 	return pages
+end
+
+function QuestMath.IsDone(states: States?, id: string): boolean
+	local state = if states then states[id] else nil
+	return state ~= nil and state.Done
+end
+
+-- Lo que ese habitante hace en el paso; nil si no actúa o es un invitado que aún no puede venir.
+function QuestMath.FindStage(step: Step, npcId: string, states: States): Stage?
+	local found = if step.Stage and step.Stage.NPC == npcId then step.Stage else nil
+	for _, stage in ipairs(step.With or {}) do
+		if not found and stage.NPC == npcId then
+			found = stage
+		end
+	end
+	if found and found.Needs and not QuestMath.IsDone(states, found.Needs) then
+		return nil
+	end
+	return found
 end
 
 -- Quita productos del inventario y, si no alcanza, de la canasta (o al revés). Devuelve cuántos quitó.

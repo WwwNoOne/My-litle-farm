@@ -1088,11 +1088,21 @@ function NPCService:_review()
 			sleep(npc)
 		end
 	end
+	-- Quien actúa en una misión va primero, y en una escena con mucha gente caben todos
+	local staged = 0
+	for _, entry in ipairs(near) do
+		staged += if entry.NPC.Cue then 1 else 0
+	end
 	table.sort(near, function(a, b)
+		local aStaged, bStaged = a.NPC.Cue ~= nil, b.NPC.Cue ~= nil
+		if aStaged ~= bStaged then
+			return aStaged
+		end
 		return a.Distance < b.Distance
 	end)
+	local limit = math.max(NPCConfig.MaxAwake, staged)
 	for index, entry in ipairs(near) do
-		if index > NPCConfig.MaxAwake then
+		if index > limit then
 			sleep(entry.NPC)
 		elseif not entry.NPC.Rig then
 			wake(self, entry.NPC)

@@ -118,6 +118,10 @@ local Dialogue: { [string]: Repertoire } = {
 			when("Carrying", "Esa canasta pesa. Déjala en la Mesa de Carga si vas a tardar."),
 			when("BridgeRepaired", "Buen trabajo con el puente. Lo he probado saltando encima."),
 			later(6, "Antes iba de trabajo en trabajo. Este es el primero que no quiero terminar."),
+			when(
+				"Lucien_1",
+				"¿La chaqueta? Tiene bolsillos. No digas nada. Ya sé que me queda bien."
+			),
 		},
 		Bye = { "Hasta luego.", "Vuelvo a lo mío.", "Bien." },
 	},
@@ -185,6 +189,7 @@ local Dialogue: { [string]: Repertoire } = {
 			later(5, "Trabajas bien. No lo repito, así que recuérdalo."),
 			when("Claudia_1", "La número tres va bien. Llénala más."),
 			when("Claudia_3", "Me senté ayer. Diez minutos. No se lo cuentes a los chicos."),
+			when("Lucien_3", "¿Este pañuelo? Me lo encontré. En mi cuello. Circule."),
 		},
 		Bye = { "Vuelve con cosecha.", "Hala, a trabajar.", "Hasta pronto." },
 	},
@@ -286,6 +291,12 @@ local Dialogue: { [string]: Repertoire } = {
 				5,
 				"Mei Wei dijo que mi último pastel estaba «aceptable». ¡Casi lloro de emoción!"
 			),
+			when("Hermanos_1", "¡El Menú de los Hermanos! ¡Él firma arriba y yo encima!"),
+			when("Hermanos_2", "¡«Aceptable»! ¡Lo he bordado en el delantal!"),
+			when(
+				"Hermanos_3",
+				"¡Mei Wei se acordaba! ¡Se ha acordado todos los años, el muy callado!"
+			),
 		},
 		Bye = { "¡Vuelve con hambre!", "¡Hasta luego!", "¡Cuidado, que quema!" },
 	},
@@ -319,6 +330,8 @@ local Dialogue: { [string]: Repertoire } = {
 				5,
 				"Los panecillos de Chen Bao son los mejores que he probado. Si se lo cuentas, lo negaré."
 			),
+			when("Hermanos_1", "Mojo el pan en el caldo. A diario. No lo publiques."),
+			when("Hermanos_3", "Guardo la olla grande. El año que viene, la sopa la hago yo."),
 		},
 		Bye = { "Come bien.", "Vuelve con apetito.", "Hasta la próxima." },
 	},
@@ -354,6 +367,12 @@ local Dialogue: { [string]: Repertoire } = {
 				"¡Arreglaste un puente! ¿Con qué martillo? Cuéntamelo todo."
 			),
 			later(5, "Si un día me ves sentada, avisa a alguien. Algo grave pasa."),
+			when(
+				"Sara_1",
+				"¡Tengo la tarjeta de Luna en la fragua! ¡Lejos del fuego! ¡Bueno, un poco lejos!"
+			),
+			when("Sara_2", "¡La 3001 no vibra! ¡Ahora canta! ¡Estoy en ello!"),
+			when("Sara_3", "¿Me sujetas la taza? Un minuto. Un minuto de los de verdad."),
 		},
 		Bye = { "¡Vuelve pronto!", "¡Al yunque!", "¡Adiós, adiós!" },
 	},
@@ -381,6 +400,9 @@ local Dialogue: { [string]: Repertoire } = {
 			at("Afternoon", "A esta hora buscan sombra. Yo también."),
 			at("Night", "La luna llena los inquieta. Me quedo un rato con ellos."),
 			later(5, "Los animales te miran sin miedo. Eso no se finge."),
+			when("Victor_1", "Pepa pregunta por ti. A su manera."),
+			when("Victor_2", "Tu pollito crece. Come primero el postre."),
+			when("Victor_3", "Anoche durmieron todos. Yo también."),
 		},
 		Bye = { "Cuídate.", "Aquí estaré.", "Bien." },
 	},
@@ -412,6 +434,18 @@ local Dialogue: { [string]: Repertoire } = {
 			),
 			at("Night", "Si hay función en el teatro, busca al mejor vestido. Es obra mía."),
 			later(5, "Entre tú y yo: coso mejor cuando alguien me hace compañía."),
+			when(
+				"Lucien_1",
+				"Lucas lleva la chaqueta. TODOS los días. No la ha lavado. Es lo más bonito que me han dicho."
+			),
+			when(
+				"Nicolas_3",
+				"Nicolás dice que llovió. Solo sobre sus botas. Qué clima tan preciso."
+			),
+			when(
+				"Lucien_3",
+				"Claudia lleva el pañuelo. No mira hacia aquí cuando paso. Es su forma de saludar."
+			),
 		},
 		Bye = { "Espalda recta. Así.", "Hasta pronto, con estilo.", "Au revoir." },
 	},
@@ -447,6 +481,9 @@ local Dialogue: { [string]: Repertoire } = {
 			at("Night", "Ya casi cierro. Puedes quedarte mientras recojo, tardo un rato."),
 			later(4, "La miel cambia según las flores. Cada tarro sabe a un lugar distinto."),
 			later(7, "Me gusta cuando vienes. No hace falta hablar todo el tiempo."),
+			when("Amelia_1", "Sara volvió ayer. Se quedó dos minutos. Va mejorando."),
+			when("Amelia_2", "Han pedido tu miel tres veces hoy. La tercera fui yo."),
+			when("Amelia_3", "Tu mesa está libre. Siempre está libre. Para eso es tuya."),
 		},
 		Bye = { "Ve despacio…", "Hasta luego.", "Dulce día." },
 	},
@@ -511,6 +548,10 @@ local Dialogue: { [string]: Repertoire } = {
 				"Anoche vi un brillo en el bosque. No era una estrella. ¿Fuiste tú?"
 			),
 			later(5, "Normalmente miro el cielo a solas. Contigo no me importa."),
+			when(
+				"Sara_1",
+				"Con la lupa he contado mil cuatrocientas escamas. Luego la polilla bostezó."
+			),
 		},
 		Bye = { "Buenas noches… o lo que sea.", "Voy a seguir contando.", "Pisa suave." },
 	},
@@ -608,6 +649,9 @@ local Dialogue: { [string]: Repertoire } = {
 				"Tengo una melodía para tu granja. Le falta el final. A ti también, ¿no?"
 			),
 			later(5, "Cuando termine tu canción, serás la primera persona en oírla."),
+			when("Nicolas_1", "Ayer la fuente intentó tocar tu canción. Le falta práctica."),
+			when("Nicolas_2", "Tu butaca ya no se levanta. Creo que te espera."),
+			when("Nicolas_3", "♪ Roca de Pascua, cara de seria… ♪ Perdona. No se me va."),
 		},
 		Bye = { "¡Que no pare la música!", "¡Nos oímos!", "♪ Hasta luego ♪" },
 	},
@@ -692,6 +736,7 @@ local Dialogue: { [string]: Repertoire } = {
 				"Trio_3",
 				"¿Otro día de ofertas locas? Larry dice que en diez años. ¡Ya falta menos!"
 			),
+			when("Victor_1", "¡Pepa y yo hemos quedado el jueves! ¡A no correr!"),
 		},
 		Bye = { "¡Vuelve, que me aburro!", "¡Chao, chao!", "¡Saluda a las gallinas!" },
 	},

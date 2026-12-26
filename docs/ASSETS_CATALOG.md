@@ -271,5 +271,56 @@ Cajas simples con la medida final, sin modelar por decisión del autor (25 de di
 | `BanderinesMercado_1` | 7.7 × 10 × 0.5 | Granja (Trío 3) | Como las piezas de construcción | Dos postes con banderines. |
 | `PilaMadera_1` | 7.4 × 2.4 × 3 | Granja (Juan 2) | Como las piezas de construcción | Tablones rectos apilados. |
 | `FarolRustico_1` | 1.4 × 7 × 1.4 | Granja (Juan 3) | Como las piezas de construcción | Farol de madera, muy recto. |
+| `PanalColina_1` | 1.4 × 1.2 × 1.4 | Colina de flores (Amelia 2) | `ReplicatedStorage.Assets.Quests` | Panal viejo que gotea miel. |
+| `MesaReservada_1` | 3 × 2.6 × 3 | Junto a la Cafetería, se queda (Amelia 3) | `ReplicatedStorage.Assets.Quests` | Mesita de café con dos platitos. |
+| `MigasPan_1` | 1.6 × 0.2 × 1.6 | Delante del Restaurante (Mei Wei y Chen Bao 1) | `ReplicatedStorage.Assets.Quests` | Migas de corteza en el suelo. |
+| `CucharonCaldo_1` | 0.8 × 0.6 × 2.4 | Panadería (Mei Wei y Chen Bao 1) | `ReplicatedStorage.Assets.Quests` | Cucharón de sopa. |
+| `MoldeGigante_1` | 6 × 1.4 × 6 | Panadería (Mei Wei y Chen Bao 2) | `ReplicatedStorage.Assets.Quests` | Molde redondo con cuatro asas. |
+| `PastelGigante_1` | 6 × 2.4 × 6 | Panadería (Mei Wei y Chen Bao 2) | `ReplicatedStorage.Assets.Quests` | Pastel de calabaza enorme, un poco torcido. |
+| `OllaGigante_1` | 5 × 4 × 5 | Sur de la plaza (Aniversario) | `ReplicatedStorage.Assets.Quests` | Olla de sopa gigante sobre su soporte. |
+| `MesaFiesta_1` | 7 × 3 × 3 | Sur de la plaza (Aniversario; también `_2`) | `ReplicatedStorage.Assets.Quests` | Mesa larga con tacitas. |
+| `Farolito_1` | 1 × 1.2 × 1 | Sobre las mesas (Aniversario; también `_2`) | `ReplicatedStorage.Assets.Quests` | Farolito de papel con alas de polilla. |
+| `PlacaAniversario_1` | 4.4 × 2.6 × 0.4 | Sur de la plaza, se queda (Aniversario) | `ReplicatedStorage.Assets.Quests` | Placa de madera «Aquí hubo sopa para todos». |
+| `Partitura_1` | 1.2 × 0.1 × 1.6 | Junto a la fuente (Nicolás 2) | `ReplicatedStorage.Assets.Quests` | Hoja de música mojada. |
+| `Butaca_1` | 2.2 × 3.4 × 2.2 | Delante del Teatro (Nicolás 2) | `ReplicatedStorage.Assets.Quests` | Butaca de teatro burdeos. |
+| `ButacaReservada_1` | 2.2 × 3.4 × 2.2 | Delante del Teatro, se queda (Nicolás 2) | `ReplicatedStorage.Assets.Quests` | La misma butaca, con «Reservada». |
+| `GrietaCueva_1` | 1.2 × 3.4 × 0.6 | Entrada de la cueva (Nicolás 3) | `ReplicatedStorage.Assets.Quests` | Grieta en la roca. |
+| `RanasRoca_1` | 2.4 × 0.8 × 1.8 | Detrás de la Roca de Pascua (Nicolás 3) | `ReplicatedStorage.Assets.Quests` | Charco con cinco ranas y dos grillos. |
+| `HiloBurdeos_1` | 2 × 0.1 × 0.4 | Sastrería (Lucien 3) | `ReplicatedStorage.Assets.Quests` | Hilo burdeos en el suelo. |
+| `HiloBurdeos_2` | 2 × 0.1 × 0.4 | Teatro (Lucien 3) | `ReplicatedStorage.Assets.Quests` | Hilo burdeos en el suelo. |
+| `LupaPrueba_1` | 1.8 × 3.6 × 1.8 | Herrería (Sara 1; también `_2`) | `ReplicatedStorage.Assets.Quests` | Lupa grande sobre un soporte. |
+| `LupaLuna_1` | 1.8 × 3.6 × 1.8 | Cafetería, se queda (Sara 1) | `ReplicatedStorage.Assets.Quests` | La lupa terminada. |
+| `TroncoPrueba_1` | 4 × 1.6 × 1.6 | Granja, al este de la casa (Sara 2; también `_2`) | `ReplicatedStorage.Assets.Quests` | Tronco tumbado. |
+| `PiedraPrueba_1` | 2.4 × 1.8 × 2.4 | Granja (Sara 2) | `ReplicatedStorage.Assets.Quests` | Piedra mediana. |
+| `ChatarraPrueba_1` | 2.6 × 1.2 × 2.2 | Granja (Sara 2) | `ReplicatedStorage.Assets.Quests` | Montón de chatarra. |
+| `BancoSara_1` | 5 × 1.8 × 2 | Herrería, se queda (Sara 3) | `ReplicatedStorage.Assets.Quests` | Banco de madera, nivelado. |
+| `Pepa_1` | 1 × 1.2 × 1.4 | Plaza, entrada y Tienda de Animales (Víctor 1; también `_2` y `_3`, que se queda) | `ReplicatedStorage.Assets.Quests` | Gallina blanca y curiosa. |
+| `Comedero_1` | 5 × 1.4 × 1.6 | Tienda de Animales, se queda (Víctor 2; también `_2`) | `ReplicatedStorage.Assets.Quests` | Comedero de madera. |
+| `Bebedero_1` | 3 × 1.2 × 1.6 | Tienda de Animales (Víctor 3) | `ReplicatedStorage.Assets.Quests` | Bebedero con agua. |
+| `LavandaNoche_1` | 1.4 × 1.4 × 1.4 | Vivero (Víctor 3) | `ReplicatedStorage.Assets.Quests` | Ramo de lavanda atado. |
+| `AtrilNicolas_1` | 1.6 × 3.2 × 1 | Teatro (Víctor 3) | `ReplicatedStorage.Assets.Quests` | Atril de música. |
+| `MenuAmelia_1` a `_3` | 3.6 × 2.8 × 0.4 | Cafetería, se queda (Amelia 2) | `ReplicatedStorage.Assets.Quests` | Pizarra con la miel que eligió el jugador. |
+| `CartelDuelo_1` a `_3` | 4 × 2.8 × 0.4 | Entre Restaurante y Panadería, se queda (Mei Wei y Chen Bao 1) | `ReplicatedStorage.Assets.Quests` | Cartel con el ganador del duelo. |
+| `VitrinaLucien_1` a `_3` | 2.4 × 5.4 × 1.4 | Sastrería, se queda (Lucien 2) | `ReplicatedStorage.Assets.Quests` | Maniquí con la pieza azul, roja o dorada. |
+| `Pollito_1` a `_3` | 0.8 × 0.9 × 0.9 | Tienda de Animales, se queda (Víctor 2) | `ReplicatedStorage.Assets.Quests` | Pollito amarillo con el nombre elegido. |
+| `JuegoTazas_1` | 1.7 × 0.8 × 1.2 | Mesa (Amelia 1) | `ReplicatedStorage.Assets.House` | Dos tazas con platito. |
+| `TarroMiel_1` | 1 × 1.4 × 1 | Mesa (Amelia 2) | `ReplicatedStorage.Assets.House` | Tarro de miel. |
+| `MesaCafe_1` | 3.4 × 2.6 × 3.4 | Suelo de la casa (Amelia 3) | `ReplicatedStorage.Assets.House` | Mesita redonda de café. |
+| `CajaMusica_1` | 1.5 × 1 × 1.1 | Mesa (Nicolás 1) | `ReplicatedStorage.Assets.House` | Caja de música con manivela. |
+| `PosterTeatro_1` | 2.4 × 3.4 × 0.2 | Pared (Nicolás 2) | `ReplicatedStorage.Assets.House` | Póster de la función. |
+| `ManiquiPlumas_1` | 2.4 × 5 × 1.6 | Suelo de la casa (Lucien 1) | `ReplicatedStorage.Assets.House` | Maniquí con capa de plumas. |
+| `TapizValle_1` | 3.4 × 3.4 × 0.2 | Pared (Lucien 2) | `ReplicatedStorage.Assets.House` | Tapiz azul, rojo y dorado. |
+| `EspejoSastre_1` | 3 × 5.6 × 0.8 | Suelo de la casa (Lucien 3) | `ReplicatedStorage.Assets.House` | Espejo de cuerpo entero. |
+| `LamparaForja_1` | 1.1 × 1.8 × 1.1 | Mesa (Sara 1) | `ReplicatedStorage.Assets.House` | Lámpara de hierro forjado, con luz. |
+| `MenuHermanos_1` | 2.6 × 3.2 × 0.2 | Pared (Mei Wei y Chen Bao 1) | `ReplicatedStorage.Assets.House` | Menú enmarcado con dos firmas. |
+| `ExhibidorPasteles_1` | 3.4 × 4.6 × 3 | Suelo de la casa (Mei Wei y Chen Bao 2) | `ReplicatedStorage.Assets.House` | Vitrina de pastelería. |
+| `TazaAniversario_1` | 0.9 × 0.9 × 0.9 | Mesa (Aniversario) | `ReplicatedStorage.Assets.House` | Taza conmemorativa. |
+| `CuadroAniversario_1` | 3.8 × 2.8 × 0.2 | Pared (Aniversario) | `ReplicatedStorage.Assets.House` | Foto de todo el pueblo. |
+| `MiniRoca_1` | 2.4 × 5.4 × 2.4 | Granja (Nicolás 3) | Como las piezas de construcción | Roca de Pascua en pequeño. |
+| `MiniYunque_1` | 3 × 2.4 × 1.4 | Granja (Sara 2) | Como las piezas de construcción | Yunque sobre un tocón. |
+| `BraseroForja_1` | 2.6 × 2.2 × 2.6 | Granja (Sara 3) | Como las piezas de construcción | Brasero de hierro con brasas y luz. |
+| `NidoGallina_1` | 3 × 2.4 × 3 | Granja (Víctor 1) | Como las piezas de construcción | Nido con una gallina. |
+| `FardoHeno_1` | 3.6 × 2.4 × 2.6 | Granja (Víctor 2) | Como las piezas de construcción | Fardo de heno. |
+| `FarolEstablo_1` | 1.4 × 6.8 × 1.4 | Granja (Víctor 3) | Como las piezas de construcción | Farol de establo, con luz. |
 | `RampaColina_1` | 10 de ancho, sube 20 en 47 | Colina de flores del pueblo | `ReplicatedStorage.Assets.Town` | Camino en cuesta. Antes no había forma de subir. |
 | `RampaMirador_1`, `_2` | 10 de ancho, suben 20 en 48 y en 46 | Montaña Mirador del pueblo | `ReplicatedStorage.Assets.Town` | Dos tramos de camino en cuesta. Antes no había forma de subir. |

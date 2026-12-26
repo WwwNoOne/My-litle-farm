@@ -106,7 +106,7 @@ Los días cuentan desde que se abre la zona. Siguen las mismas reglas: una misi�
 
 ## Cómo se programa
 
-**Programado el 25 de diciembre de 2026** (`Core/StoryCalendar`), con las 14 misiones de Mia, Lucas, Luna y Flora, y ampliado el mismo día con las 18 de la Tanda 2 (Claudia, Alfred, trío, Juan, Sofía y Madeline). Un jugador automático las recorrió en estas fechas, con un día de diferencia como mucho.
+**Programado el 25 de diciembre de 2026** (`Core/StoryCalendar`), con las 14 misiones de Mia, Lucas, Luna y Flora, y ampliado el mismo día con las 18 de la Tanda 2 (Claudia, Alfred, trío, Juan, Sofía y Madeline) y las 18 de la Tanda 3. Están las 50 de esta línea de tiempo. Un jugador automático las recorrió en estas fechas, con un día de diferencia como mucho.
 
 - `Day` del perfil cuenta los días del jugador y se ve en pantalla.
 - Cada misión declara su día más temprano, su hora y sus requisitos. Un paso puede pedir días de espera y una hora.

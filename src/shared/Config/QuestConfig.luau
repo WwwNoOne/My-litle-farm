@@ -3,16 +3,23 @@
 
 local QuestMath = require("../Core/QuestMath")
 local Alfred = require("./Quests/Alfred")
+local Amelia = require("./Quests/Amelia")
 local Claudia = require("./Quests/Claudia")
 local Flora = require("./Quests/Flora")
+local Hermanos = require("./Quests/Hermanos")
 local Juan = require("./Quests/Juan")
 local Lucas = require("./Quests/Lucas")
+local Lucien = require("./Quests/Lucien")
 local Luna = require("./Quests/Luna")
 local Madeline = require("./Quests/Madeline")
 local Mia = require("./Quests/Mia")
+local Nicolas = require("./Quests/Nicolas")
+local Sara = require("./Quests/Sara")
 local Sofia = require("./Quests/Sofia")
 local TownProps = require("./Quests/TownProps")
 local Trio = require("./Quests/Trio")
+local ValleyProps = require("./Quests/ValleyProps")
+local Victor = require("./Quests/Victor")
 
 export type Prop = QuestMath.Prop
 
@@ -432,8 +439,10 @@ local QuestConfig = {
 	} :: { Prop },
 }
 
-for _, prop in ipairs(TownProps) do
-	table.insert(QuestConfig.Props, prop)
+for _, list in ipairs({ TownProps, ValleyProps }) do
+	for _, prop in ipairs(list) do
+		table.insert(QuestConfig.Props, prop)
+	end
 end
 
 local byId: { [string]: QuestMath.Quest } = {}
@@ -448,6 +457,12 @@ for _, list in ipairs({
 	Juan,
 	Sofia,
 	Madeline,
+	Nicolas,
+	Lucien,
+	Amelia,
+	Sara,
+	Victor,
+	Hermanos,
 }) do
 	for _, quest in ipairs(list) do
 		table.insert(QuestConfig.Quests, quest)
